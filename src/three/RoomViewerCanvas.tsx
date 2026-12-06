@@ -14,16 +14,39 @@ function RoomLightingEnvironment() {
 
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmrem.fromScene(roomEnv, 0.04);
+    const envScene = new RoomEnvironment();
+
+    // Add high-contrast studio light strips so glossy tiles & chrome catch crisp reflections
+    const stripGeo = new THREE.PlaneGeometry(3.2, 0.55);
+    const warmStripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 4.2, 3.8) });
+    const coolStripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 3.9, 4.4) });
+
+    const topStrip1 = new THREE.Mesh(stripGeo, warmStripMat);
+    topStrip1.position.set(0, 4.2, -1.5);
+    topStrip1.rotation.x = Math.PI / 2;
+
+    const topStrip2 = new THREE.Mesh(stripGeo, coolStripMat);
+    topStrip2.position.set(2.4, 3.2, 2.5);
+    topStrip2.rotation.y = -Math.PI / 3;
+
+    const sideWindow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.8), coolStripMat);
+    sideWindow.position.set(-4.2, 1.8, 1.2);
+    sideWindow.rotation.y = Math.PI / 2;
+
+    envScene.add(topStrip1, topStrip2, sideWindow);
+
+    const envRT = pmrem.fromScene(envScene, 0.025);
 
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.75;
+    scene.environmentIntensity = 1.1;
 
     return () => {
       scene.environment = null;
+      stripGeo.dispose();
+      warmStripMat.dispose();
+      coolStripMat.dispose();
       envRT.dispose();
-      roomEnv.dispose();
+      envScene.dispose();
       pmrem.dispose();
     };
   }, [gl, scene]);

@@ -36,7 +36,7 @@ export interface TileTextureDrawParams {
 export function updateSurfaceTileTexture(
   canvas: HTMLCanvasElement,
   texture: THREE.CanvasTexture,
-  material: THREE.MeshStandardMaterial,
+  material: THREE.MeshPhysicalMaterial,
   params: TileTextureDrawParams
 ): void {
   const { image, baseColorHex, sizeMm, grout, pattern, surfaceSizeM, finish } = params;
@@ -45,10 +45,10 @@ export function updateSurfaceTileTexture(
   const tileW = Math.max(100, sizeMm[0]);
   const tileH = Math.max(100, sizeMm[1]);
 
-  // Keep canvas at 512..1024px for crisp grout lines and 60fps mobile upload
+  // HD canvas resolution: 1024px per tile (2048px for 2x2 brick) for razor-sharp veining & grout
   const cols = isBrick ? 2 : 1;
   const rows = isBrick ? 2 : 1;
-  const targetSize = 512;
+  const targetSize = isBrick ? 1536 : 1024;
 
   if (canvas.width !== targetSize || canvas.height !== targetSize) {
     canvas.width = targetSize;
@@ -104,15 +104,20 @@ export function updateSurfaceTileTexture(
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   texture.center.set(0.5, 0.5);
   texture.rotation = pattern === 'diagonal' ? Math.PI / 4 : 0;
   texture.repeat.set(repeatX, repeatY);
   texture.needsUpdate = true;
 
+  const isGlossy = finish === 'glossy';
   material.map = texture;
-  material.roughness = finish === 'glossy' ? 0.16 : 0.72;
-  material.metalness = finish === 'glossy' ? 0.04 : 0.01;
-  material.envMapIntensity = finish === 'glossy' ? 1.1 : 0.75;
+  material.roughness = isGlossy ? 0.08 : 0.72;
+  material.metalness = isGlossy ? 0.03 : 0.01;
+  material.clearcoat = isGlossy ? 1.0 : 0.06;
+  material.clearcoatRoughness = isGlossy ? 0.04 : 0.55;
+  material.ior = 1.55;
+  material.reflectivity = isGlossy ? 0.95 : 0.35;
+  material.envMapIntensity = isGlossy ? 1.85 : 0.65;
   material.needsUpdate = true;
 }

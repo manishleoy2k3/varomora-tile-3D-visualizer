@@ -30,19 +30,22 @@ function TiledSurfaceMesh({
     [catalogue, surfaceState.tileId]
   );
 
-  // Persistent canvas, texture, and material so updates never flicker or remount
+  // Persistent canvas, texture, and MeshPhysicalMaterial (clearcoat glaze for glossy tiles)
   const { canvas, texture, material } = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 512;
+    c.width = 1024;
+    c.height = 1024;
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = new THREE.MeshPhysicalMaterial({
       color: '#ffffff',
-      roughness: 0.4,
+      roughness: 0.1,
       metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      ior: 1.55,
       map: tex,
     });
     return { canvas: c, texture: tex, material: mat };
