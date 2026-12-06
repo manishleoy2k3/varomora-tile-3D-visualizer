@@ -11,6 +11,7 @@ import type {
 } from '../types/tile';
 
 const STORAGE_KEY = 'nandi_granite_projects_v1';
+const CUSTOM_TILES_KEY = 'nandi_granite_custom_tiles_v1';
 
 const DEFAULT_GROUT: GroutConfig = {
   widthMm: 2,
@@ -63,6 +64,25 @@ function writeStoredProjects(projects: SavedProject[]): void {
   }
 }
 
+function readCustomTiles(): TileSpec[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_TILES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCustomTiles(tiles: TileSpec[]): void {
+  try {
+    localStorage.setItem(CUSTOM_TILES_KEY, JSON.stringify(tiles));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export interface TileStoreState {
   activeTab: AppTab;
   activeRoomId: string | null;
@@ -95,6 +115,7 @@ export interface TileStoreState {
   loadRoomLayout: (url: string, preserveSurfaces?: boolean) => Promise<void>;
 
   applyTileToSurface: (surface: SurfaceId, tile: TileSpec) => void;
+  addCustomTile: (tile: Omit<TileSpec, 'id'>) => TileSpec;
   toggleQuickDesignTile: (tileId: string) => void;
   updateGrout: (surface: SurfaceId, grout: Partial<GroutConfig>) => void;
   updatePattern: (surface: SurfaceId, pattern: TilePattern) => void;
@@ -154,9 +175,11 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       const res = await fetch('/catalog/tiles.json');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const tiles: TileSpec[] = await res.json();
-      set({ catalogue: tiles, catalogueLoading: false });
+      const customTiles = readCustomTiles();
+      set({ catalogue: [...customTiles, ...tiles], catalogueLoading: false });
     } catch {
-      set({ catalogueLoading: false });
+      const customTiles = readCustomTiles();
+      set({ catalogue: customTiles, catalogueLoading: false });
     }
   },
 
@@ -223,6 +246,22 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
         : [tile.id, ...state.quickDesignTileIds],
     }));
     get().saveCurrentProject();
+  },
+
+  addCustomTile: (tileInput) => {
+    const newTile: TileSpec = {
+      ...tileInput,
+      id: `custom-${Date.now()}`,
+    };
+    const nextCustom = [newTile, ...readCustomTiles()];
+    writeCustomTiles(nextCustom);
+
+    set((state) => ({
+      catalogue: [newTile, ...state.catalogue],
+      quickDesignTileIds: [newTile.id, ...state.quickDesignTileIds],
+    }));
+
+    return newTile;
   },
 
   toggleQuickDesignTile: (tileId) =>

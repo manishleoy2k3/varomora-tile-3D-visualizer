@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronLeft, Grid3X3, Layers, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Check, ChevronLeft, Grid3X3, Layers, Plus, PlusSquare, Search, SlidersHorizontal } from 'lucide-react';
 import { useTileStore } from '../../store/useTileStore';
 import type { TileFinish, TilePattern, TileSpec } from '../../types/tile';
+import { AddTileDialog } from './AddTileDialog';
 
 type CatalogueTab = 'patterns' | 'tiles' | 'grout';
 
@@ -34,6 +35,7 @@ export function TileCatalogueModal() {
   const updateGrout = useTileStore((s) => s.updateGrout);
 
   const [activeTab, setActiveTab] = useState<CatalogueTab>('tiles');
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [sizeFilter, setSizeFilter] = useState<string>('all');
   const [finishFilter, setFinishFilter] = useState<'all' | TileFinish>('all');
@@ -107,16 +109,28 @@ export function TileCatalogueModal() {
       {activeTab === 'tiles' && (
         <div className="border-b border-border bg-surface-elevated/90 px-3 py-2.5 sm:px-6">
           <div className="mx-auto flex max-w-5xl flex-col gap-2.5">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Products"
-                data-testid="catalogue-search-input"
-                className="min-h-[44px] w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none"
-              />
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search Products"
+                  data-testid="catalogue-search-input"
+                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAddDialogOpen(true)}
+                data-testid="open-add-new-tiles-btn"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-brand/30 bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:text-sm"
+              >
+                <PlusSquare className="h-4 w-4 text-brand" />
+                <span>Add New Tiles</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -368,6 +382,8 @@ export function TileCatalogueModal() {
           </button>
         </div>
       </div>
+
+      <AddTileDialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} />
     </div>
   );
 }

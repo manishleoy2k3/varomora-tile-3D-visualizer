@@ -78,7 +78,7 @@ export function RoomEditorScreen() {
   const handleSave = () => {
     saveCurrentProject();
     setSavedToast(true);
-    setTimeout(() => setSavedToast(false), 2000);
+    setTimeout(() => setSavedToast(false), 3500);
   };
 
   const quickTiles = catalogue.filter((t) => quickDesignTileIds.includes(t.id));
