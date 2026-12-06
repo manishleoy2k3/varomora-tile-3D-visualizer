@@ -85,7 +85,7 @@ export function HomeScreen() {
       <div className="mb-4 flex items-baseline justify-between sm:mb-6">
         <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-2xl">Home</h1>
         <p className="hidden text-sm text-ink-muted sm:block">
-          Select a space to visualize Varomora tiles in 3D
+          Select a space to visualize Tiles in 3D
         </p>
       </div>
 
