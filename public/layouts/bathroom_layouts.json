@@ -11,20 +11,20 @@
     "name": "Bathroom 2 · Walk-in Rain Shower",
     "dimensionsLabel": "2.2 × 2.8 m",
     "layoutUrl": "/layouts/bathroom_02.json",
-    "thumbnailUrl": "/rooms/bathroom.jpg"
+    "thumbnailUrl": "/rooms/bathroom_02.jpg"
   },
   {
     "id": "bathroom_03",
     "name": "Bathroom 3 · Compact Powder Room",
     "dimensionsLabel": "1.8 × 2.2 m",
     "layoutUrl": "/layouts/bathroom_03.json",
-    "thumbnailUrl": "/rooms/bathroom.jpg"
+    "thumbnailUrl": "/rooms/bathroom_03.jpg"
   },
   {
     "id": "bathroom_04",
     "name": "Bathroom 4 · Spa Suite",
     "dimensionsLabel": "2.8 × 3.4 m",
     "layoutUrl": "/layouts/bathroom_04.json",
-    "thumbnailUrl": "/rooms/bathroom.jpg"
+    "thumbnailUrl": "/rooms/bathroom_04.jpg"
   }
 ]
