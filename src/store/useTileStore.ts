@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AppTab } from '../types/navigation';
-import type { RoomLayout } from '../types/room';
+import type { SavedProject } from '../types/project';
+import type { RoomLayout, RoomLayoutOption } from '../types/room';
 import type {
   GroutConfig,
   SurfaceId,
@@ -8,6 +9,8 @@ import type {
   TilePattern,
   TileSpec,
 } from '../types/tile';
+
+const STORAGE_KEY = 'nandi_granite_projects_v1';
 
 const DEFAULT_GROUT: GroutConfig = {
   widthMm: 2,
@@ -41,9 +44,30 @@ const INITIAL_SURFACES: Record<SurfaceId, SurfaceTileState> = {
   },
 };
 
+function readStoredProjects(): SavedProject[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredProjects(projects: SavedProject[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export interface TileStoreState {
   activeTab: AppTab;
   activeRoomId: string | null;
+  activeLayoutUrl: string;
+  availableLayouts: RoomLayoutOption[];
   roomLayout: RoomLayout | null;
   layoutLoading: boolean;
   layoutError: string | null;
@@ -56,24 +80,36 @@ export interface TileStoreState {
   selectedSurface: SurfaceId;
   surfaces: Record<SurfaceId, SurfaceTileState>;
 
+  isPlayingVideo: boolean;
+  savedProjects: SavedProject[];
+  activeProjectId: string | null;
+
   setActiveTab: (tab: AppTab) => void;
   openRoom: (roomId: string | null) => void;
   setCatalogueOpen: (open: boolean) => void;
   selectSurface: (surface: SurfaceId) => void;
+  setPlayingVideo: (playing: boolean) => void;
 
   loadCatalogue: () => Promise<void>;
-  loadRoomLayout: (url: string) => Promise<void>;
+  loadAvailableLayouts: () => Promise<void>;
+  loadRoomLayout: (url: string, preserveSurfaces?: boolean) => Promise<void>;
 
   applyTileToSurface: (surface: SurfaceId, tile: TileSpec) => void;
   toggleQuickDesignTile: (tileId: string) => void;
   updateGrout: (surface: SurfaceId, grout: Partial<GroutConfig>) => void;
   updatePattern: (surface: SurfaceId, pattern: TilePattern) => void;
   updateTileSize: (surface: SurfaceId, sizeMm: [number, number]) => void;
+
+  saveCurrentProject: (customName?: string) => SavedProject;
+  openSavedProject: (projectId: string) => Promise<void>;
+  deleteSavedProject: (projectId: string) => void;
 }
 
 export const useTileStore = create<TileStoreState>((set, get) => ({
   activeTab: 'home',
   activeRoomId: null,
+  activeLayoutUrl: '/layouts/bathroom_01.json',
+  availableLayouts: [],
   roomLayout: null,
   layoutLoading: false,
   layoutError: null,
@@ -91,17 +127,25 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   selectedSurface: 'wall_back',
   surfaces: INITIAL_SURFACES,
 
-  setActiveTab: (tab) => set({ activeTab: tab }),
+  isPlayingVideo: false,
+  savedProjects: readStoredProjects(),
+  activeProjectId: null,
+
+  setActiveTab: (tab) => set({ activeTab: tab, isPlayingVideo: false }),
 
   openRoom: (roomId) =>
     set({
       activeRoomId: roomId,
       activeTab: 'home',
+      isPlayingVideo: false,
+      activeProjectId: roomId ? get().activeProjectId : null,
     }),
 
-  setCatalogueOpen: (open) => set({ catalogueOpen: open }),
+  setCatalogueOpen: (open) => set({ catalogueOpen: open, isPlayingVideo: false }),
 
   selectSurface: (surface) => set({ selectedSurface: surface }),
+
+  setPlayingVideo: (playing) => set({ isPlayingVideo: playing }),
 
   loadCatalogue: async () => {
     if (get().catalogue.length > 0 || get().catalogueLoading) return;
@@ -116,14 +160,29 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
     }
   },
 
-  loadRoomLayout: async (url) => {
-    set({ layoutLoading: true, layoutError: null });
+  loadAvailableLayouts: async () => {
+    if (get().availableLayouts.length > 0) return;
+    try {
+      const res = await fetch('/layouts/bathroom_layouts.json');
+      if (!res.ok) return;
+      const layouts: RoomLayoutOption[] = await res.json();
+      set({ availableLayouts: layouts });
+    } catch {
+      // Ignore layout list fetch error
+    }
+  },
+
+  loadRoomLayout: async (url, preserveSurfaces = false) => {
+    set({ layoutLoading: true, layoutError: null, activeLayoutUrl: url });
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Failed to load layout (${res.status})`);
       const layout: RoomLayout = await res.json();
 
       set((state) => {
+        if (preserveSurfaces) {
+          return { roomLayout: layout, layoutLoading: false };
+        }
         const nextSurfaces = { ...state.surfaces };
         for (const s of layout.surfaces) {
           const matchedTile = state.catalogue.find((t) => t.id === s.defaultTileId);
@@ -149,7 +208,7 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
     }
   },
 
-  applyTileToSurface: (surface, tile) =>
+  applyTileToSurface: (surface, tile) => {
     set((state) => ({
       surfaces: {
         ...state.surfaces,
@@ -162,7 +221,9 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       quickDesignTileIds: state.quickDesignTileIds.includes(tile.id)
         ? state.quickDesignTileIds
         : [tile.id, ...state.quickDesignTileIds],
-    })),
+    }));
+    get().saveCurrentProject();
+  },
 
   toggleQuickDesignTile: (tileId) =>
     set((state) => {
@@ -174,7 +235,7 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       };
     }),
 
-  updateGrout: (surface, grout) =>
+  updateGrout: (surface, grout) => {
     set((state) => ({
       surfaces: {
         ...state.surfaces,
@@ -186,9 +247,11 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
           },
         },
       },
-    })),
+    }));
+    get().saveCurrentProject();
+  },
 
-  updatePattern: (surface, pattern) =>
+  updatePattern: (surface, pattern) => {
     set((state) => ({
       surfaces: {
         ...state.surfaces,
@@ -197,9 +260,11 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
           pattern,
         },
       },
-    })),
+    }));
+    get().saveCurrentProject();
+  },
 
-  updateTileSize: (surface, sizeMm) =>
+  updateTileSize: (surface, sizeMm) => {
     set((state) => ({
       surfaces: {
         ...state.surfaces,
@@ -208,5 +273,61 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
           sizeMm,
         },
       },
-    })),
+    }));
+    get().saveCurrentProject();
+  },
+
+  saveCurrentProject: (customName) => {
+    const state = get();
+    const now = new Date().toISOString();
+    const existing = state.activeProjectId
+      ? state.savedProjects.find((p) => p.id === state.activeProjectId)
+      : undefined;
+
+    const project: SavedProject = {
+      id: existing?.id ?? `proj-${Date.now()}`,
+      name:
+        customName?.trim() ||
+        existing?.name ||
+        `${state.roomLayout?.name ?? 'Bathroom'} #${state.savedProjects.length + 1}`,
+      roomId: state.activeRoomId ?? 'bathroom',
+      layoutUrl: state.activeLayoutUrl,
+      updatedAt: now,
+      surfaces: structuredClone(state.surfaces),
+    };
+
+    const nextProjects = existing
+      ? state.savedProjects.map((p) => (p.id === project.id ? project : p))
+      : [project, ...state.savedProjects];
+
+    writeStoredProjects(nextProjects);
+    set({ savedProjects: nextProjects, activeProjectId: project.id });
+    return project;
+  },
+
+  openSavedProject: async (projectId) => {
+    const state = get();
+    const project = state.savedProjects.find((p) => p.id === projectId);
+    if (!project) return;
+
+    set({
+      activeTab: 'home',
+      activeRoomId: project.roomId,
+      activeProjectId: project.id,
+      surfaces: structuredClone(project.surfaces),
+      isPlayingVideo: false,
+    });
+
+    await Promise.all([state.loadCatalogue(), state.loadRoomLayout(project.layoutUrl, true)]);
+  },
+
+  deleteSavedProject: (projectId) =>
+    set((state) => {
+      const next = state.savedProjects.filter((p) => p.id !== projectId);
+      writeStoredProjects(next);
+      return {
+        savedProjects: next,
+        activeProjectId: state.activeProjectId === projectId ? null : state.activeProjectId,
+      };
+    }),
 }));

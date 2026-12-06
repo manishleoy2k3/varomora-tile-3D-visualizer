@@ -2,6 +2,7 @@ import { RoomEditorScreen } from './components/editor/RoomEditorScreen';
 import { HomeScreen } from './components/home/HomeScreen';
 import { AppShell } from './components/layout/AppShell';
 import { PlaceholderTab } from './pages/PlaceholderTab';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { useTileStore } from './store/useTileStore';
 
 export default function App() {
@@ -14,12 +15,7 @@ export default function App() {
     <AppShell hideTabBar={inRoomEditor}>
       {inRoomEditor && <RoomEditorScreen />}
       {!inRoomEditor && activeTab === 'home' && <HomeScreen />}
-      {!inRoomEditor && activeTab === 'projects' && (
-        <PlaceholderTab
-          title="Saved Projects"
-          description="Save, rename, and reopen your tile designs in Phase 4."
-        />
-      )}
+      {!inRoomEditor && activeTab === 'projects' && <ProjectsPage />}
       {!inRoomEditor && activeTab === 'videos' && (
         <PlaceholderTab
           title="Fly-through Videos"

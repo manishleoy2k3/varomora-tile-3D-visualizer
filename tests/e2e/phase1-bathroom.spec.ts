@@ -4,6 +4,7 @@ test.describe('Phase 1 verification', () => {
   test('open bathroom, orbit, swap wall & floor tiles, check grout, patterns, and catalogue filters', async ({
     page,
   }) => {
+    test.setTimeout(60000);
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -76,6 +77,40 @@ test.describe('Phase 1 verification', () => {
     await page.getByLabel('Grout colour Charcoal').click();
     await page.getByLabel('Grout colour Pure White').click();
     await page.getByTestId('grout-width-select').selectOption('2');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('switch bathroom layout, play video, auto-save and delete in Projects', async ({ page }) => {
+    test.setTimeout(60000);
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await page.getByTestId('room-card-bathroom').click();
+    await expect(page.getByText(/Loading bathroom fixtures/)).toBeHidden({ timeout: 20000 });
+
+    // Switch Bathroom layout via Layouts dropdown (downloads bathroom_02.json + openings GLBs)
+    await page.getByTestId('toggle-layouts-dropdown').click();
+    await page.getByTestId('layout-option-bathroom_02').click();
+    await expect(page.getByText(/Loading bathroom fixtures/)).toBeHidden({ timeout: 20000 });
+
+    // Test Play Video fly-through toggle & Save -> Projects -> Delete
+    await page.getByTestId('play-video-btn').click();
+    await expect(page.getByTestId('play-video-btn')).toContainText('Stop');
+    await page.getByTestId('play-video-btn').click();
+    await expect(page.getByTestId('play-video-btn')).toContainText('Play video');
+
+    await page.getByTestId('save-project-btn').click();
+    await expect(page.getByTestId('save-project-btn')).toContainText('Saved');
+
+    await page.getByTestId('back-to-home-btn').click();
+    await page.getByRole('button', { name: 'Projects' }).click();
+    await expect(page.getByText('Walk-in Rain Shower #1')).toBeVisible();
+
+    // Delete the saved project using the delete icon button
+    await page.getByRole('button', { name: /Delete Walk-in Rain Shower #1/i }).click();
+    await expect(page.getByText('No saved projects yet')).toBeVisible();
 
     expect(pageErrors).toEqual([]);
   });

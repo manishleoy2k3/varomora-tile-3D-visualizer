@@ -42,3 +42,11 @@ export interface RoomCardItem {
   imageUrl?: string;
   badge?: string;
 }
+
+export interface RoomLayoutOption {
+  id: string;
+  name: string;
+  dimensionsLabel: string;
+  layoutUrl: string;
+  thumbnailUrl: string;
+}

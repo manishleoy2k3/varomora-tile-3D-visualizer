@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { useTileStore } from '../store/useTileStore';
 import type { RoomLayout } from '../types/room';
 import { BathroomFixtures } from './BathroomFixtures';
 import { RoomShell } from './RoomShell';
@@ -29,6 +31,50 @@ function RoomLightingEnvironment() {
   return null;
 }
 
+const FLYTHROUGH_POINTS = [
+  new THREE.Vector3(3.1, 2.1, 5.6),
+  new THREE.Vector3(0.4, 1.8, 4.4),
+  new THREE.Vector3(-1.8, 1.75, 4.1),
+  new THREE.Vector3(1.1, 1.55, 3.3),
+  new THREE.Vector3(3.1, 2.1, 5.6),
+];
+
+const FLYTHROUGH_CURVE = new THREE.CatmullRomCurve3(FLYTHROUGH_POINTS, true, 'catmullrom', 0.5);
+
+function CameraFlythrough({
+  controlsRef,
+  defaultTarget,
+}: {
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  defaultTarget: [number, number, number];
+}) {
+  const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
+  const progressRef = useRef(0);
+  const { camera } = useThree();
+
+  useEffect(() => {
+    if (!isPlayingVideo) {
+      progressRef.current = 0;
+    }
+  }, [isPlayingVideo]);
+
+  useFrame((_, delta) => {
+    if (!isPlayingVideo) return;
+    progressRef.current = (progressRef.current + delta * 0.07) % 1;
+    const pos = FLYTHROUGH_CURVE.getPointAt(progressRef.current);
+    camera.position.copy(pos);
+
+    if (controlsRef.current) {
+      controlsRef.current.target.set(defaultTarget[0], defaultTarget[1], defaultTarget[2]);
+      controlsRef.current.update();
+    } else {
+      camera.lookAt(...defaultTarget);
+    }
+  });
+
+  return null;
+}
+
 interface RoomViewerCanvasProps {
   layout: RoomLayout;
 }
@@ -36,6 +82,13 @@ interface RoomViewerCanvasProps {
 export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
   const [loadedAssets, setLoadedAssets] = useState(0);
   const totalAssets = layout.fixtures.length;
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
+  const setPlayingVideo = useTileStore((s) => s.setPlayingVideo);
+
+  useEffect(() => {
+    setLoadedAssets(0);
+  }, [layout.id]);
 
   const handleProgress = useCallback((loaded: number) => {
     setLoadedAssets(loaded);
@@ -45,7 +98,13 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
     totalAssets > 0 ? Math.min(100, Math.round((loadedAssets / totalAssets) * 100)) : 100;
 
   return (
-    <div className="relative h-full w-full bg-[#dfe3e8]" data-testid="room-viewer-canvas">
+    <div
+      className="relative h-full w-full bg-[#dfe3e8]"
+      data-testid="room-viewer-canvas"
+      onPointerDown={() => {
+        if (isPlayingVideo) setPlayingVideo(false);
+      }}
+    >
       <Canvas
         shadows="soft"
         dpr={[1, 2]}
@@ -64,7 +123,6 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         <color attach="background" args={['#dfe3e8']} />
         <RoomLightingEnvironment />
 
-        {/* Architectural sun + warm bathroom accent lighting */}
         <directionalLight
           color="#fff4e6"
           position={[-2.5, 4.5, 5]}
@@ -84,9 +142,11 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         <pointLight color="#ffe2bd" position={[0.4, 2.2, 1.8]} intensity={4} distance={5} decay={2} />
 
         <RoomShell layout={layout} />
-        <BathroomFixtures fixtures={layout.fixtures} onProgress={handleProgress} />
+        <BathroomFixtures key={layout.id} fixtures={layout.fixtures} onProgress={handleProgress} />
+        <CameraFlythrough controlsRef={controlsRef} defaultTarget={layout.camera.target} />
 
         <OrbitControls
+          ref={controlsRef}
           makeDefault
           target={layout.camera.target}
           enableDamping
@@ -97,7 +157,6 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         />
       </Canvas>
 
-      {/* Lazy-load progress indicator */}
       {loadedAssets < totalAssets && (
         <div
           className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center px-4"

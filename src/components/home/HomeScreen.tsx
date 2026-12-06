@@ -73,11 +73,16 @@ export function HomeScreen() {
   const openRoom = useTileStore((s) => s.openRoom);
   const loadRoomLayout = useTileStore((s) => s.loadRoomLayout);
   const loadCatalogue = useTileStore((s) => s.loadCatalogue);
+  const loadAvailableLayouts = useTileStore((s) => s.loadAvailableLayouts);
 
   const handleOpenRoom = async (card: RoomCardItem) => {
     if (!card.available || !card.layoutUrl) return;
     openRoom(card.id);
-    await Promise.all([loadCatalogue(), loadRoomLayout(card.layoutUrl)]);
+    await Promise.all([
+      loadCatalogue(),
+      loadAvailableLayouts(),
+      loadRoomLayout(card.layoutUrl),
+    ]);
   };
 
   return (

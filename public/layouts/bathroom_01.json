@@ -101,6 +101,18 @@
       "rotation": [0, 1.570796, 0]
     },
     {
+      "id": "door",
+      "model": "/library/openings/door_flush_oak_0750x2100_01.glb",
+      "position": [1.2, 0, 0.72],
+      "rotation": [0, -1.570796, 0]
+    },
+    {
+      "id": "window",
+      "model": "/library/openings/window_fixed_white_0600x0600_01.glb",
+      "position": [0.65, 1.55, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
       "id": "spot_1",
       "model": "/library/bathroom/spot_recessed_01.glb",
       "position": [-0.6, 2.7, 0.8],
