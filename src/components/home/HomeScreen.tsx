@@ -1,53 +1,73 @@
-import { ArrowRight, Bath, BedDouble, CookingPot, PlusSquare, Sofa } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTileStore } from '../../store/useTileStore';
 import type { RoomCardItem } from '../../types/room';
 
 const ROOM_CARDS: RoomCardItem[] = [
   {
+    id: 'custom-room',
+    title: 'Create your own room',
+    subtitle: 'Custom dimensions & fixtures',
+    available: false,
+    badge: 'Phase 3',
+  },
+  {
     id: 'bathroom',
     title: 'Bathroom',
-    subtitle: 'Modern sanctuary with vanity, freestanding tub & rain shower',
+    subtitle: 'Modern sanctuary with vanity & tub',
     available: true,
     layoutUrl: '/layouts/bathroom_01.json',
+    imageUrl: '/rooms/bathroom.jpg',
     badge: '3D Ready',
   },
   {
-    id: 'bedroom',
-    title: 'Bedroom',
-    subtitle: 'Master suite floor & accent wall visualizer',
+    id: 'living',
+    title: 'Livingroom',
+    subtitle: 'Large-format slabs & open flooring',
     available: false,
-    badge: 'Coming Soon',
+    imageUrl: '/rooms/living.jpg',
+    badge: 'Soon',
   },
   {
     id: 'kitchen',
     title: 'Kitchen',
-    subtitle: 'Backsplash, counter & floor tile combinations',
+    subtitle: 'Backsplash, counter & floor tiles',
     available: false,
-    badge: 'Coming Soon',
+    imageUrl: '/rooms/kitchen.jpg',
+    badge: 'Soon',
   },
   {
-    id: 'living',
-    title: 'Living Room',
-    subtitle: 'Large-format slabs & open-plan flooring',
+    id: 'elevation',
+    title: 'Elevation',
+    subtitle: 'Exterior facade cladding',
     available: false,
-    badge: 'Coming Soon',
+    imageUrl: '/rooms/elevation.jpg',
+    badge: 'Soon',
   },
   {
-    id: 'custom-room',
-    title: 'Create your own room',
-    subtitle: 'Draw custom dimensions & place fixtures',
+    id: 'bedroom',
+    title: 'Bedroom',
+    subtitle: 'Master suite floor & accent wall',
     available: false,
-    badge: 'Phase 3',
+    imageUrl: '/rooms/bedroom.jpg',
+    badge: 'Soon',
+  },
+  {
+    id: 'balcony',
+    title: 'Balcony',
+    subtitle: 'Outdoor anti-skid stone tiles',
+    available: false,
+    imageUrl: '/rooms/balcony.jpg',
+    badge: 'Soon',
+  },
+  {
+    id: 'parking',
+    title: 'Parking',
+    subtitle: 'Heavy-duty exterior pavers',
+    available: false,
+    imageUrl: '/rooms/parking.jpg',
+    badge: 'Soon',
   },
 ];
-
-const ROOM_ICONS: Record<string, typeof Bath> = {
-  bathroom: Bath,
-  bedroom: BedDouble,
-  kitchen: CookingPot,
-  living: Sofa,
-  'custom-room': PlusSquare,
-};
 
 export function HomeScreen() {
   const openRoom = useTileStore((s) => s.openRoom);
@@ -61,19 +81,17 @@ export function HomeScreen() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-      <div className="mb-6 flex flex-col gap-1 sm:mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-4xl">
-          Choose a space to visualize
-        </h1>
-        <p className="text-sm text-ink-muted sm:text-base">
-          Select a room template to preview Varomora tiles in real-time 3D.
+    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <div className="mb-4 flex items-baseline justify-between sm:mb-6">
+        <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-2xl">Home</h1>
+        <p className="hidden text-sm text-ink-muted sm:block">
+          Select a space to visualize Varomora tiles in 3D
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {ROOM_CARDS.map((card) => {
-          const Icon = ROOM_ICONS[card.id] ?? Bath;
+          const isCreateCard = card.id === 'custom-room';
           return (
             <button
               key={card.id}
@@ -81,43 +99,44 @@ export function HomeScreen() {
               disabled={!card.available}
               onClick={() => handleOpenRoom(card)}
               data-testid={`room-card-${card.id}`}
-              className={`group flex min-h-[168px] flex-col justify-between rounded-card border p-5 text-left transition-all ${
+              className={`group flex flex-col overflow-hidden rounded-card border bg-surface-elevated text-center transition-all ${
                 card.available
-                  ? 'border-border bg-surface-elevated shadow-sm hover:border-brand/40 hover:shadow-md active:scale-[0.99]'
-                  : 'cursor-not-allowed border-border/70 bg-surface-muted/60 opacity-80'
+                  ? 'border-border shadow-sm hover:border-brand/40 hover:shadow-md active:scale-[0.98]'
+                  : 'cursor-not-allowed border-border/80 opacity-85'
               }`}
             >
-              <div className="flex w-full items-start justify-between gap-3">
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${
-                    card.available
-                      ? 'bg-brand-soft text-ink'
-                      : 'bg-surface-elevated text-ink-muted'
-                  }`}
-                >
-                  <Icon className="h-6 w-6" />
+              {isCreateCard ? (
+                <div className="flex aspect-[16/10] w-full items-center justify-center bg-surface-muted/40">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-sm sm:h-14 sm:w-14">
+                    <Plus className="h-6 w-6" />
+                  </div>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                    card.available
-                      ? 'bg-brand text-white'
-                      : 'bg-surface-elevated text-ink-muted'
-                  }`}
-                >
-                  {card.badge}
-                </span>
-              </div>
+              ) : (
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
+                  {card.imageUrl && (
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
+                  {card.badge && (
+                    <span
+                      className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shadow-sm ${
+                        card.available
+                          ? 'bg-brand text-white'
+                          : 'bg-surface-elevated/90 text-ink-muted backdrop-blur'
+                      }`}
+                    >
+                      {card.badge}
+                    </span>
+                  )}
+                </div>
+              )}
 
-              <div className="mt-5 flex items-end justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-ink">{card.title}</h2>
-                  <p className="mt-1 text-sm text-ink-muted">{card.subtitle}</p>
-                </div>
-                {card.available && (
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-ink transition-transform group-hover:translate-x-0.5">
-                    <ArrowRight className="h-5 w-5" />
-                  </span>
-                )}
+              <div className="flex min-h-[44px] items-center justify-center px-2 py-2.5">
+                <h2 className="truncate text-xs font-medium text-ink sm:text-sm">{card.title}</h2>
               </div>
             </button>
           );

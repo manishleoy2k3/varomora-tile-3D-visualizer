@@ -1,45 +1,103 @@
 import { expect, test } from '@playwright/test';
 
-test('open bathroom, pick tile, see it applied', async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on('pageerror', (err) => pageErrors.push(err.message));
+test.describe('Phase 1 verification', () => {
+  test('open bathroom, orbit, swap wall & floor tiles, check grout, patterns, and catalogue filters', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
 
-  await page.goto('/');
+    await page.goto('/');
 
-  // Home screen shows room cards
-  const bathroomCard = page.getByTestId('room-card-bathroom');
-  await expect(bathroomCard).toBeVisible();
-  await bathroomCard.click();
+    // 1. Open bathroom
+    const bathroomCard = page.getByTestId('room-card-bathroom');
+    await expect(bathroomCard).toBeVisible();
+    await bathroomCard.click();
 
-  // 3D room viewer mounts
-  await expect(page.getByTestId('room-viewer-canvas')).toBeVisible({ timeout: 15000 });
-  await expect(page.getByTestId('active-surface-label')).toContainText('Back Wall');
+    const canvasWrap = page.getByTestId('room-viewer-canvas');
+    await expect(canvasWrap).toBeVisible({ timeout: 15000 });
+    const canvas = canvasWrap.locator('canvas');
+    await expect(canvas).toBeVisible();
 
-  // Open Tile Catalogue and apply Nero Marquina to Back Wall
-  await page.getByTestId('open-catalogue-btn').click();
-  await expect(page.getByTestId('tile-catalogue-modal')).toBeVisible();
+    // Wait for initial GLB fixtures to finish loading
+    await expect(page.getByText(/Loading bathroom fixtures/)).toBeHidden({ timeout: 15000 });
 
-  await page.getByTestId('catalogue-search-input').fill('Nero');
-  await page.getByTestId('apply-tile-varmora-nero-marquina').click();
-  await page.getByTestId('catalogue-done-btn').click();
+    // 2. Orbit the 3D bathroom
+    const box = await canvas.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx - 120, cy + 30, { steps: 8 });
+      await page.mouse.up();
+    }
 
-  await expect(page.getByTestId('tile-catalogue-modal')).toBeHidden();
-  await expect(page.getByTestId('active-surface-label')).toContainText('Nero Marquina');
+    // 3. Open Catalogue: test search, size/finish/company filters, Add, Apply, Done
+    await page.getByTestId('open-catalogue-btn').click();
+    await expect(page.getByTestId('tile-catalogue-modal')).toBeVisible();
 
-  // Switch to Floor and apply Venezia Terrazzo from quick strip
-  await page.getByTestId('surface-pill-floor').click();
-  await expect(page.getByTestId('active-surface-label')).toContainText('Floor');
+    await page.getByLabel('Filter by size').selectOption('600x600');
+    await page.getByLabel('Filter by finish').selectOption('matt');
+    await page.getByLabel('Filter by company').selectOption('Varmora Prime');
 
-  await page.getByTestId('open-catalogue-btn').click();
-  await page.getByTestId('catalogue-search-input').fill('Venezia');
-  await page.getByTestId('apply-tile-varmora-terrazzo-cream').click();
-  await page.getByTestId('catalogue-done-btn').click();
+    await expect(page.getByTestId('catalogue-tile-varmora-terrazzo-cream')).toBeVisible();
+    await expect(page.getByTestId('catalogue-tile-varmora-terrazzo-charcoal')).toBeVisible();
 
-  await expect(page.getByTestId('active-surface-label')).toContainText('Venezia Terrazzo');
+    await page.getByTestId('add-tile-varmora-terrazzo-charcoal').click();
 
-  // Update grout and pattern controls
-  await page.getByTestId('pattern-btn-brick').click();
-  await page.getByTestId('grout-width-select').selectOption('3');
+    await page.getByLabel('Filter by size').selectOption('all');
+    await page.getByLabel('Filter by finish').selectOption('all');
+    await page.getByLabel('Filter by company').selectOption('all');
+    await page.getByTestId('catalogue-search-input').fill('Nero');
+    await page.getByTestId('apply-tile-varmora-nero-marquina').click();
+    await page.getByTestId('catalogue-done-btn').click();
 
-  expect(pageErrors).toEqual([]);
+    await expect(page.getByTestId('tile-catalogue-modal')).toBeHidden();
+    await expect(page.getByTestId('active-surface-label')).toContainText('Nero Marquina');
+
+    // 4. Open Surface dropdown, switch to Floor, and apply Terrazzo Grafite from Quick Tiles dropdown
+    await page.getByTestId('toggle-surface-dropdown').click();
+    await page.getByTestId('surface-pill-floor').click();
+    await expect(page.getByTestId('active-surface-label')).toContainText('Floor');
+
+    await page.getByTestId('toggle-tiles-dropdown').click();
+    await page.getByTestId('quick-tile-varmora-terrazzo-charcoal').click();
+    await expect(page.getByTestId('active-surface-label')).toContainText('Terrazzo Grafite');
+
+    // 5. Open Grout & Pattern dropdown and check all three patterns & grout controls
+    await page.getByTestId('toggle-style-dropdown').click();
+    await page.getByTestId('pattern-btn-straight').click();
+    await page.getByTestId('pattern-btn-brick').click();
+    await page.getByTestId('pattern-btn-diagonal').click();
+
+    await page.getByTestId('grout-width-select').selectOption('5');
+    await page.getByLabel('Grout colour Charcoal').click();
+    await page.getByLabel('Grout colour Pure White').click();
+    await page.getByTestId('grout-width-select').selectOption('2');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('mobile viewport keeps 3D canvas maximized with collapsed dropdowns', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
+    await page.getByTestId('room-card-bathroom').click();
+    const canvasWrap = page.getByTestId('room-viewer-canvas');
+    await expect(canvasWrap).toBeVisible({ timeout: 15000 });
+
+    // Verify 3D canvas occupies at least 80% of mobile viewport height
+    const box = await canvasWrap.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      expect(box.height).toBeGreaterThan(680);
+    }
+
+    await expect(page.getByTestId('toggle-surface-dropdown')).toBeVisible();
+    await expect(page.getByTestId('toggle-tiles-dropdown')).toBeVisible();
+    await expect(page.getByTestId('toggle-style-dropdown')).toBeVisible();
+  });
 });

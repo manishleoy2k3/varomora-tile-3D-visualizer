@@ -39,5 +39,6 @@ export interface RoomCardItem {
   subtitle: string;
   available: boolean;
   layoutUrl?: string;
+  imageUrl?: string;
   badge?: string;
 }
