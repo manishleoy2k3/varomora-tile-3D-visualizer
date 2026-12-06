@@ -1,15 +1,120 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useTileStore } from '../store/useTileStore';
-import type { RoomLayout } from '../types/room';
+import type { PlacedFixtureSpec, RoomLayout } from '../types/room';
 import type { SurfaceId } from '../types/tile';
 import { loadTileImage, updateSurfaceTileTexture } from './tileTextureEngine';
+
+interface WallOpeningRect {
+  centerX: number; // In wall-local X (centered at 0)
+  bottomY: number; // In wall-local Y (centered at 0, so floor is -height/2)
+  width: number;
+  height: number;
+}
+
+function parseOpeningSize(modelUrl: string): [number, number] | null {
+  const match = modelUrl.match(/(\d{4})x(\d{4})/);
+  if (!match) return null;
+  return [Number(match[1]) / 1000, Number(match[2]) / 1000];
+}
+
+function getWallOpenings(
+  surfaceId: SurfaceId,
+  layout: RoomLayout
+): WallOpeningRect[] {
+  const { width, depth, height } = layout.dimensions;
+  const openings: WallOpeningRect[] = [];
+
+  for (const f of layout.fixtures as PlacedFixtureSpec[]) {
+    if (!f.model.includes('/openings/')) continue;
+    const dims = parseOpeningSize(f.model);
+    if (!dims) continue;
+    const [ow, oh] = dims;
+    const [fx, fy, fz] = f.position;
+
+    if (surfaceId === 'wall_back' && Math.abs(fz) < 0.08) {
+      openings.push({
+        centerX: fx,
+        bottomY: fy - height / 2,
+        width: ow,
+        height: oh,
+      });
+    } else if (surfaceId === 'wall_left' && Math.abs(fx + width / 2) < 0.08) {
+      openings.push({
+        centerX: depth / 2 - fz,
+        bottomY: fy - height / 2,
+        width: ow,
+        height: oh,
+      });
+    } else if (surfaceId === 'wall_right' && Math.abs(fx - width / 2) < 0.08) {
+      openings.push({
+        centerX: fz - depth / 2,
+        bottomY: fy - height / 2,
+        width: ow,
+        height: oh,
+      });
+    }
+  }
+
+  return openings;
+}
+
+function buildSurfaceGeometry(
+  size: [number, number],
+  openings: WallOpeningRect[]
+): THREE.BufferGeometry {
+  const [w, h] = size;
+  if (openings.length === 0) {
+    const geom = new THREE.PlaneGeometry(w, h);
+    if (geom.attributes.uv) {
+      geom.setAttribute('uv1', geom.attributes.uv.clone());
+    }
+    return geom;
+  }
+
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, -h / 2);
+  shape.lineTo(w / 2, -h / 2);
+  shape.lineTo(w / 2, h / 2);
+  shape.lineTo(-w / 2, h / 2);
+  shape.closePath();
+
+  for (const op of openings) {
+    const x0 = Math.max(-w / 2 + 0.01, op.centerX - op.width / 2);
+    const x1 = Math.min(w / 2 - 0.01, op.centerX + op.width / 2);
+    const y0 = Math.max(-h / 2, op.bottomY);
+    const y1 = Math.min(h / 2 - 0.01, op.bottomY + op.height);
+    if (x1 <= x0 || y1 <= y0) continue;
+
+    const hole = new THREE.Path();
+    hole.moveTo(x0, y0);
+    hole.lineTo(x1, y0);
+    hole.lineTo(x1, y1);
+    hole.lineTo(x0, y1);
+    hole.closePath();
+    shape.holes.push(hole);
+  }
+
+  const geom = new THREE.ShapeGeometry(shape);
+  const pos = geom.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i);
+    const py = pos.getY(i);
+    uvs[i * 2] = (px + w / 2) / w;
+    uvs[i * 2 + 1] = (py + h / 2) / h;
+  }
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setAttribute('uv1', new THREE.BufferAttribute(uvs.slice(), 2));
+  return geom;
+}
 
 interface TiledSurfaceMeshProps {
   surfaceId: SurfaceId;
   size: [number, number];
   position: [number, number, number];
   rotation: [number, number, number];
+  openings: WallOpeningRect[];
   lightmapTexture: THREE.Texture | null;
 }
 
@@ -18,6 +123,7 @@ function TiledSurfaceMesh({
   size,
   position,
   rotation,
+  openings,
   lightmapTexture,
 }: TiledSurfaceMeshProps) {
   const surfaceState = useTileStore((s) => s.surfaces[surfaceId]);
@@ -51,15 +157,8 @@ function TiledSurfaceMesh({
     return { canvas: c, texture: tex, material: mat };
   }, []);
 
-  // Geometry with second UV channel (uv1) reserved for baked lightmaps
-  const geometry = useMemo(() => {
-    const geom = new THREE.PlaneGeometry(size[0], size[1]);
-    const uvAttr = geom.attributes.uv;
-    if (uvAttr) {
-      geom.setAttribute('uv1', uvAttr.clone());
-    }
-    return geom;
-  }, [size]);
+  // Geometry with door/window cutouts + second UV channel (uv1) reserved for baked lightmaps
+  const geometry = useMemo(() => buildSurfaceGeometry(size, openings), [size, openings]);
 
   const requestIdRef = useRef(0);
 
@@ -168,6 +267,10 @@ export function RoomShell({ layout }: RoomShellProps) {
   const surfaceSize = (id: SurfaceId, fallback: [number, number]): [number, number] =>
     layout.surfaces.find((s) => s.id === id)?.size ?? fallback;
 
+  const backOpenings = useMemo(() => getWallOpenings('wall_back', layout), [layout]);
+  const leftOpenings = useMemo(() => getWallOpenings('wall_left', layout), [layout]);
+  const rightOpenings = useMemo(() => getWallOpenings('wall_right', layout), [layout]);
+
   return (
     <group name="room-shell">
       {/* Floor (z = 0..depth, centered at depth / 2) */}
@@ -176,6 +279,7 @@ export function RoomShell({ layout }: RoomShellProps) {
         size={surfaceSize('floor', [width, depth])}
         position={[0, 0, depth / 2]}
         rotation={[-Math.PI / 2, 0, 0]}
+        openings={[]}
         lightmapTexture={lightmapTexture}
       />
 
@@ -185,6 +289,7 @@ export function RoomShell({ layout }: RoomShellProps) {
         size={surfaceSize('wall_back', [width, height])}
         position={[0, height / 2, 0]}
         rotation={[0, 0, 0]}
+        openings={backOpenings}
         lightmapTexture={lightmapTexture}
       />
 
@@ -194,6 +299,7 @@ export function RoomShell({ layout }: RoomShellProps) {
         size={surfaceSize('wall_left', [depth, height])}
         position={[-width / 2, height / 2, depth / 2]}
         rotation={[0, Math.PI / 2, 0]}
+        openings={leftOpenings}
         lightmapTexture={lightmapTexture}
       />
 
@@ -203,6 +309,7 @@ export function RoomShell({ layout }: RoomShellProps) {
         size={surfaceSize('wall_right', [depth, height])}
         position={[width / 2, height / 2, depth / 2]}
         rotation={[0, -Math.PI / 2, 0]}
+        openings={rightOpenings}
         lightmapTexture={lightmapTexture}
       />
     </group>
