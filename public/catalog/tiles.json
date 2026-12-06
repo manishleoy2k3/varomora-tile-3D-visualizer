@@ -1,0 +1,134 @@
+[
+  {
+    "id": "varmora-florica-ivory",
+    "name": "Florica Ivory",
+    "collection": "Royal Marble",
+    "company": "Varmora Grande",
+    "sizeMm": [600, 1200],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/florica-ivory.jpg",
+    "thumbnailUrl": "/tiles/thumbs/florica-ivory.jpg",
+    "baseColorHex": "#f1ede6"
+  },
+  {
+    "id": "varmora-statuario-white",
+    "name": "Statuario Prime",
+    "collection": "Italian Classics",
+    "company": "Varmora Grande",
+    "sizeMm": [600, 1200],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/statuario-white.jpg",
+    "thumbnailUrl": "/tiles/thumbs/statuario-white.jpg",
+    "baseColorHex": "#f4f4f2"
+  },
+  {
+    "id": "varmora-nero-marquina",
+    "name": "Nero Marquina",
+    "collection": "Noir Series",
+    "company": "Varmora Grande",
+    "sizeMm": [600, 1200],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/nero-marquina.jpg",
+    "thumbnailUrl": "/tiles/thumbs/nero-marquina.jpg",
+    "baseColorHex": "#202022"
+  },
+  {
+    "id": "varmora-travertine-beige",
+    "name": "Roman Travertine",
+    "collection": "Earth & Stone",
+    "company": "Varmora",
+    "sizeMm": [300, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/travertine-beige.jpg",
+    "thumbnailUrl": "/tiles/thumbs/travertine-beige.jpg",
+    "baseColorHex": "#d8ccb8"
+  },
+  {
+    "id": "varmora-concrete-ash",
+    "name": "Urban Ash Concrete",
+    "collection": "Monolith",
+    "company": "Varmora",
+    "sizeMm": [600, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/concrete-ash.jpg",
+    "thumbnailUrl": "/tiles/thumbs/concrete-ash.jpg",
+    "baseColorHex": "#b5b3ae"
+  },
+  {
+    "id": "varmora-terrazzo-cream",
+    "name": "Venezia Terrazzo",
+    "collection": "Terrazzo Atelier",
+    "company": "Varmora Prime",
+    "sizeMm": [600, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/terrazzo-cream.jpg",
+    "thumbnailUrl": "/tiles/thumbs/terrazzo-cream.jpg",
+    "baseColorHex": "#ebe6dd"
+  },
+  {
+    "id": "varmora-calacatta-gold",
+    "name": "Calacatta Oro",
+    "collection": "Royal Marble",
+    "company": "Varmora Grande",
+    "sizeMm": [600, 1200],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/calacatta-gold.jpg",
+    "thumbnailUrl": "/tiles/thumbs/calacatta-gold.jpg",
+    "baseColorHex": "#f3ece1"
+  },
+  {
+    "id": "varmora-pietra-grey",
+    "name": "Pietra Grey",
+    "collection": "Monolith",
+    "company": "Varmora",
+    "sizeMm": [600, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/pietra-grey.jpg",
+    "thumbnailUrl": "/tiles/thumbs/pietra-grey.jpg",
+    "baseColorHex": "#626264"
+  },
+  {
+    "id": "varmora-onyx-pearl",
+    "name": "Onyx Pearl",
+    "collection": "Luxe Onyx",
+    "company": "Varmora Prime",
+    "sizeMm": [600, 1200],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/onyx-pearl.jpg",
+    "thumbnailUrl": "/tiles/thumbs/onyx-pearl.jpg",
+    "baseColorHex": "#f5f2ed"
+  },
+  {
+    "id": "varmora-sandstone-warm",
+    "name": "Sahara Sandstone",
+    "collection": "Earth & Stone",
+    "company": "Varmora",
+    "sizeMm": [300, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/sandstone-warm.jpg",
+    "thumbnailUrl": "/tiles/thumbs/sandstone-warm.jpg",
+    "baseColorHex": "#cbbba0"
+  },
+  {
+    "id": "varmora-terrazzo-charcoal",
+    "name": "Terrazzo Grafite",
+    "collection": "Terrazzo Atelier",
+    "company": "Varmora Prime",
+    "sizeMm": [600, 600],
+    "finish": "matt",
+    "albedoUrl": "/tiles/terrazzo-charcoal.jpg",
+    "thumbnailUrl": "/tiles/thumbs/terrazzo-charcoal.jpg",
+    "baseColorHex": "#424140"
+  },
+  {
+    "id": "varmora-carrara-mist",
+    "name": "Carrara Mist",
+    "collection": "Italian Classics",
+    "company": "Varmora",
+    "sizeMm": [300, 600],
+    "finish": "glossy",
+    "albedoUrl": "/tiles/carrara-mist.jpg",
+    "thumbnailUrl": "/tiles/thumbs/carrara-mist.jpg",
+    "baseColorHex": "#e6e7e8"
+  }
+]

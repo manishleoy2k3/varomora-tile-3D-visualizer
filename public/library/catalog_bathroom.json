@@ -1,0 +1,643 @@
+[
+ {
+  "id": "basin_vessel_oval_01",
+  "file": "bathroom/basin_vessel_oval_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "counter",
+  "style": "modern",
+  "finishes": [
+   "chrome"
+  ],
+  "bounds_min": [
+   -0.2886,
+   0.0,
+   -0.1891
+  ],
+  "bounds_max": [
+   0.2886,
+   0.1526,
+   0.1891
+  ],
+  "size_m": [
+   0.5771,
+   0.1526,
+   0.3781
+  ],
+  "triangles": 15680,
+  "web_file": "web/bathroom/basin_vessel_oval_01.glb",
+  "web_kb": 50.3
+ },
+ {
+  "id": "basin_vessel_round_01",
+  "file": "bathroom/basin_vessel_round_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "counter",
+  "style": "modern",
+  "bounds_min": [
+   -0.209,
+   0.0,
+   -0.209
+  ],
+  "bounds_max": [
+   0.209,
+   0.1526,
+   0.209
+  ],
+  "size_m": [
+   0.4179,
+   0.1526,
+   0.4179
+  ],
+  "triangles": 15680,
+  "web_file": "web/bathroom/basin_vessel_round_01.glb",
+  "web_kb": 50.9
+ },
+ {
+  "id": "basin_pedestal_01",
+  "file": "bathroom/basin_pedestal_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "floor_wall",
+  "style": "classic",
+  "bounds_min": [
+   -0.2675,
+   0.0,
+   0.002
+  ],
+  "bounds_max": [
+   0.2675,
+   0.979,
+   0.428
+  ],
+  "size_m": [
+   0.5349,
+   0.979,
+   0.426
+  ],
+  "triangles": 22872,
+  "web_file": "web/bathroom/basin_pedestal_01.glb",
+  "web_kb": 75.2
+ },
+ {
+  "id": "faucet_vessel_tall_chrome_01",
+  "file": "bathroom/faucet_vessel_tall_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.03,
+   0.0,
+   -0.03
+  ],
+  "bounds_max": [
+   0.0742,
+   0.2705,
+   0.1644
+  ],
+  "size_m": [
+   0.1042,
+   0.2705,
+   0.1944
+  ],
+  "triangles": 2360,
+  "web_file": "web/bathroom/faucet_vessel_tall_chrome_01.glb",
+  "web_kb": 13.4
+ },
+ {
+  "id": "faucet_vessel_tall_black_01",
+  "file": "bathroom/faucet_vessel_tall_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.03,
+   0.0,
+   -0.03
+  ],
+  "bounds_max": [
+   0.0742,
+   0.2705,
+   0.1644
+  ],
+  "size_m": [
+   0.1042,
+   0.2705,
+   0.1944
+  ],
+  "triangles": 2360,
+  "web_file": "web/bathroom/faucet_vessel_tall_black_01.glb",
+  "web_kb": 13.4
+ },
+ {
+  "id": "toilet_floor_01",
+  "file": "bathroom/toilet_floor_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "toilet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.1976,
+   0.0,
+   -0.0025
+  ],
+  "bounds_max": [
+   0.1976,
+   0.795,
+   0.7214
+  ],
+  "size_m": [
+   0.3952,
+   0.795,
+   0.7239
+  ],
+  "triangles": 37612,
+  "web_file": "web/bathroom/toilet_floor_01.glb",
+  "web_kb": 117.3
+ },
+ {
+  "id": "toilet_wall_01",
+  "file": "bathroom/toilet_wall_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "toilet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.1924,
+   0.19,
+   -0.011
+  ],
+  "bounds_max": [
+   0.1924,
+   1.085,
+   0.561
+  ],
+  "size_m": [
+   0.3848,
+   0.895,
+   0.572
+  ],
+  "triangles": 34368,
+  "web_file": "web/bathroom/toilet_wall_01.glb",
+  "web_kb": 108.4
+ },
+ {
+  "id": "tub_freestanding_01",
+  "file": "bathroom/tub_freestanding_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "bathtub",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.8468,
+   0.0,
+   -0.3659
+  ],
+  "bounds_max": [
+   1.012,
+   0.8943,
+   0.3659
+  ],
+  "size_m": [
+   1.8588,
+   0.8943,
+   0.7317
+  ],
+  "triangles": 20280,
+  "web_file": "web/bathroom/tub_freestanding_01.glb",
+  "web_kb": 65.1
+ },
+ {
+  "id": "tub_freestanding_black_tap_01",
+  "file": "bathroom/tub_freestanding_black_tap_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "bathtub",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.8468,
+   0.0,
+   -0.3659
+  ],
+  "bounds_max": [
+   1.012,
+   0.8943,
+   0.3659
+  ],
+  "size_m": [
+   1.8588,
+   0.8943,
+   0.7317
+  ],
+  "triangles": 20280,
+  "web_file": "web/bathroom/tub_freestanding_black_tap_01.glb",
+  "web_kb": 65.1
+ },
+ {
+  "id": "vanity_wall_oak_01",
+  "file": "bathroom/vanity_wall_oak_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "web_file": "web/bathroom/vanity_wall_oak_01.glb",
+  "web_kb": 37.4
+ },
+ {
+  "id": "vanity_wall_walnut_01",
+  "file": "bathroom/vanity_wall_walnut_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "web_file": "web/bathroom/vanity_wall_walnut_01.glb",
+  "web_kb": 37.4
+ },
+ {
+  "id": "vanity_wall_graphite_01",
+  "file": "bathroom/vanity_wall_graphite_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "web_file": "web/bathroom/vanity_wall_graphite_01.glb",
+  "web_kb": 37.4
+ },
+ {
+  "id": "vanity_wall_white_01",
+  "file": "bathroom/vanity_wall_white_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "web_file": "web/bathroom/vanity_wall_white_01.glb",
+  "web_kb": 37.4
+ },
+ {
+  "id": "shower_screen_fixed_chrome_01",
+  "file": "bathroom/shower_screen_fixed_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.47,
+   0.0,
+   -0.015
+  ],
+  "bounds_max": [
+   0.46,
+   2.0,
+   0.55
+  ],
+  "size_m": [
+   0.93,
+   2.0,
+   0.565
+  ],
+  "triangles": 4612,
+  "web_file": "web/bathroom/shower_screen_fixed_chrome_01.glb",
+  "web_kb": 16.8
+ },
+ {
+  "id": "shower_screen_fixed_black_01",
+  "file": "bathroom/shower_screen_fixed_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.47,
+   0.0,
+   -0.015
+  ],
+  "bounds_max": [
+   0.46,
+   2.0,
+   0.55
+  ],
+  "size_m": [
+   0.93,
+   2.0,
+   0.565
+  ],
+  "triangles": 4612,
+  "web_file": "web/bathroom/shower_screen_fixed_black_01.glb",
+  "web_kb": 16.8
+ },
+ {
+  "id": "shower_set_rain_chrome_01",
+  "file": "bathroom/shower_set_rain_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.125,
+   1.05,
+   -0.0
+  ],
+  "bounds_max": [
+   0.125,
+   2.09,
+   0.485
+  ],
+  "size_m": [
+   0.25,
+   1.04,
+   0.485
+  ],
+  "triangles": 9132,
+  "web_file": "web/bathroom/shower_set_rain_chrome_01.glb",
+  "web_kb": 30.3
+ },
+ {
+  "id": "shower_set_rain_black_01",
+  "file": "bathroom/shower_set_rain_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.125,
+   1.05,
+   -0.0
+  ],
+  "bounds_max": [
+   0.125,
+   2.09,
+   0.485
+  ],
+  "size_m": [
+   0.25,
+   1.04,
+   0.485
+  ],
+  "triangles": 9132,
+  "web_file": "web/bathroom/shower_set_rain_black_01.glb",
+  "web_kb": 30.3
+ },
+ {
+  "id": "mirror_round_led_01",
+  "file": "bathroom/mirror_round_led_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "mirror",
+  "anchor": "wall",
+  "default_y": 1.0,
+  "bounds_min": [
+   -0.43,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.43,
+   0.86,
+   0.034
+  ],
+  "size_m": [
+   0.86,
+   0.86,
+   0.034
+  ],
+  "triangles": 10368,
+  "web_file": "web/bathroom/mirror_round_led_01.glb",
+  "web_kb": 33.7
+ },
+ {
+  "id": "mirror_rect_led_01",
+  "file": "bathroom/mirror_rect_led_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "mirror",
+  "anchor": "wall",
+  "default_y": 1.0,
+  "bounds_min": [
+   -0.335,
+   0.005,
+   0.0
+  ],
+  "bounds_max": [
+   0.335,
+   0.975,
+   0.034
+  ],
+  "size_m": [
+   0.67,
+   0.97,
+   0.034
+  ],
+  "triangles": 4356,
+  "web_file": "web/bathroom/mirror_rect_led_01.glb",
+  "web_kb": 17.6
+ },
+ {
+  "id": "towel_rail_chrome_01",
+  "file": "bathroom/towel_rail_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "accessory",
+  "anchor": "wall",
+  "default_y": 0.95,
+  "bounds_min": [
+   -0.326,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.326,
+   0.4,
+   0.1105
+  ],
+  "size_m": [
+   0.652,
+   0.4,
+   0.1105
+  ],
+  "triangles": 1384,
+  "web_file": "web/bathroom/towel_rail_chrome_01.glb",
+  "web_kb": 8.8
+ },
+ {
+  "id": "towel_rail_black_01",
+  "file": "bathroom/towel_rail_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "accessory",
+  "anchor": "wall",
+  "default_y": 0.95,
+  "bounds_min": [
+   -0.326,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.326,
+   0.4,
+   0.1105
+  ],
+  "size_m": [
+   0.652,
+   0.4,
+   0.1105
+  ],
+  "triangles": 1384,
+  "web_file": "web/bathroom/towel_rail_black_01.glb",
+  "web_kb": 8.9
+ },
+ {
+  "id": "pendant_cluster3_01",
+  "file": "bathroom/pendant_cluster3_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "lighting",
+  "anchor": "ceiling",
+  "bounds_min": [
+   -0.171,
+   -1.021,
+   -0.121
+  ],
+  "bounds_max": [
+   0.191,
+   0.0,
+   0.121
+  ],
+  "size_m": [
+   0.362,
+   1.021,
+   0.242
+  ],
+  "triangles": 15528,
+  "web_file": "web/bathroom/pendant_cluster3_01.glb",
+  "web_kb": 52.9
+ },
+ {
+  "id": "spot_recessed_01",
+  "file": "bathroom/spot_recessed_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "lighting",
+  "anchor": "ceiling",
+  "bounds_min": [
+   -0.058,
+   -0.006,
+   -0.058
+  ],
+  "bounds_max": [
+   0.058,
+   0.0,
+   0.058
+  ],
+  "size_m": [
+   0.116,
+   0.006,
+   0.116
+  ],
+  "triangles": 4992,
+  "web_file": "web/bathroom/spot_recessed_01.glb",
+  "web_kb": 18.6
+ },
+ {
+  "id": "accessories_set_01",
+  "file": "bathroom/accessories_set_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "decor",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.12,
+   0.0,
+   -0.05
+  ],
+  "bounds_max": [
+   0.12,
+   0.2175,
+   0.05
+  ],
+  "size_m": [
+   0.24,
+   0.2175,
+   0.1
+  ],
+  "triangles": 14916,
+  "web_file": "web/bathroom/accessories_set_01.glb",
+  "web_kb": 55.6
+ },
+ {
+  "id": "plant_agave_01",
+  "file": "bathroom/plant_agave_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "decor",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.1366,
+   0.0,
+   -0.1465
+  ],
+  "bounds_max": [
+   0.1335,
+   0.2887,
+   0.1338
+  ],
+  "size_m": [
+   0.2701,
+   0.2887,
+   0.2803
+  ],
+  "triangles": 5600,
+  "web_file": "web/bathroom/plant_agave_01.glb",
+  "web_kb": 25.9
+ }
+]

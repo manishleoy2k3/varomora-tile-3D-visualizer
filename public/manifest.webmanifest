@@ -1,0 +1,9 @@
+{
+  "name": "Varomora Tile Visualizer",
+  "short_name": "Varomora 3D",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f7f4",
+  "theme_color": "#1c1917",
+  "icons": []
+}

@@ -1,0 +1,25 @@
+# Dependencies & build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Test & coverage outputs
+playwright-report/
+test-results/
+coverage/
+
+# Source Python/raw asset generator cache
+varomora_3d_library/preview/
+__pycache__/
