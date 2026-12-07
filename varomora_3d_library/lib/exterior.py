@@ -125,41 +125,62 @@ def car_sedan():
         for zw in (-1.36, 1.36):
             well_liners.append(cyl(0.36, 0.22, axis='x', c=(xw, 0.34, zw), sec=32))
 
-    # Tinted greenhouse cabin (inset slightly from beltline)
+    # Tinted greenhouse cabin (smooth fastback profile)
     glass_stations = [
-        (-1.42, 0.92, 0.99, 0.80, 0.68),
-        (-1.05, 0.92, 1.18, 0.84, 0.65),
-        (-0.55, 0.91, 1.35, 0.85, 0.62),
-        ( 0.15, 0.91, 1.36, 0.85, 0.62),
-        ( 0.55, 0.90, 1.24, 0.84, 0.64),
-        ( 0.96, 0.89, 0.96, 0.81, 0.70),
+        (-1.50, 0.91, 0.96, 0.78, 0.68),
+        (-1.12, 0.92, 1.16, 0.84, 0.64),
+        (-0.68, 0.92, 1.33, 0.85, 0.61),
+        (-0.15, 0.91, 1.36, 0.85, 0.60),
+        ( 0.30, 0.91, 1.34, 0.85, 0.60),
+        ( 0.64, 0.90, 1.15, 0.84, 0.64),
+        ( 1.02, 0.88, 0.92, 0.81, 0.70),
     ]
     gz = np.array([s[0] for s in glass_stations])
     gv = np.array([s[1:] for s in glass_stations])
-    gz_d = np.linspace(gz[0], gz[-1], 20)
+    gz_d = np.linspace(gz[0], gz[-1], 24)
     gv_d = np.column_stack([np.interp(gz_d, gz, gv[:, k]) for k in range(gv.shape[1])])
     glass_sections = []
     for z, (yb, yt, wb, wt) in zip(gz_d, gv_d):
-        loop = [(0.0, yb), (wb, yb), (wt, yt), (0.0, yt + 0.012), (-wt, yt), (-wb, yb)]
+        loop = [(0.0, yb), (wb, yb), (wt, yt), (0.0, yt + 0.014), (-wt, yt), (-wb, yb)]
         glass_sections.append((float(z), loop))
     glass_shell = _loft_closed_sections(glass_sections)
 
-    # Body-colored Roof Panel + A/B/C Pillars framing the glass
+    # Flush Roof Panel strictly between A-pillar top (z=0.30) and C-pillar top (z=-0.68)
+    rz_d = np.linspace(-0.70, 0.32, 12)
+    rv_d = np.column_stack([np.interp(rz_d, gz, gv[:, k]) for k in range(gv.shape[1])])
     roof_sections = []
-    for z, (yb, yt, wb, wt) in zip(gz_d[3:-3], gv_d[3:-3]):
-        loop = [(0.0, yt + 0.005), (wt * 0.92, yt + 0.005), (wt * 0.88, yt + 0.025),
-                (0.0, yt + 0.032), (-wt * 0.88, yt + 0.025), (-wt * 0.92, yt + 0.005)]
+    for idx_r, (z, (yb, yt, wb, wt)) in enumerate(zip(rz_d, rv_d)):
+        # Taper roof thickness at front/rear edges so it blends seamlessly into windshield & rear glass
+        edge_t = min(idx_r, len(rz_d) - 1 - idx_r) / 2.5
+        thick = 0.016 * min(1.0, edge_t + 0.15)
+        loop = [(0.0, yt - 0.004), (wt * 1.01, yt - 0.004), (wt * 0.96, yt + thick),
+                (0.0, yt + thick + 0.012), (-wt * 0.96, yt + thick), (-wt * 1.01, yt - 0.004)]
         roof_sections.append((float(z), loop))
     roof_cap = _loft_closed_sections(roof_sections)
 
+    # Flush A, B, C pillars lying cleanly along the glass contour
+    def interp_glass(z_val):
+        yb = float(np.interp(z_val, gz, gv[:, 0]))
+        yt = float(np.interp(z_val, gz, gv[:, 1]))
+        wb = float(np.interp(z_val, gz, gv[:, 2]))
+        wt = float(np.interp(z_val, gz, gv[:, 3]))
+        return yb, yt, wb, wt
+
     pillars = []
+    yb_a0, _, wb_a0, _ = interp_glass(0.96)
+    _, yt_a1, _, wt_a1 = interp_glass(0.32)
+    yb_b0, yt_b1, wb_b0, wt_b1 = interp_glass(-0.16)
+    yb_c0, _, wb_c0, _ = interp_glass(-1.25)
+    _, yt_c1, _, wt_c1 = interp_glass(-0.68)
     for sx in (-1.0, 1.0):
         # A-pillar
-        pillars.append(tube([(sx * 0.80, 0.90, 0.94), (sx * 0.63, 1.34, 0.28)], 0.028, sec=12))
+        pillars.append(tube([(sx * wb_a0 * 0.99, yb_a0, 0.96), (sx * wt_a1 * 0.99, yt_a1, 0.32)], 0.022, sec=12))
         # B-pillar
-        pillars.append(tube([(sx * 0.85, 0.91, -0.18), (sx * 0.63, 1.36, -0.18)], 0.032, sec=12))
+        pillars.append(tube([(sx * wb_b0 * 0.99, yb_b0, -0.16), (sx * wt_b1 * 0.99, yt_b1, -0.16)], 0.026, sec=12))
         # C-pillar
-        pillars.append(tube([(sx * 0.82, 0.92, -1.05), (sx * 0.63, 1.33, -0.62)], 0.042, sec=12))
+        pillars.append(tube([(sx * wb_c0 * 0.99, yb_c0, -1.25), (sx * wt_c1 * 0.99, yt_c1, -0.68)], 0.032, sec=12))
+        # Roof side rail connecting A -> C
+        pillars.append(tube([(sx * wt_a1 * 0.99, yt_a1, 0.32), (sx * wt_b1 * 0.99, yt_b1 + 0.004, -0.16), (sx * wt_c1 * 0.99, yt_c1, -0.68)], 0.020, sec=12))
 
     # Aerodynamic side mirrors + flush door handles
     mir_l = cat(
@@ -205,17 +226,17 @@ def car_sedan():
             wheels.append(t); rims.append(r); discs.append(d); calipers.append(cal)
 
     # Front grille, splitter, sleek LED headlights, rear lightbar, diffuser & twin exhausts
-    grille = rbox((0.96, 0.16, 0.05), 0.014, n=4, c=(0, 0.36, 2.26))
-    splitter = rbox((1.58, 0.032, 0.14), 0.010, n=4, c=(0, 0.21, 2.22))
-    hl_l = rbox((0.32, 0.048, 0.08), 0.014, c=(-0.56, 0.56, 2.18)).rot([0, 1, 0], 14)
-    hl_r = rbox((0.32, 0.048, 0.08), 0.014, c=( 0.56, 0.56, 2.18)).rot([0, 1, 0], -14)
-    tl_bar = rbox((1.42, 0.042, 0.05), 0.012, c=(0, 0.74, -2.25))
-    diffuser = rbox((1.34, 0.075, 0.10), 0.012, c=(0, 0.23, -2.23))
-    ex_l = cyl(0.038, 0.09, axis='z', c=(-0.52, 0.22, -2.26), sec=20)
-    ex_r = cyl(0.038, 0.09, axis='z', c=( 0.52, 0.22, -2.26), sec=20)
+    grille = rbox((0.92, 0.17, 0.06), 0.014, n=4, c=(0, 0.36, 2.29))
+    splitter = rbox((1.54, 0.030, 0.14), 0.010, n=4, c=(0, 0.21, 2.25))
+    hl_l = rbox((0.30, 0.045, 0.09), 0.014, c=(-0.50, 0.53, 2.25)).rot([0, 1, 0], 20)
+    hl_r = rbox((0.30, 0.045, 0.09), 0.014, c=( 0.50, 0.53, 2.25)).rot([0, 1, 0], -20)
+    tl_bar = rbox((1.42, 0.042, 0.06), 0.012, c=(0, 0.74, -2.26))
+    diffuser = rbox((1.34, 0.075, 0.10), 0.012, c=(0, 0.23, -2.24))
+    ex_l = cyl(0.038, 0.09, axis='z', c=(-0.52, 0.22, -2.27), sec=20)
+    ex_r = cyl(0.038, 0.09, axis='z', c=( 0.52, 0.22, -2.27), sec=20)
 
-    CAR_BODY = mat('car_body_obsidian', (26, 28, 34), 0.75, 0.14, clearcoat=1.0)
-    CAR_GLASS = mat('car_glass', (12, 16, 22), 0.1, 0.04, clearcoat=1.0)
+    CAR_BODY = mat('car_body_obsidian', (20, 22, 27), 0.78, 0.14, clearcoat=1.0)
+    CAR_GLASS = mat('car_glass', (6, 8, 12), 0.15, 0.02, clearcoat=1.0)
     GRILLE_M = mat('car_grille', (18, 20, 22), 0.4, 0.45)
     TYRE = mat('tyre_black', (18, 18, 20), 0, 0.88)
     WHEEL_RIM = mat('alloy_rim', (212, 216, 222), 0.96, 0.14)

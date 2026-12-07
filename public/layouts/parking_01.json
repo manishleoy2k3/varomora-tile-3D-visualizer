@@ -2,21 +2,21 @@
   "id": "parking_01",
   "name": "Covered Car Porch",
   "dimensions": {
-    "width": 4.2,
-    "depth": 5.8,
-    "height": 2.8
+    "width": 5.6,
+    "depth": 5.2,
+    "height": 2.9
   },
   "lightmap": "/lightmaps/parking_01_8k.webp",
   "camera": {
     "position": [
-      3.4,
+      3.2,
       2.85,
-      8.0
+      7.8
     ],
     "target": [
       0,
-      0.8,
-      2.6
+      0.75,
+      2.4
     ],
     "fov": 44
   },
@@ -26,17 +26,17 @@
       "id": "floor",
       "label": "Floor",
       "size": [
-        4.2,
-        5.8
+        5.6,
+        5.2
       ],
-      "defaultTileId": "varmora-terrazzo-charcoal"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_back",
       "label": "Back Wall",
       "size": [
-        4.2,
-        2.8
+        5.6,
+        2.9
       ],
       "defaultTileId": "varmora-concrete-ash"
     },
@@ -44,8 +44,8 @@
       "id": "wall_left",
       "label": "Left Wall",
       "size": [
-        5.8,
-        2.8
+        5.2,
+        2.9
       ],
       "defaultTileId": "varmora-pietra-grey"
     },
@@ -53,8 +53,8 @@
       "id": "wall_right",
       "label": "Right Wall",
       "size": [
-        5.8,
-        2.8
+        5.2,
+        2.9
       ],
       "defaultTileId": "varmora-pietra-grey"
     }
@@ -64,13 +64,13 @@
       "id": "car",
       "model": "/library/parking/car_sedan_white_01.glb",
       "position": [
+        -0.25,
         0,
-        0,
-        3.0
+        2.75
       ],
       "rotation": [
         0,
-        0,
+        1.32,
         0
       ]
     },
@@ -78,13 +78,13 @@
       "id": "wheel_stop",
       "model": "/library/parking/wheel_stop_concrete_01.glb",
       "position": [
+        -1.95,
         0,
-        0,
-        0.65
+        2.35
       ],
       "rotation": [
         0,
-        0,
+        1.32,
         0
       ]
     },
@@ -92,9 +92,9 @@
       "id": "bollard_1",
       "model": "/library/parking/parking_bollard_concrete_01.glb",
       "position": [
-        -1.65,
+        -2.25,
         0,
-        0.65
+        0.75
       ],
       "rotation": [
         0,
@@ -106,9 +106,9 @@
       "id": "bollard_2",
       "model": "/library/parking/parking_bollard_concrete_01.glb",
       "position": [
-        1.65,
+        2.25,
         0,
-        0.65
+        0.75
       ],
       "rotation": [
         0,
@@ -122,7 +122,7 @@
       "position": [
         0,
         0.002,
-        5.3
+        4.75
       ],
       "rotation": [
         0,
@@ -134,8 +134,8 @@
       "id": "light_1",
       "model": "/library/parking/parking_light_gunmetal_01.glb",
       "position": [
-        -1.2,
-        2.0,
+        -1.5,
+        2.05,
         0
       ],
       "rotation": [
@@ -148,8 +148,8 @@
       "id": "light_2",
       "model": "/library/parking/parking_light_gunmetal_01.glb",
       "position": [
-        1.2,
-        2.0,
+        1.5,
+        2.05,
         0
       ],
       "rotation": [
