@@ -35,9 +35,9 @@ test.describe('Phase 1 verification', () => {
       await page.mouse.up();
     }
 
-    // 3. Open Catalogue via Edit Tiles -> More: test search, size/finish/company filters, Add, Apply, Done
-    await page.getByTestId('toggle-tiles-dropdown').click();
-    await page.getByTestId('open-catalogue-btn').click();
+    // 3. Click Edit Tiles, tap the Back Wall edit icon, test search, size/finish/company filters, Add, Apply, Done
+    await page.getByTestId('toggle-edit-tiles-btn').click();
+    await page.getByTestId('edit-surface-wall_back').click();
     await expect(page.getByTestId('tile-catalogue-modal')).toBeVisible();
 
     await page.getByLabel('Filter by size').selectOption('600x600');
@@ -59,13 +59,14 @@ test.describe('Phase 1 verification', () => {
     await expect(page.getByTestId('tile-catalogue-modal')).toBeHidden();
     await expect(page.getByTestId('active-surface-label')).toContainText('Nero Marquina');
 
-    // 4. Open Surface dropdown, switch to Floor, and apply Terrazzo Grafite from Quick Tiles dropdown
-    await page.getByTestId('toggle-surface-dropdown').click();
-    await page.getByTestId('surface-pill-floor').click();
+    // 4. Click Edit Tiles, tap Floor edit icon, and apply Terrazzo Grafite from Catalogue
+    await page.getByTestId('toggle-edit-tiles-btn').click();
+    await page.getByTestId('edit-surface-floor').click();
+    await expect(page.getByTestId('tile-catalogue-modal')).toBeVisible();
+    await page.getByTestId('catalogue-search-input').fill('Terrazzo');
+    await page.getByTestId('apply-tile-varmora-terrazzo-charcoal').click();
+    await page.getByTestId('catalogue-done-btn').click();
     await expect(page.getByTestId('active-surface-label')).toContainText('Floor');
-
-    await page.getByTestId('toggle-tiles-dropdown').click();
-    await page.getByTestId('quick-tile-varmora-terrazzo-charcoal').click();
     await expect(page.getByTestId('active-surface-label')).toContainText('Terrazzo Grafite');
 
     // 5. Open Grout & Pattern dropdown and check all three patterns & grout controls

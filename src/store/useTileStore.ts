@@ -95,6 +95,7 @@ export interface TileStoreState {
   catalogue: TileSpec[];
   catalogueLoading: boolean;
   catalogueOpen: boolean;
+  editTilesMode: boolean;
   quickDesignTileIds: string[];
 
   selectedSurface: SurfaceId;
@@ -107,6 +108,8 @@ export interface TileStoreState {
   setActiveTab: (tab: AppTab) => void;
   openRoom: (roomId: string | null) => void;
   setCatalogueOpen: (open: boolean) => void;
+  setEditTilesMode: (enabled: boolean) => void;
+  toggleEditTilesMode: () => void;
   selectSurface: (surface: SurfaceId) => void;
   setPlayingVideo: (playing: boolean) => void;
 
@@ -138,6 +141,7 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   catalogue: [],
   catalogueLoading: false,
   catalogueOpen: false,
+  editTilesMode: false,
   quickDesignTileIds: [
     'varmora-florica-ivory',
     'varmora-statuario-white',
@@ -159,14 +163,30 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       activeRoomId: roomId,
       activeTab: 'home',
       isPlayingVideo: false,
+      editTilesMode: false,
       activeProjectId: roomId ? get().activeProjectId : null,
     }),
 
-  setCatalogueOpen: (open) => set({ catalogueOpen: open, isPlayingVideo: false }),
+  setCatalogueOpen: (open) =>
+    set({
+      catalogueOpen: open,
+      isPlayingVideo: false,
+      ...(open ? { editTilesMode: false } : {}),
+    }),
+
+  setEditTilesMode: (enabled) =>
+    set({ editTilesMode: enabled, isPlayingVideo: false }),
+
+  toggleEditTilesMode: () =>
+    set((state) => ({ editTilesMode: !state.editTilesMode, isPlayingVideo: false })),
 
   selectSurface: (surface) => set({ selectedSurface: surface }),
 
-  setPlayingVideo: (playing) => set({ isPlayingVideo: playing }),
+  setPlayingVideo: (playing) =>
+    set((state) => ({
+      isPlayingVideo: playing,
+      editTilesMode: playing ? false : state.editTilesMode,
+    })),
 
   loadCatalogue: async () => {
     if (get().catalogue.length > 0 || get().catalogueLoading) return;

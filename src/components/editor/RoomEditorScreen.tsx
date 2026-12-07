@@ -4,11 +4,9 @@ import {
   BookmarkCheck,
   ChevronDown,
   ChevronUp,
-  Layers,
   LayoutGrid,
-  Palette,
+  Pencil,
   Play,
-  Plus,
   Save,
   SlidersHorizontal,
   Square,
@@ -42,7 +40,7 @@ const GROUT_COLORS = [
 
 const GROUT_WIDTHS = [0, 1.5, 2, 3, 5];
 
-type EditorPanel = 'surface' | 'tiles' | 'style' | 'layouts' | null;
+type EditorPanel = 'style' | 'layouts' | null;
 
 export function RoomEditorScreen() {
   const roomLayout = useTileStore((s) => s.roomLayout);
@@ -53,14 +51,13 @@ export function RoomEditorScreen() {
   const layoutError = useTileStore((s) => s.layoutError);
   const openRoom = useTileStore((s) => s.openRoom);
   const selectedSurface = useTileStore((s) => s.selectedSurface);
-  const selectSurface = useTileStore((s) => s.selectSurface);
   const surfaceState = useTileStore((s) => s.surfaces[selectedSurface]);
   const catalogue = useTileStore((s) => s.catalogue);
-  const quickDesignTileIds = useTileStore((s) => s.quickDesignTileIds);
-  const applyTileToSurface = useTileStore((s) => s.applyTileToSurface);
   const updateGrout = useTileStore((s) => s.updateGrout);
   const updatePattern = useTileStore((s) => s.updatePattern);
-  const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
+  const editTilesMode = useTileStore((s) => s.editTilesMode);
+  const setEditTilesMode = useTileStore((s) => s.setEditTilesMode);
+  const toggleEditTilesMode = useTileStore((s) => s.toggleEditTilesMode);
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
   const setPlayingVideo = useTileStore((s) => s.setPlayingVideo);
   const saveCurrentProject = useTileStore((s) => s.saveCurrentProject);
@@ -71,6 +68,7 @@ export function RoomEditorScreen() {
 
   const togglePanel = (panel: Exclude<EditorPanel, null>) => {
     setBarCollapsed(false);
+    setEditTilesMode(false);
     setOpenPanel((prev) => (prev === panel ? null : panel));
   };
 
@@ -80,7 +78,6 @@ export function RoomEditorScreen() {
     setTimeout(() => setSavedToast(false), 3500);
   };
 
-  const quickTiles = catalogue.filter((t) => quickDesignTileIds.includes(t.id));
   const activeTile = catalogue.find((t) => t.id === surfaceState.tileId);
   const activeSurfaceLabel = SURFACES.find((s) => s.id === selectedSurface)?.label ?? 'Surface';
 
@@ -152,84 +149,22 @@ export function RoomEditorScreen() {
         )}
       </div>
 
+      {/* Edit Tiles Mode Hint Pill */}
+      {editTilesMode && !openPanel && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-[68px] z-20 flex justify-center">
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-pill border border-border bg-surface-elevated/95 px-3.5 py-1.5 text-xs font-medium text-ink shadow-md backdrop-blur">
+            <Pencil className="h-3.5 w-3.5 text-brand" />
+            <span>Tap an edit icon on any wall or floor to change tiles</span>
+          </div>
+        </div>
+      )}
+
       {/* Floating Dropdown Popover (only visible when user taps a bottom pill) */}
       {openPanel && (
         <div
           className="absolute inset-x-3 bottom-[68px] z-20 mx-auto max-w-2xl rounded-card border border-border bg-surface-elevated/95 p-3 shadow-lg backdrop-blur sm:inset-x-6"
           data-testid={`editor-popover-${openPanel}`}
         >
-          {openPanel === 'surface' && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Room surfaces">
-              {SURFACES.map((surface) => {
-                const active = selectedSurface === surface.id;
-                return (
-                  <button
-                    key={surface.id}
-                    type="button"
-                    onClick={() => {
-                      selectSurface(surface.id);
-                      setOpenPanel(null);
-                    }}
-                    data-testid={`surface-pill-${surface.id}`}
-                    className={`flex-1 rounded-xl px-3 py-2.5 text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-brand text-white'
-                        : 'bg-surface-muted text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    {surface.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {openPanel === 'tiles' && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenPanel(null);
-                  setCatalogueOpen(true);
-                }}
-                data-testid="open-catalogue-btn"
-                className="flex h-14 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-border bg-surface text-[11px] font-medium text-ink-muted hover:border-brand hover:text-ink"
-              >
-                <Plus className="h-4 w-4" />
-                <span>More</span>
-              </button>
-
-              {quickTiles.map((tile) => {
-                const active = surfaceState.tileId === tile.id;
-                return (
-                  <button
-                    key={tile.id}
-                    type="button"
-                    onClick={() => applyTileToSurface(selectedSurface, tile)}
-                    data-testid={`quick-tile-${tile.id}`}
-                    className={`flex h-14 shrink-0 items-center gap-2 rounded-xl border p-1.5 pr-3 text-left transition-all ${
-                      active
-                        ? 'border-brand bg-brand-soft shadow-sm'
-                        : 'border-border bg-surface hover:border-brand/40'
-                    }`}
-                  >
-                    <img
-                      src={tile.thumbnailUrl}
-                      alt={tile.name}
-                      className="h-10 w-10 rounded-lg object-cover"
-                    />
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-ink">{tile.name}</div>
-                      <div className="text-[11px] text-ink-muted">
-                        {tile.sizeMm[0] / 10}×{tile.sizeMm[1] / 10} · {tile.finish}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           {openPanel === 'style' && (
             <div className="flex flex-col gap-3">
               {/* Pattern */}
@@ -360,42 +295,21 @@ export function RoomEditorScreen() {
             <div className="flex flex-1 items-center justify-around gap-1.5">
               <button
                 type="button"
-                onClick={() => togglePanel('surface')}
-                data-testid="toggle-surface-dropdown"
-                aria-expanded={openPanel === 'surface'}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  openPanel === 'surface'
+                onClick={() => {
+                  setBarCollapsed(false);
+                  setOpenPanel(null);
+                  toggleEditTilesMode();
+                }}
+                data-testid="toggle-edit-tiles-btn"
+                aria-pressed={editTilesMode}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                  editTilesMode
                     ? 'bg-brand text-white'
                     : 'bg-surface-muted text-ink hover:bg-brand-soft'
                 }`}
               >
-                <Layers className="h-4 w-4 shrink-0" />
-                <span className="truncate">{activeSurfaceLabel}</span>
-                {openPanel === 'surface' ? (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => togglePanel('tiles')}
-                data-testid="toggle-tiles-dropdown"
-                aria-expanded={openPanel === 'tiles'}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  openPanel === 'tiles'
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
-                }`}
-              >
-                <Palette className="h-4 w-4 shrink-0" />
+                <Pencil className="h-4 w-4 shrink-0" />
                 <span>Edit Tiles</span>
-                {openPanel === 'tiles' ? (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-                )}
               </button>
 
               <button

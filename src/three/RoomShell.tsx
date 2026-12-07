@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Html } from '@react-three/drei';
+import { Pencil } from 'lucide-react';
 import * as THREE from 'three';
 import { useTileStore } from '../store/useTileStore';
 import type { PlacedFixtureSpec, RoomLayout } from '../types/room';
@@ -142,6 +144,46 @@ interface TiledSurfaceMeshProps {
   lightmapTexture: THREE.Texture | null;
 }
 
+const SURFACE_LABELS: Record<SurfaceId, string> = {
+  floor: 'Floor',
+  wall_back: 'Back Wall',
+  wall_left: 'Left Wall',
+  wall_right: 'Right Wall',
+};
+
+function getSurfaceEditAnchor(
+  size: [number, number],
+  openings: WallOpeningRect[]
+): [number, number, number] {
+  const [w, h] = size;
+  const isBlocked = (x: number, y: number) =>
+    openings.some(
+      (op) =>
+        x >= op.centerX - op.width / 2 - 0.15 &&
+        x <= op.centerX + op.width / 2 + 0.15 &&
+        y >= op.bottomY - 0.15 &&
+        y <= op.bottomY + op.height + 0.15
+    );
+
+  if (!isBlocked(0, 0)) {
+    return [0, 0, 0.08];
+  }
+
+  const candidates: [number, number][] = [
+    [-w * 0.28, 0.1],
+    [w * 0.28, 0.1],
+    [0, h * 0.34],
+    [-w * 0.35, h * 0.25],
+    [w * 0.35, h * 0.25],
+  ];
+  for (const [cx, cy] of candidates) {
+    if (!isBlocked(cx, cy)) {
+      return [cx, cy, 0.08];
+    }
+  }
+  return [0, 0, 0.08];
+}
+
 function TiledSurfaceMesh({
   surfaceId,
   size,
@@ -154,6 +196,10 @@ function TiledSurfaceMesh({
   const catalogue = useTileStore((s) => s.catalogue);
   const selectedSurface = useTileStore((s) => s.selectedSurface);
   const selectSurface = useTileStore((s) => s.selectSurface);
+  const editTilesMode = useTileStore((s) => s.editTilesMode);
+  const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
+
+  const editAnchor = useMemo(() => getSurfaceEditAnchor(size, openings), [size, openings]);
 
   const tile = useMemo(
     () => catalogue.find((t) => t.id === surfaceState.tileId),
@@ -278,6 +324,28 @@ function TiledSurfaceMesh({
           <edgesGeometry args={[geometry]} />
           <lineBasicMaterial color="#1c1917" transparent opacity={0.45} />
         </lineSegments>
+      )}
+      {editTilesMode && (
+        <Html position={editAnchor} center zIndexRange={[15, 0]}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              selectSurface(surfaceId);
+              setCatalogueOpen(true);
+            }}
+            aria-label={`Edit tiles on ${SURFACE_LABELS[surfaceId]}`}
+            data-testid={`edit-surface-${surfaceId}`}
+            className="group flex flex-col items-center gap-1 focus:outline-none"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-black/55 text-white shadow-lg backdrop-blur-sm transition-transform group-hover:scale-110 group-hover:bg-brand group-active:scale-95">
+              <Pencil className="h-4 w-4" />
+            </span>
+            <span className="rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white shadow backdrop-blur-sm">
+              {SURFACE_LABELS[surfaceId]}
+            </span>
+          </button>
+        </Html>
       )}
     </mesh>
   );
