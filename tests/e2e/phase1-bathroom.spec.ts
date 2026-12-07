@@ -35,7 +35,8 @@ test.describe('Phase 1 verification', () => {
       await page.mouse.up();
     }
 
-    // 3. Open Catalogue: test search, size/finish/company filters, Add, Apply, Done
+    // 3. Open Catalogue via Edit Tiles -> More: test search, size/finish/company filters, Add, Apply, Done
+    await page.getByTestId('toggle-tiles-dropdown').click();
     await page.getByTestId('open-catalogue-btn').click();
     await expect(page.getByTestId('tile-catalogue-modal')).toBeVisible();
 

@@ -4,7 +4,6 @@ import {
   BookmarkCheck,
   ChevronDown,
   ChevronUp,
-  Grid3X3,
   Layers,
   LayoutGrid,
   Palette,
@@ -125,17 +124,6 @@ export function RoomEditorScreen() {
               </>
             )}
           </button>
-
-          <button
-            type="button"
-            onClick={() => setCatalogueOpen(true)}
-            data-testid="open-catalogue-btn"
-            className="inline-flex items-center gap-1.5 rounded-pill bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-sm hover:bg-brand-hover sm:text-sm"
-          >
-            <Grid3X3 className="h-4 w-4" />
-            <span className="hidden sm:inline">Catalogue</span>
-            <span className="sm:hidden">Tiles</span>
-          </button>
         </div>
       </div>
 
@@ -204,6 +192,7 @@ export function RoomEditorScreen() {
                   setOpenPanel(null);
                   setCatalogueOpen(true);
                 }}
+                data-testid="open-catalogue-btn"
                 className="flex h-14 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-border bg-surface text-[11px] font-medium text-ink-muted hover:border-brand hover:text-ink"
               >
                 <Plus className="h-4 w-4" />
@@ -401,7 +390,7 @@ export function RoomEditorScreen() {
                 }`}
               >
                 <Palette className="h-4 w-4 shrink-0" />
-                <span>Tiles</span>
+                <span>Edit Tiles</span>
                 {openPanel === 'tiles' ? (
                   <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 ) : (
