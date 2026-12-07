@@ -9,13 +9,13 @@
   "lightmap": "/lightmaps/balcony_01_8k.webp",
   "camera": {
     "position": [
-      2.4,
-      1.8,
-      4.4
+      2.3,
+      2.15,
+      4.3
     ],
     "target": [
       0,
-      0.75,
+      0.7,
       0.9
     ],
     "fov": 44

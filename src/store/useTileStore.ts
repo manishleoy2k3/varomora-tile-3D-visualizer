@@ -14,8 +14,8 @@ const STORAGE_KEY = 'nandi_granite_projects_v1';
 const CUSTOM_TILES_KEY = 'nandi_granite_custom_tiles_v1';
 
 const DEFAULT_GROUT: GroutConfig = {
-  widthMm: 2,
-  colorHex: '#d8d4cc',
+  widthMm: 3,
+  colorHex: '#6b6863',
 };
 
 const INITIAL_SURFACES: Record<SurfaceId, SurfaceTileState> = {

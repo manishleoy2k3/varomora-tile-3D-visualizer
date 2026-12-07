@@ -353,10 +353,32 @@ export function RoomShell({ layout, onLightmapProgress }: RoomShellProps) {
 
   return (
     <group name="room-shell">
-      {/* Subtle architectural slab under the tiled floor so the cutaway room feels grounded */}
+      {/* Architectural floor slab + dark cutaway edge trim so the room feels grounded */}
       <mesh position={[0, -0.045, depth / 2]} receiveShadow>
         <boxGeometry args={[width + 0.08, 0.08, depth + 0.08]} />
-        <meshStandardMaterial color="#c8c4bc" roughness={0.85} metalness={0.05} />
+        <meshStandardMaterial color="#1f2124" roughness={0.75} metalness={0.12} />
+      </mesh>
+
+      {/* Architectural section-cut edge caps (top & front cutaway borders) */}
+      <mesh position={[0, height + 0.02, -0.025]}>
+        <boxGeometry args={[width + 0.1, 0.04, 0.06]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[-width / 2 - 0.025, height + 0.02, depth / 2]}>
+        <boxGeometry args={[0.06, 0.04, depth + 0.06]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[width / 2 + 0.025, height + 0.02, depth / 2]}>
+        <boxGeometry args={[0.06, 0.04, depth + 0.06]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[-width / 2 - 0.025, height / 2, depth]}>
+        <boxGeometry args={[0.06, height + 0.08, 0.04]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[width / 2 + 0.025, height / 2, depth]}>
+        <boxGeometry args={[0.06, height + 0.08, 0.04]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.7} metalness={0.15} />
       </mesh>
 
       {/* Floor (z = 0..depth, centered at depth / 2) */}

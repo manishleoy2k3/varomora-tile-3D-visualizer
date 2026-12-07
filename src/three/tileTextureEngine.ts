@@ -47,10 +47,10 @@ export function updateSurfaceTileTexture(
   const tileW = Math.max(100, sizeMm[0]);
   const tileH = Math.max(100, sizeMm[1]);
 
-  // HD canvas resolution: 1024px per tile (2048px for 2x2 brick) for razor-sharp veining & grout
-  const cols = isBrick ? 2 : 1;
-  const rows = isBrick ? 2 : 1;
-  const targetSize = isBrick ? 1536 : 1024;
+  // Always use a 2x2 tile block (2048x2048) so adjacent tiles have natural variation & crisp grout
+  const cols = 2;
+  const rows = 2;
+  const targetSize = 2048;
 
   if (canvas.width !== targetSize || canvas.height !== targetSize) {
     canvas.width = targetSize;
@@ -65,42 +65,67 @@ export function updateSurfaceTileTexture(
   if (!ctx) return;
   const bCtx = bumpCanvas?.getContext('2d') ?? null;
 
-  // Fill entire canvas with grout color first (and dark recessed grout in bump map)
+  // Fill entire canvas with grout color first (and deep recessed grout in bump map)
   ctx.fillStyle = grout.colorHex;
   ctx.fillRect(0, 0, targetSize, targetSize);
   if (bCtx) {
-    bCtx.fillStyle = '#181818';
+    bCtx.fillStyle = '#0c0c0c';
     bCtx.fillRect(0, 0, targetSize, targetSize);
   }
 
   const cellW = targetSize / cols;
   const cellH = targetSize / rows;
 
-  // Proportional grout thickness in canvas pixels (minimum 2px when grout > 0 so it stays crisp)
+  // Crisp proportional grout thickness (minimum 5px on 2048px canvas when grout > 0 so joints stay sharp)
   const groutPxX =
-    grout.widthMm <= 0 ? 0 : Math.max(2, Math.round((grout.widthMm / tileW) * cellW));
+    grout.widthMm <= 0 ? 0 : Math.max(5, Math.round((grout.widthMm / tileW) * cellW));
   const groutPxY =
-    grout.widthMm <= 0 ? 0 : Math.max(2, Math.round((grout.widthMm / tileH) * cellH));
+    grout.widthMm <= 0 ? 0 : Math.max(5, Math.round((grout.widthMm / tileH) * cellH));
 
-  const drawTileRect = (x: number, y: number, w: number, h: number) => {
+  // Subtle per-tile tonal variation so tiled walls/floors never look like a flat painted sheet
+  const tileShadeOffsets = [1.0, 0.965, 0.985, 0.955];
+
+  const drawTileRect = (x: number, y: number, w: number, h: number, variantIdx: number) => {
     const innerX = x + groutPxX * 0.5;
     const innerY = y + groutPxY * 0.5;
     const innerW = Math.max(1, w - groutPxX);
     const innerH = Math.max(1, h - groutPxY);
 
+    ctx.save();
+    // Flip/mirror alternate tiles for natural stone/marble batch variation
+    const flipX = variantIdx % 2 === 1;
+    const flipY = variantIdx >= 2;
+    ctx.translate(innerX + (flipX ? innerW : 0), innerY + (flipY ? innerH : 0));
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+
     if (image) {
-      ctx.drawImage(image, innerX, innerY, innerW, innerH);
+      ctx.drawImage(image, 0, 0, innerW, innerH);
     } else {
       ctx.fillStyle = baseColorHex;
-      ctx.fillRect(innerX, innerY, innerW, innerH);
+      ctx.fillRect(0, 0, innerW, innerH);
+    }
+
+    // Apply subtle per-tile brightness variation
+    const shade = tileShadeOffsets[variantIdx % tileShadeOffsets.length];
+    if (shade < 1.0) {
+      ctx.fillStyle = `rgba(20, 18, 16, ${(1 - shade).toFixed(3)})`;
+      ctx.fillRect(0, 0, innerW, innerH);
+    }
+    ctx.restore();
+
+    // Subtle rectified-tile edge shadow bevel so every tile boundary reads clearly even with light grout
+    if (grout.widthMm > 0) {
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.lineWidth = Math.max(2, Math.round(targetSize * 0.0015));
+      ctx.strokeRect(innerX + 1, innerY + 1, Math.max(1, innerW - 2), Math.max(1, innerH - 2));
     }
 
     if (bCtx) {
-      // Subtle beveled edge + raised tile face for realistic 3D grout depth
-      bCtx.fillStyle = '#a0a0a0';
+      // Chamfered bevel + raised tile face for realistic 3D grout depth & specular edge glint
+      bCtx.fillStyle = '#8a8a8a';
       bCtx.fillRect(innerX, innerY, innerW, innerH);
-      const bevel = Math.max(2, Math.round(targetSize * 0.004));
-      bCtx.fillStyle = finish === 'glossy' ? '#f4f4f4' : '#dedede';
+      const bevel = Math.max(3, Math.round(targetSize * 0.0035));
+      bCtx.fillStyle = finish === 'glossy' ? '#f8f8f8' : '#e0e0e0';
       bCtx.fillRect(
         innerX + bevel,
         innerY + bevel,
@@ -116,7 +141,8 @@ export function updateSurfaceTileTexture(
       const x = c * cellW + rowOffset;
       const y = r * cellH;
       if (x + cellW <= 0 || x >= targetSize) continue;
-      drawTileRect(x, y, cellW, cellH);
+      const variantIdx = ((r * 2 + (c & 1)) & 3);
+      drawTileRect(x, y, cellW, cellH, variantIdx);
     }
   }
 
@@ -144,7 +170,7 @@ export function updateSurfaceTileTexture(
     bumpTexture.repeat.set(repeatX, repeatY);
     bumpTexture.needsUpdate = true;
     material.bumpMap = bumpTexture;
-    material.bumpScale = grout.widthMm > 0 ? 0.004 : 0.001;
+    material.bumpScale = grout.widthMm > 0 ? 0.0075 : 0.0015;
   }
 
   const isGlossy = finish === 'glossy';

@@ -9,13 +9,13 @@
   "lightmap": "/lightmaps/bathroom_01_8k.webp",
   "camera": {
     "position": [
-      3.1,
-      2.1,
-      5.6
+      2.65,
+      2.45,
+      5.4
     ],
     "target": [
       0,
-      1.0,
+      0.95,
       1.4
     ],
     "fov": 42
@@ -29,7 +29,7 @@
         2.4,
         3.2
       ],
-      "defaultTileId": "varmora-concrete-ash"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_back",
@@ -38,7 +38,7 @@
         2.4,
         2.7
       ],
-      "defaultTileId": "varmora-florica-ivory"
+      "defaultTileId": "varmora-calacatta-gold"
     },
     {
       "id": "wall_left",
@@ -47,7 +47,7 @@
         3.2,
         2.7
       ],
-      "defaultTileId": "varmora-statuario-white"
+      "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_right",
@@ -56,7 +56,7 @@
         3.2,
         2.7
       ],
-      "defaultTileId": "varmora-statuario-white"
+      "defaultTileId": "varmora-pietra-grey"
     }
   ],
   "fixtures": [

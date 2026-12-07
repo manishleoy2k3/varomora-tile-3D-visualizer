@@ -222,6 +222,23 @@ def add_point_light(name, pos_three, energy, color, radius=0.12):
     return lobj
 
 
+def add_spot_light(name, pos_three, target_three, energy, color, spot_deg=68.0, blend=0.55, radius=0.08):
+    ldata = bpy.data.lights.new(name=name, type="SPOT")
+    ldata.energy = energy
+    ldata.color = color
+    ldata.spot_size = math.radians(spot_deg)
+    ldata.spot_blend = blend
+    ldata.shadow_soft_size = radius
+    lobj = bpy.data.objects.new(name=name, object_data=ldata)
+    bpy.context.collection.objects.link(lobj)
+    p = three_to_blender_pos(pos_three)
+    t = three_to_blender_pos(target_three)
+    lobj.location = p
+    direction = (t - p).normalized()
+    lobj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    return lobj
+
+
 def setup_lighting(layout):
     dims = layout["dimensions"]
     W, D, H = dims["width"], dims["depth"], dims["height"]
@@ -273,13 +290,15 @@ def setup_lighting(layout):
         px, py, pz = f["position"]
         if "spot_recessed" in m:
             spot_count += 1
-            add_area_light(
+            add_spot_light(
                 f"Spot_{f['id']}",
                 (px, py - 0.04, pz),
-                (px, 0.0, pz),
-                energy=14.0,
-                color=(1.0, 0.91, 0.78),
-                size_x=0.22,
+                (px * 0.92, 0.0, pz * 0.92),
+                energy=26.0,
+                color=(1.0, 0.90, 0.76),
+                spot_deg=76.0,
+                blend=0.55,
+                radius=0.09,
             )
         elif "pendant" in m:
             add_point_light(f"Pendant_{f['id']}", (px, py - 0.55, pz), energy=18.0, color=(1.0, 0.88, 0.72), radius=0.18)
@@ -301,10 +320,25 @@ def setup_lighting(layout):
                 add_area_light(f"Win_{f['id']}", (W / 2 + 0.35, py + dims_w[1] * 0.5, pz), (0.0, py, pz),
                                energy=32.0, color=(0.88, 0.94, 1.0), size_x=dims_w[0], size_y=dims_w[1])
 
+    if not is_exterior:
+        # Architectural wall-wash spotlights along the back wall for showroom light scallops
+        n_wash = 3 if W >= 3.2 else 2
+        for i in range(n_wash):
+            wx = -W * 0.34 + (W * 0.68) * (i / max(1, n_wash - 1)) if n_wash > 1 else 0.0
+            add_spot_light(
+                f"WallWash_{i}",
+                (wx, H - 0.06, 0.28),
+                (wx, H * 0.35, 0.0),
+                energy=24.0,
+                color=(1.0, 0.91, 0.78),
+                spot_deg=64.0,
+                blend=0.60,
+                radius=0.07,
+            )
     if spot_count == 0 and not is_exterior:
         # Fallback overhead soft ceiling wash
         add_area_light("OverheadWash", (0.0, H - 0.08, D * 0.5), (0.0, 0.0, D * 0.5),
-                       energy=28.0, color=(1.0, 0.96, 0.90), size_x=W * 0.6, size_y=D * 0.6)
+                       energy=22.0, color=(1.0, 0.96, 0.90), size_x=W * 0.6, size_y=D * 0.6)
 
 
 def bake_layout(layout_path, res=8192, samples=64):

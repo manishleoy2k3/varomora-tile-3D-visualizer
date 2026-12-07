@@ -9,14 +9,14 @@
   "lightmap": "/lightmaps/bedroom_01_8k.webp",
   "camera": {
     "position": [
-      3.2,
-      2.1,
-      6.2
+      3.1,
+      2.55,
+      6.0
     ],
     "target": [
       0,
-      0.95,
-      1.6
+      0.85,
+      1.7
     ],
     "fov": 42
   },
@@ -38,7 +38,7 @@
         4.0,
         2.8
       ],
-      "defaultTileId": "varmora-sandstone-warm"
+      "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_left",
@@ -47,7 +47,7 @@
         4.0,
         2.8
       ],
-      "defaultTileId": "varmora-florica-ivory"
+      "defaultTileId": "varmora-sandstone-warm"
     },
     {
       "id": "wall_right",

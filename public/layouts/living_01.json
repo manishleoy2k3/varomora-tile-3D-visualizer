@@ -9,13 +9,13 @@
   "lightmap": "/lightmaps/living_01_8k.webp",
   "camera": {
     "position": [
-      3.6,
-      2.2,
-      6.8
+      3.5,
+      2.65,
+      6.6
     ],
     "target": [
       0,
-      1.0,
+      0.95,
       1.8
     ],
     "fov": 42
@@ -29,7 +29,7 @@
         4.8,
         4.2
       ],
-      "defaultTileId": "varmora-florica-ivory"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_back",
@@ -38,7 +38,7 @@
         4.8,
         2.9
       ],
-      "defaultTileId": "varmora-calacatta-gold"
+      "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_left",
@@ -47,7 +47,7 @@
         4.2,
         2.9
       ],
-      "defaultTileId": "varmora-statuario-white"
+      "defaultTileId": "varmora-calacatta-gold"
     },
     {
       "id": "wall_right",
@@ -56,7 +56,7 @@
         4.2,
         2.9
       ],
-      "defaultTileId": "varmora-concrete-ash"
+      "defaultTileId": "varmora-nero-marquina"
     }
   ],
   "fixtures": [

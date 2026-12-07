@@ -9,14 +9,14 @@
   "lightmap": "/lightmaps/kitchen_01_8k.webp",
   "camera": {
     "position": [
-      1.35,
-      1.75,
-      5.1
+      1.45,
+      2.25,
+      5.0
     ],
     "target": [
-      -0.15,
-      1.15,
-      0.85
+      -0.1,
+      0.95,
+      1.0
     ],
     "fov": 42
   },
@@ -29,7 +29,7 @@
         3.6,
         3.4
       ],
-      "defaultTileId": "varmora-pietra-grey"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_back",
@@ -47,7 +47,7 @@
         3.4,
         2.8
       ],
-      "defaultTileId": "varmora-statuario-white"
+      "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_right",

@@ -70,127 +70,167 @@ def _loft_closed_sections(sections):
 
 
 def car_sedan():
-    """Sculpted modern 3D sports sedan (+Z is front, Y-up, resting at y=0)."""
-    # Station definitions: (z, y_bot, y_belt, y_top, w_bot, w_belt, w_roof)
-    # Smoothly defines front splitter -> hood -> raked windshield -> roof -> fastback -> trunk
+    """Realistic luxury dark-metallic sports sedan (+Z is front, Y-up, resting at y=0)."""
+    # Lower body stations: (z, y_bot, y_belt, y_hood_top, w_bot, w_belt, w_hood)
+    # Sculpted with proper fastback proportions, hood crease, and flared fenders
     stations = [
-        (-2.24, 0.28, 0.72, 0.74, 0.56, 0.64, 0.52),  # rear bumper tip
-        (-2.16, 0.22, 0.86, 0.88, 0.74, 0.84, 0.72),  # rear valence / lip
-        (-1.90, 0.20, 0.90, 0.93, 0.82, 0.91, 0.78),  # trunk deck
-        (-1.55, 0.20, 0.92, 0.96, 0.84, 0.92, 0.80),  # trunk base / rear arch
-        (-1.15, 0.18, 0.94, 1.14, 0.85, 0.92, 0.72),  # C-pillar lower
-        (-0.75, 0.18, 0.94, 1.33, 0.85, 0.91, 0.66),  # C-pillar upper / rear roof
-        (-0.20, 0.18, 0.93, 1.40, 0.85, 0.91, 0.65),  # mid roof
-        ( 0.35, 0.18, 0.92, 1.38, 0.85, 0.91, 0.65),  # front roof / A-pillar top
-        ( 0.85, 0.18, 0.90, 1.06, 0.85, 0.91, 0.72),  # windshield base / cowl
-        ( 1.25, 0.19, 0.86, 0.89, 0.84, 0.92, 0.78),  # hood / front arch
-        ( 1.75, 0.19, 0.78, 0.81, 0.82, 0.90, 0.76),  # sloped hood mid
-        ( 2.12, 0.20, 0.66, 0.69, 0.74, 0.82, 0.68),  # hood nose
-        ( 2.26, 0.24, 0.48, 0.50, 0.56, 0.64, 0.50),  # front bumper tip
+        (-2.28, 0.25, 0.78, 0.80, 0.68, 0.76, 0.66),  # rear bumper tip
+        (-2.18, 0.20, 0.88, 0.90, 0.82, 0.89, 0.78),  # rear valence / trunk lip
+        (-1.85, 0.19, 0.91, 0.93, 0.86, 0.92, 0.82),  # trunk deck
+        (-1.45, 0.19, 0.92, 0.95, 0.88, 0.94, 0.84),  # rear haunch
+        (-1.05, 0.17, 0.93, 0.94, 0.86, 0.92, 0.82),  # C-pillar base
+        (-0.20, 0.17, 0.91, 0.92, 0.85, 0.91, 0.82),  # mid door
+        ( 0.75, 0.17, 0.90, 0.91, 0.86, 0.92, 0.82),  # A-pillar base / cowl
+        ( 1.25, 0.18, 0.85, 0.87, 0.87, 0.93, 0.82),  # front fender arch
+        ( 1.78, 0.18, 0.76, 0.79, 0.84, 0.90, 0.78),  # sloped hood
+        ( 2.16, 0.19, 0.62, 0.65, 0.74, 0.82, 0.68),  # front nose
+        ( 2.30, 0.22, 0.44, 0.46, 0.58, 0.66, 0.52),  # front bumper tip
     ]
 
-    # Interpolate densely for silky-smooth curvature
     zs = np.array([s[0] for s in stations])
     vals = np.array([s[1:] for s in stations])
-    z_dense = np.linspace(zs[0], zs[-1], 40)
+    z_dense = np.linspace(zs[0], zs[-1], 44)
     v_dense = np.column_stack([np.interp(z_dense, zs, vals[:, k]) for k in range(vals.shape[1])])
 
     body_sections = []
     for z, (yb, ybelt, ytop, wb, wbelt, wr) in zip(z_dense, v_dense):
-        # 12-point cross section (CCW from bottom center)
-        crown = 0.025 if ytop - ybelt > 0.12 else 0.015
+        # Subtle fender flare around front (+1.36) and rear (-1.36) axles
+        flare = 0.032 * (np.exp(-((z - 1.36) / 0.34) ** 2) + np.exp(-((z + 1.36) / 0.34) ** 2))
+        wb_f = wb + flare * 0.6
+        wbelt_f = wbelt + flare
+        # Tuck bottom inward at wheel wells so tyres sit cleanly inside arches
+        arch_cut = 0.14 * (np.exp(-((z - 1.36) / 0.26) ** 4) + np.exp(-((z + 1.36) / 0.26) ** 4))
+        yb_f = yb + arch_cut * 0.55
+        crown = 0.022 if z > 0.7 else 0.014
         loop = [
-            (0.0,        yb),
-            (wb * 0.85,  yb),
-            (wb,         yb + 0.06),
-            (wbelt,      ybelt),
-            (wr,         ytop - 0.02),
-            (wr * 0.55,  ytop + crown * 0.7),
-            (0.0,        ytop + crown),
-            (-wr * 0.55, ytop + crown * 0.7),
-            (-wr,        ytop - 0.02),
-            (-wbelt,     ybelt),
-            (-wb,        yb + 0.06),
-            (-wb * 0.85, yb),
+            (0.0,         yb_f),
+            (wb_f * 0.78, yb_f),
+            (wb_f,        yb_f + 0.07),
+            (wbelt_f,     ybelt),
+            (wr,          ytop),
+            (wr * 0.48,   ytop + crown * 0.8),
+            (0.0,         ytop + crown),
+            (-wr * 0.48,  ytop + crown * 0.8),
+            (-wr,         ytop),
+            (-wbelt_f,    ybelt),
+            (-wb_f,       yb_f + 0.07),
+            (-wb_f * 0.78,yb_f),
         ]
         body_sections.append((float(z), loop))
-    car_shell = _loft_closed_sections(body_sections)
+    lower_body = _loft_closed_sections(body_sections)
 
-    # Flush greenhouse glass shell (windshield + side windows + rear glass)
+    # Dark inner wheel-well liners behind the 4 wheels
+    well_liners = []
+    for xw in (-0.78, 0.78):
+        for zw in (-1.36, 1.36):
+            well_liners.append(cyl(0.36, 0.22, axis='x', c=(xw, 0.34, zw), sec=32))
+
+    # Tinted greenhouse cabin (inset slightly from beltline)
     glass_stations = [
-        (-1.28, 0.94, 1.06, 0.84, 0.73),
-        (-0.75, 0.94, 1.31, 0.92, 0.67),
-        (-0.20, 0.94, 1.38, 0.92, 0.66),
-        ( 0.35, 0.93, 1.36, 0.92, 0.66),
-        ( 0.92, 0.91, 1.02, 0.86, 0.74),
+        (-1.42, 0.92, 0.99, 0.80, 0.68),
+        (-1.05, 0.92, 1.18, 0.84, 0.65),
+        (-0.55, 0.91, 1.35, 0.85, 0.62),
+        ( 0.15, 0.91, 1.36, 0.85, 0.62),
+        ( 0.55, 0.90, 1.24, 0.84, 0.64),
+        ( 0.96, 0.89, 0.96, 0.81, 0.70),
     ]
     gz = np.array([s[0] for s in glass_stations])
     gv = np.array([s[1:] for s in glass_stations])
-    gz_d = np.linspace(gz[0], gz[-1], 16)
+    gz_d = np.linspace(gz[0], gz[-1], 20)
     gv_d = np.column_stack([np.interp(gz_d, gz, gv[:, k]) for k in range(gv.shape[1])])
     glass_sections = []
     for z, (yb, yt, wb, wt) in zip(gz_d, gv_d):
-        loop = [
-            (0.0, yb), (wb, yb), (wt, yt), (0.0, yt + 0.01), (-wt, yt), (-wb, yb),
-        ]
+        loop = [(0.0, yb), (wb, yb), (wt, yt), (0.0, yt + 0.012), (-wt, yt), (-wb, yb)]
         glass_sections.append((float(z), loop))
     glass_shell = _loft_closed_sections(glass_sections)
 
-    # Side mirrors on stalks
+    # Body-colored Roof Panel + A/B/C Pillars framing the glass
+    roof_sections = []
+    for z, (yb, yt, wb, wt) in zip(gz_d[3:-3], gv_d[3:-3]):
+        loop = [(0.0, yt + 0.005), (wt * 0.92, yt + 0.005), (wt * 0.88, yt + 0.025),
+                (0.0, yt + 0.032), (-wt * 0.88, yt + 0.025), (-wt * 0.92, yt + 0.005)]
+        roof_sections.append((float(z), loop))
+    roof_cap = _loft_closed_sections(roof_sections)
+
+    pillars = []
+    for sx in (-1.0, 1.0):
+        # A-pillar
+        pillars.append(tube([(sx * 0.80, 0.90, 0.94), (sx * 0.63, 1.34, 0.28)], 0.028, sec=12))
+        # B-pillar
+        pillars.append(tube([(sx * 0.85, 0.91, -0.18), (sx * 0.63, 1.36, -0.18)], 0.032, sec=12))
+        # C-pillar
+        pillars.append(tube([(sx * 0.82, 0.92, -1.05), (sx * 0.63, 1.33, -0.62)], 0.042, sec=12))
+
+    # Aerodynamic side mirrors + flush door handles
     mir_l = cat(
-        rbox((0.12, 0.03, 0.05), 0.008, c=(-0.92, 0.91, 0.62)),
-        rbox((0.16, 0.08, 0.10), 0.025, n=4, c=(-1.00, 0.94, 0.60)),
+        rbox((0.10, 0.025, 0.04), 0.006, c=(-0.90, 0.92, 0.64)),
+        rbox((0.15, 0.070, 0.09), 0.024, n=4, c=(-0.98, 0.95, 0.62)),
     )
     mir_r = cat(
-        rbox((0.12, 0.03, 0.05), 0.008, c=(0.92, 0.91, 0.62)),
-        rbox((0.16, 0.08, 0.10), 0.025, n=4, c=(1.00, 0.94, 0.60)),
+        rbox((0.10, 0.025, 0.04), 0.006, c=(0.90, 0.92, 0.64)),
+        rbox((0.15, 0.070, 0.09), 0.024, n=4, c=(0.98, 0.95, 0.62)),
+    )
+    handles = cat(
+        rbox((0.015, 0.022, 0.16), 0.006, c=(-0.92, 0.82, 0.08)),
+        rbox((0.015, 0.022, 0.16), 0.006, c=( 0.92, 0.82, 0.08)),
+        rbox((0.015, 0.022, 0.16), 0.006, c=(-0.92, 0.83, -0.68)),
+        rbox((0.015, 0.022, 0.16), 0.006, c=( 0.92, 0.83, -0.68)),
     )
 
-    # Wheels: flush/protruding slightly so all 4 tires & 5-spoke alloys are clearly visible
+    # 19" 10-spoke alloy wheels + brake discs & calipers
     def wheel(side_x, z):
-        # Tyre radius 0.33, width 0.22
         tyre = lathe_hq(prof_hq([
-            (0.21, -0.11), (0.31, -0.11), (0.33, -0.08),
-            (0.33,  0.08), (0.31,  0.11), (0.21,  0.11), (0.21, -0.11)
-        ], 3), seg=48).rot([0, 0, 1], 90).t(side_x, 0.33, z)
-        # Rim barrel + hub
+            (0.22, -0.115), (0.315, -0.115), (0.335, -0.085),
+            (0.335,  0.085), (0.315,  0.115), (0.22,  0.115), (0.22, -0.115)
+        ], 3), seg=48).rot([0, 0, 1], 90).t(side_x, 0.335, z)
         sign = 1.0 if side_x > 0 else -1.0
-        rim = cyl(0.22, 0.16, axis='x', c=(side_x, 0.33, z), sec=36)
-        hub = cyl(0.06, 0.19, axis='x', c=(side_x + sign * 0.01, 0.33, z), sec=24)
+        rim_outer = lathe_hq(prof_hq([
+            (0.205, -0.09), (0.225, -0.09), (0.225, 0.09), (0.205, 0.09), (0.205, -0.09)
+        ], 2), seg=40).rot([0, 0, 1], 90).t(side_x, 0.335, z)
+        hub = cyl(0.052, 0.06, axis='x', c=(side_x + sign * 0.075, 0.335, z), sec=24)
+        disc = cyl(0.165, 0.022, axis='x', c=(side_x + sign * 0.02, 0.335, z), sec=32)
+        caliper = rbox((0.045, 0.10, 0.055), 0.008, c=(side_x + sign * 0.025, 0.37, z - 0.11))
         spokes = []
-        for k in range(5):
-            ang = k * 72.0
-            sp = rbox((0.03, 0.20, 0.026), 0.004, c=(0, 0.10, 0)).rot([1, 0, 0], ang)
-            sp = sp.t(side_x + sign * 0.095, 0.33, z)
+        for k in range(10):
+            ang = k * 36.0
+            sp = rbox((0.018, 0.19, 0.016), 0.004, c=(0, 0.105, 0)).rot([1, 0, 0], ang)
+            sp = sp.t(side_x + sign * 0.088, 0.335, z)
             spokes.append(sp)
-        return tyre, cat(rim, hub, *spokes)
+        return tyre, cat(rim_outer, hub, *spokes), disc, caliper
 
-    wheels = []; rims = []
-    for xw in (-0.84, 0.84):
+    wheels = []; rims = []; discs = []; calipers = []
+    for xw in (-0.82, 0.82):
         for zw in (-1.36, 1.36):
-            t, r = wheel(xw, zw); wheels.append(t); rims.append(r)
+            t, r, d, cal = wheel(xw, zw)
+            wheels.append(t); rims.append(r); discs.append(d); calipers.append(cal)
 
-    # Front grille, lower splitter, headlights, rear lightbar
-    grille = rbox((0.88, 0.17, 0.06), 0.014, n=4, c=(0, 0.38, 2.24))
-    splitter = rbox((1.52, 0.04, 0.14), 0.012, n=4, c=(0, 0.22, 2.20))
-    hl_l = rbox((0.30, 0.065, 0.10), 0.016, c=(-0.56, 0.56, 2.18))
-    hl_r = rbox((0.30, 0.065, 0.10), 0.016, c=( 0.56, 0.56, 2.18))
-    tl_bar = rbox((1.36, 0.055, 0.06), 0.014, c=(0, 0.72, -2.22))
-    diffuser = rbox((1.28, 0.08, 0.10), 0.012, c=(0, 0.24, -2.20))
+    # Front grille, splitter, sleek LED headlights, rear lightbar, diffuser & twin exhausts
+    grille = rbox((0.96, 0.16, 0.05), 0.014, n=4, c=(0, 0.36, 2.26))
+    splitter = rbox((1.58, 0.032, 0.14), 0.010, n=4, c=(0, 0.21, 2.22))
+    hl_l = rbox((0.32, 0.048, 0.08), 0.014, c=(-0.56, 0.56, 2.18)).rot([0, 1, 0], 14)
+    hl_r = rbox((0.32, 0.048, 0.08), 0.014, c=( 0.56, 0.56, 2.18)).rot([0, 1, 0], -14)
+    tl_bar = rbox((1.42, 0.042, 0.05), 0.012, c=(0, 0.74, -2.25))
+    diffuser = rbox((1.34, 0.075, 0.10), 0.012, c=(0, 0.23, -2.23))
+    ex_l = cyl(0.038, 0.09, axis='z', c=(-0.52, 0.22, -2.26), sec=20)
+    ex_r = cyl(0.038, 0.09, axis='z', c=( 0.52, 0.22, -2.26), sec=20)
 
-    CAR_BODY = mat('car_body_white', (240, 242, 246), 0.15, 0.12, clearcoat=1.0)
-    CAR_GLASS = mat('car_glass', (22, 28, 36), 0.1, 0.04, clearcoat=0.98)
-    GRILLE_M = mat('car_grille', (20, 22, 24), 0.35, 0.50)
-    TYRE = mat('tyre_black', (20, 20, 22), 0, 0.85)
-    WHEEL_RIM = mat('alloy_rim', (208, 212, 218), 0.94, 0.15)
-    LIGHT_LENS = mat('light_lens', (245, 250, 255), 0, 0.05, emissive=(235, 245, 255), emissive_strength=1.8)
-    TAIL_LENS = mat('tail_lens', (215, 24, 20), 0, 0.08, emissive=(195, 18, 16), emissive_strength=1.4)
+    CAR_BODY = mat('car_body_obsidian', (26, 28, 34), 0.75, 0.14, clearcoat=1.0)
+    CAR_GLASS = mat('car_glass', (12, 16, 22), 0.1, 0.04, clearcoat=1.0)
+    GRILLE_M = mat('car_grille', (18, 20, 22), 0.4, 0.45)
+    TYRE = mat('tyre_black', (18, 18, 20), 0, 0.88)
+    WHEEL_RIM = mat('alloy_rim', (212, 216, 222), 0.96, 0.14)
+    DISC_M = mat('brake_disc', (145, 148, 154), 0.90, 0.32)
+    CALIPER_M = mat('brake_caliper', (190, 28, 24), 0.35, 0.28, clearcoat=0.8)
+    LIGHT_LENS = mat('light_lens', (245, 250, 255), 0, 0.05, emissive=(235, 245, 255), emissive_strength=2.0)
+    TAIL_LENS = mat('tail_lens', (215, 24, 20), 0, 0.08, emissive=(210, 22, 18), emissive_strength=1.6)
     return [
-        ('body', cat(car_shell, mir_l, mir_r), CAR_BODY),
-        ('grille', cat(grille, splitter, diffuser), GRILLE_M),
+        ('body', cat(lower_body, roof_cap, *pillars, mir_l, mir_r, handles), CAR_BODY),
+        ('grille', cat(grille, splitter, diffuser, *well_liners), GRILLE_M),
         ('glass', glass_shell, CAR_GLASS),
         ('tyres', cat(*wheels), TYRE),
-        ('rims', cat(*rims), WHEEL_RIM),
+        ('rims', cat(*rims, ex_l, ex_r), WHEEL_RIM),
+        ('discs', cat(*discs), DISC_M),
+        ('calipers', cat(*calipers), CALIPER_M),
         ('front_lights', cat(hl_l, hl_r), LIGHT_LENS),
         ('rear_lights', tl_bar, TAIL_LENS),
     ]
