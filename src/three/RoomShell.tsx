@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useTileStore } from '../store/useTileStore';
 import type { PlacedFixtureSpec, RoomLayout } from '../types/room';
@@ -62,15 +62,35 @@ function getWallOpenings(
   return openings;
 }
 
+const UV1_QUADRANTS: Record<SurfaceId, [number, number, number, number]> = {
+  floor: [0.01, 0.49, 0.51, 0.99],
+  wall_back: [0.51, 0.99, 0.51, 0.99],
+  wall_left: [0.01, 0.49, 0.01, 0.49],
+  wall_right: [0.51, 0.99, 0.01, 0.49],
+};
+
+function remapUvToQuadrant(uvAttr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, surfaceId: SurfaceId): THREE.BufferAttribute {
+  const [u0, u1, v0, v1] = UV1_QUADRANTS[surfaceId];
+  const du = u1 - u0;
+  const dv = v1 - v0;
+  const out = new Float32Array(uvAttr.count * 2);
+  for (let i = 0; i < uvAttr.count; i++) {
+    out[i * 2] = u0 + uvAttr.getX(i) * du;
+    out[i * 2 + 1] = v0 + uvAttr.getY(i) * dv;
+  }
+  return new THREE.BufferAttribute(out, 2);
+}
+
 function buildSurfaceGeometry(
   size: [number, number],
-  openings: WallOpeningRect[]
+  openings: WallOpeningRect[],
+  surfaceId: SurfaceId
 ): THREE.BufferGeometry {
   const [w, h] = size;
   if (openings.length === 0) {
     const geom = new THREE.PlaneGeometry(w, h);
     if (geom.attributes.uv) {
-      geom.setAttribute('uv1', geom.attributes.uv.clone());
+      geom.setAttribute('uv1', remapUvToQuadrant(geom.attributes.uv, surfaceId));
     }
     return geom;
   }
@@ -107,8 +127,9 @@ function buildSurfaceGeometry(
     uvs[i * 2] = (px + w / 2) / w;
     uvs[i * 2 + 1] = (py + h / 2) / h;
   }
-  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geom.setAttribute('uv1', new THREE.BufferAttribute(uvs.slice(), 2));
+  const uvAttr = new THREE.BufferAttribute(uvs, 2);
+  geom.setAttribute('uv', uvAttr);
+  geom.setAttribute('uv1', remapUvToQuadrant(uvAttr, surfaceId));
   return geom;
 }
 
@@ -170,14 +191,14 @@ function TiledSurfaceMesh({
     return { canvas: c, texture: tex, bumpCanvas: bc, bumpTexture: bTex, material: mat };
   }, []);
 
-  // Geometry with door/window cutouts + second UV channel (uv1) reserved for baked lightmaps
-  const geometry = useMemo(() => buildSurfaceGeometry(size, openings), [size, openings]);
+  // Geometry with door/window cutouts + second UV channel (uv1) mapped to 2x2 baked lightmap atlas
+  const geometry = useMemo(() => buildSurfaceGeometry(size, openings, surfaceId), [size, openings, surfaceId]);
 
   const requestIdRef = useRef(0);
 
   useEffect(() => {
     material.lightMap = lightmapTexture;
-    material.lightMapIntensity = lightmapTexture ? 1.0 : 0;
+    material.lightMapIntensity = lightmapTexture ? 1.25 : 0;
     material.needsUpdate = true;
   }, [lightmapTexture, material]);
 
@@ -264,28 +285,64 @@ function TiledSurfaceMesh({
 
 interface RoomShellProps {
   layout: RoomLayout;
+  onLightmapProgress?: (status: 'idle' | 'loading' | 'ready' | 'error', pct: number) => void;
 }
 
-export function RoomShell({ layout }: RoomShellProps) {
+export function RoomShell({ layout, onLightmapProgress }: RoomShellProps) {
   const { width, depth, height } = layout.dimensions;
   const lightmapUrl = layout.lightmap;
-  const lightmapRef = useRef<THREE.Texture | null>(null);
-
-  const lightmapTexture = useMemo(() => {
-    if (!lightmapUrl) return null;
-    const tex = new THREE.TextureLoader().load(lightmapUrl);
-    tex.channel = 1;
-    tex.flipY = false;
-    lightmapRef.current = tex;
-    return tex;
-  }, [lightmapUrl]);
+  const [lightmapTexture, setLightmapTexture] = useState<THREE.Texture | null>(null);
+  const onProgressRef = useRef(onLightmapProgress);
+  onProgressRef.current = onLightmapProgress;
 
   useEffect(() => {
+    if (!lightmapUrl) {
+      setLightmapTexture(null);
+      onProgressRef.current?.('idle', 100);
+      return;
+    }
+
+    let cancelled = false;
+    let loadedTex: THREE.Texture | null = null;
+    onProgressRef.current?.('loading', 0);
+
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      lightmapUrl,
+      (tex) => {
+        if (cancelled) {
+          tex.dispose();
+          return;
+        }
+        tex.channel = 1;
+        tex.flipY = true;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        loadedTex = tex;
+        setLightmapTexture(tex);
+        onProgressRef.current?.('ready', 100);
+      },
+      (xhr) => {
+        if (cancelled) return;
+        if (xhr.lengthComputable && xhr.total > 0) {
+          onProgressRef.current?.('loading', Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)));
+        }
+      },
+      () => {
+        if (cancelled) return;
+        setLightmapTexture(null);
+        onProgressRef.current?.('error', 100);
+      }
+    );
+
     return () => {
-      lightmapRef.current?.dispose();
-      lightmapRef.current = null;
+      cancelled = true;
+      loadedTex?.dispose();
     };
-  }, [lightmapTexture]);
+  }, [lightmapUrl]);
 
   const surfaceSize = (id: SurfaceId, fallback: [number, number]): [number, number] =>
     layout.surfaces.find((s) => s.id === id)?.size ?? fallback;

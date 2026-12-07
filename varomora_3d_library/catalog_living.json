@@ -6,21 +6,21 @@
   "category": "sofa",
   "anchor": "floor",
   "bounds_min": [
-   -1.1,
+   -1.132,
    0.0,
-   -0.45
+   -0.478
   ],
   "bounds_max": [
-   1.1,
-   0.85,
-   0.45
+   1.132,
+   0.8892,
+   0.4738
   ],
   "size_m": [
-   2.2,
-   0.85,
-   0.9
+   2.264,
+   0.8892,
+   0.9518
   ],
-  "triangles": 26680
+  "triangles": 35932
  },
  {
   "id": "sofa_3seat_charcoal_01",
@@ -29,21 +29,21 @@
   "category": "sofa",
   "anchor": "floor",
   "bounds_min": [
-   -1.1,
+   -1.132,
    0.0,
-   -0.45
+   -0.478
   ],
   "bounds_max": [
-   1.1,
-   0.85,
-   0.45
+   1.132,
+   0.8892,
+   0.4738
   ],
   "size_m": [
-   2.2,
-   0.85,
-   0.9
+   2.264,
+   0.8892,
+   0.9518
   ],
-  "triangles": 26680
+  "triangles": 35932
  },
  {
   "id": "sofa_2seat_charcoal_01",
@@ -52,21 +52,21 @@
   "category": "sofa",
   "anchor": "floor",
   "bounds_min": [
-   -0.775,
+   -0.822,
    0.0,
-   -0.44
+   -0.468
   ],
   "bounds_max": [
-   0.775,
-   0.82,
-   0.44
+   0.822,
+   0.8576,
+   0.4638
   ],
   "size_m": [
-   1.55,
-   0.82,
-   0.88
+   1.644,
+   0.8576,
+   0.9318
   ],
-  "triangles": 23776
+  "triangles": 29612
  },
  {
   "id": "sofa_2seat_cream_01",
@@ -75,21 +75,21 @@
   "category": "sofa",
   "anchor": "floor",
   "bounds_min": [
-   -0.775,
+   -0.822,
    0.0,
-   -0.44
+   -0.468
   ],
   "bounds_max": [
-   0.775,
-   0.82,
-   0.44
+   0.822,
+   0.8576,
+   0.4638
   ],
   "size_m": [
-   1.55,
-   0.82,
-   0.88
+   1.644,
+   0.8576,
+   0.9318
   ],
-  "triangles": 23776
+  "triangles": 29612
  },
  {
   "id": "armchair_teal_velvet_01",
@@ -98,21 +98,21 @@
   "category": "chair",
   "anchor": "floor",
   "bounds_min": [
-   -0.425,
+   -0.452,
    0.0,
-   -0.41
+   -0.438
   ],
   "bounds_max": [
-   0.425,
-   0.86,
-   0.41
+   0.452,
+   0.8899,
+   0.4348
   ],
   "size_m": [
-   0.85,
-   0.86,
-   0.82
+   0.904,
+   0.8899,
+   0.8728
   ],
-  "triangles": 20872
+  "triangles": 23292
  },
  {
   "id": "armchair_cream_linen_01",
@@ -121,21 +121,21 @@
   "category": "chair",
   "anchor": "floor",
   "bounds_min": [
-   -0.425,
+   -0.452,
    0.0,
-   -0.41
+   -0.438
   ],
   "bounds_max": [
-   0.425,
-   0.86,
-   0.41
+   0.452,
+   0.8899,
+   0.4348
   ],
   "size_m": [
-   0.85,
-   0.86,
-   0.82
+   0.904,
+   0.8899,
+   0.8728
   ],
-  "triangles": 20872
+  "triangles": 23292
  },
  {
   "id": "coffee_table_rect_oak_01",

@@ -10,74 +10,98 @@ def _sofa_legs(W, D, leg_h=0.08, finish=BRUSHED_STEEL):
     px, pz = W/2-0.08, D/2-0.08
     return cat(*[_leg_taper(0.025, 0.018, leg_h, x, z) for x,z in ((-px,-pz),(px,-pz),(-px,pz),(px,pz))])
 
+def _throw_pillow(w=0.40, h=0.38, thick=0.14):
+    """Plush diagonal-tucked accent pillow."""
+    return cushion(w, thick, h, puff=0.040, segs=14, round_r=0.035, crown_sides=0.016, pinch=0.008)
+
 # ─── sofa ─────────────────────────────────────────────────────────────────────
 def sofa_3seater(fabric=FABRIC_GREY, leg=BRUSHED_STEEL):
-    W, D, H = 2.20, 0.90, 0.85; leg_h = 0.10; seat_h = 0.30
-    arm_w = 0.12; inner_w = W - 2*arm_w
-    # frame base
-    frame = rbox((inner_w, seat_h-leg_h, D), 0.016, n=5, c=(0, leg_h+(seat_h-leg_h)/2, 0))
-    legs = _sofa_legs(W, D, leg_h, leg)
-    # three seat cushions
-    cush_w = (inner_w - 0.02)/3; cush_h = 0.15; cush_d = D - 0.18
+    W, D, H = 2.24, 0.94, 0.86; leg_h = 0.12; seat_h = 0.30
+    arm_w = 0.15; inner_w = W - 2*arm_w
+    # recessed upholstered plinth base
+    frame = rbox((inner_w + 0.04, seat_h - leg_h, D - 0.04), 0.022, n=5, c=(0, leg_h + (seat_h - leg_h)/2, -0.01))
+    legs = _sofa_legs(W - 0.04, D - 0.04, leg_h, leg)
+    # three plush seat cushions
+    cush_w = (inner_w - 0.018)/3; cush_h = 0.16; cush_d = D - 0.20
     cush_parts = []
     for i in range(3):
-        cx = -inner_w/2 + 0.01 + cush_w/2 + i*cush_w
-        c = cushion(cush_w-0.012, cush_d, cush_h, puff=0.045)
-        c = G(c.V + [cx, seat_h + cush_h/2 - 0.01, 0.08], c.F)
+        cx = -inner_w/2 + 0.009 + cush_w/2 + i*cush_w
+        c = cushion(cush_w - 0.010, cush_d, cush_h, puff=0.052, segs=18, round_r=0.034, crown_sides=0.014, pinch=0.008)
+        c = G(c.V + [cx, seat_h + cush_h/2 - 0.012, 0.09], c.F)
         cush_parts.append((f'seat_cush_{i}', c, fabric))
-    # back cushions (3)
-    bk_h = 0.44; bk_d = 0.19
+    # reclined back cushions (3) tilted -12 deg
+    bk_h = 0.44; bk_d = 0.18
     bk_parts = []
     for i in range(3):
-        cx = -inner_w/2 + 0.01 + cush_w/2 + i*cush_w
-        bk = cushion(cush_w-0.016, bk_d, bk_h, puff=0.042)
-        bk = G(bk.V + [cx, seat_h + cush_h + bk_h/2 - 0.04, -D/2 + 0.16 + bk_d/2], bk.F)
+        cx = -inner_w/2 + 0.009 + cush_w/2 + i*cush_w
+        bk = cushion(cush_w - 0.014, bk_d, bk_h, puff=0.048, segs=16, round_r=0.032, crown_sides=0.012, pinch=0.007)
+        bk = bk.rot([1, 0, 0], -12)
+        bk = G(bk.V + [cx, seat_h + cush_h + bk_h/2 - 0.055, -D/2 + 0.19 + bk_d/2], bk.F)
         bk_parts.append((f'back_cush_{i}', bk, fabric))
-    # arms (upholstered blocks)
-    arm_h = H - leg_h - 0.14
-    arm_l = cushion(arm_w, D, arm_h, puff=0.018); arm_l = G(arm_l.V+[-W/2+arm_w/2, leg_h+arm_h/2, 0], arm_l.F)
-    arm_r = cushion(arm_w, D, arm_h, puff=0.018); arm_r = G(arm_r.V+[ W/2-arm_w/2, leg_h+arm_h/2, 0], arm_r.F)
-    # back structure
-    back = rbox((inner_w, H-leg_h, 0.16), 0.018, n=5, c=(0, leg_h+(H-leg_h)/2, -D/2+0.08))
-    return ([('frame', frame, fabric), ('back_frame', back, fabric), ('arm_left', arm_l, fabric), ('arm_right', arm_r, fabric), ('legs', legs, leg)]
+    # softly contoured track arms
+    arm_h = H - leg_h - 0.16
+    arm_l = cushion(arm_w, D - 0.02, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_l = G(arm_l.V + [-W/2 + arm_w/2, leg_h + arm_h/2, 0], arm_l.F)
+    arm_r = cushion(arm_w, D - 0.02, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_r = G(arm_r.V + [ W/2 - arm_w/2, leg_h + arm_h/2, 0], arm_r.F)
+    # sculpted back structure
+    back = cushion(inner_w + 0.04, 0.16, H - leg_h - 0.02, puff=0.016, segs=14, round_r=0.032, crown_sides=0.008, pinch=0.0)
+    back = G(back.V + [0, leg_h + (H - leg_h)/2, -D/2 + 0.08], back.F)
+    # 2 accent throw pillows
+    p_mat = FABRIC_CREAM if fabric is not FABRIC_CREAM else FABRIC_SAGE
+    pil_l = _throw_pillow(0.38, 0.36, 0.13).rot([0, 1, 0], 26).rot([1, 0, 0], -16).t(-inner_w/2 + 0.22, seat_h + cush_h + 0.15, -D/2 + 0.34)
+    pil_r = _throw_pillow(0.38, 0.36, 0.13).rot([0, 1, 0], -26).rot([1, 0, 0], -16).t( inner_w/2 - 0.22, seat_h + cush_h + 0.15, -D/2 + 0.34)
+    return ([('frame', frame, fabric), ('back_frame', back, fabric), ('arm_left', arm_l, fabric), ('arm_right', arm_r, fabric),
+             ('legs', legs, leg), ('pillow_l', pil_l, p_mat), ('pillow_r', pil_r, p_mat)]
             + cush_parts + bk_parts)
 
 def sofa_2seater(fabric=FABRIC_CHARCOAL, leg=BRUSHED_STEEL):
-    W, D, H = 1.55, 0.88, 0.82; leg_h=0.09; seat_h=0.29
-    arm_w = 0.11; inner_w = W - 2*arm_w
-    frame = rbox((inner_w, seat_h-leg_h, D), 0.016, n=5, c=(0, leg_h+(seat_h-leg_h)/2, 0))
-    legs = _sofa_legs(W, D, leg_h, leg)
-    cush_w = (inner_w - 0.02)/2; cush_h = 0.15; cush_d = D - 0.18
+    W, D, H = 1.62, 0.92, 0.84; leg_h=0.11; seat_h=0.29
+    arm_w = 0.14; inner_w = W - 2*arm_w
+    frame = rbox((inner_w + 0.04, seat_h - leg_h, D - 0.04), 0.022, n=5, c=(0, leg_h + (seat_h - leg_h)/2, -0.01))
+    legs = _sofa_legs(W - 0.04, D - 0.04, leg_h, leg)
+    cush_w = (inner_w - 0.016)/2; cush_h = 0.16; cush_d = D - 0.20
     bk_h = 0.42; bk_d = 0.18
     cush_parts = []
     for i in range(2):
-        cx = -inner_w/2 + 0.01 + cush_w/2 + i*cush_w
-        c = cushion(cush_w-0.012, cush_d, cush_h, puff=0.045)
-        c = G(c.V + [cx, seat_h + cush_h/2 - 0.01, 0.08], c.F)
-        bk = cushion(cush_w-0.016, bk_d, bk_h, puff=0.040)
-        bk = G(bk.V + [cx, seat_h + cush_h + bk_h/2 - 0.04, -D/2 + 0.16 + bk_d/2], bk.F)
+        cx = -inner_w/2 + 0.008 + cush_w/2 + i*cush_w
+        c = cushion(cush_w - 0.010, cush_d, cush_h, puff=0.052, segs=18, round_r=0.034, crown_sides=0.014, pinch=0.008)
+        c = G(c.V + [cx, seat_h + cush_h/2 - 0.012, 0.09], c.F)
+        bk = cushion(cush_w - 0.014, bk_d, bk_h, puff=0.046, segs=16, round_r=0.032, crown_sides=0.012, pinch=0.007)
+        bk = bk.rot([1, 0, 0], -12)
+        bk = G(bk.V + [cx, seat_h + cush_h + bk_h/2 - 0.055, -D/2 + 0.19 + bk_d/2], bk.F)
         cush_parts += [(f'seat_{i}', c, fabric), (f'back_{i}', bk, fabric)]
-    arm_h = H - leg_h - 0.14
-    arm_l = cushion(arm_w, D, arm_h, puff=0.018); arm_l = G(arm_l.V+[-W/2+arm_w/2, leg_h+arm_h/2, 0], arm_l.F)
-    arm_r = cushion(arm_w, D, arm_h, puff=0.018); arm_r = G(arm_r.V+[ W/2-arm_w/2, leg_h+arm_h/2, 0], arm_r.F)
-    back = rbox((inner_w, H-leg_h, 0.16), 0.016, n=5, c=(0, leg_h+(H-leg_h)/2, -D/2+0.08))
-    return [('frame', frame, fabric), ('back', back, fabric), ('arm_l', arm_l, fabric), ('arm_r', arm_r, fabric), ('legs', legs, leg)] + cush_parts
+    arm_h = H - leg_h - 0.16
+    arm_l = cushion(arm_w, D - 0.02, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_l = G(arm_l.V + [-W/2 + arm_w/2, leg_h + arm_h/2, 0], arm_l.F)
+    arm_r = cushion(arm_w, D - 0.02, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_r = G(arm_r.V + [ W/2 - arm_w/2, leg_h + arm_h/2, 0], arm_r.F)
+    back = cushion(inner_w + 0.04, 0.16, H - leg_h - 0.02, puff=0.016, segs=14, round_r=0.032, crown_sides=0.008, pinch=0.0)
+    back = G(back.V + [0, leg_h + (H - leg_h)/2, -D/2 + 0.08], back.F)
+    p_mat = FABRIC_CREAM if fabric is not FABRIC_CREAM else FABRIC_SAGE
+    pil = _throw_pillow(0.36, 0.34, 0.12).rot([0, 1, 0], 24).rot([1, 0, 0], -16).t(-inner_w/2 + 0.21, seat_h + cush_h + 0.14, -D/2 + 0.34)
+    return [('frame', frame, fabric), ('back', back, fabric), ('arm_l', arm_l, fabric), ('arm_r', arm_r, fabric),
+            ('legs', legs, leg), ('pillow', pil, p_mat)] + cush_parts
 
 def armchair(fabric=VELVET_TEAL, leg=SATIN_GOLD):
-    W, D, H = 0.85, 0.82, 0.86; leg_h=0.14; seat_h=0.31
-    arm_w = 0.10; inner_w = W - 2*arm_w
-    frame = rbox((inner_w, seat_h-leg_h, D), 0.018, n=5, c=(0, leg_h+(seat_h-leg_h)/2, 0))
-    legs = cat(*[_leg_taper(0.022, 0.016, leg_h, x, z) for x,z in ((-W/2+0.08,-D/2+0.08),(W/2-0.08,-D/2+0.08),(-W/2+0.08,D/2-0.08),(W/2-0.08,D/2-0.08))])
-    cush_h = 0.15; cush_d = D - 0.16
-    seat = cushion(inner_w-0.016, cush_d, cush_h, puff=0.048)
-    seat = G(seat.V + [0, seat_h + cush_h/2 - 0.01, 0.07], seat.F)
+    W, D, H = 0.88, 0.86, 0.86; leg_h=0.15; seat_h=0.31
+    arm_w = 0.12; inner_w = W - 2*arm_w
+    frame = rbox((inner_w + 0.03, seat_h - leg_h, D - 0.04), 0.022, n=5, c=(0, leg_h + (seat_h - leg_h)/2, -0.01))
+    legs = cat(*[_leg_taper(0.022, 0.015, leg_h, x, z) for x,z in ((-W/2+0.09,-D/2+0.09),(W/2-0.09,-D/2+0.09),(-W/2+0.09,D/2-0.09),(W/2-0.09,D/2-0.09))])
+    cush_h = 0.16; cush_d = D - 0.18
+    seat = cushion(inner_w - 0.012, cush_d, cush_h, puff=0.055, segs=18, round_r=0.035, crown_sides=0.015, pinch=0.008)
+    seat = G(seat.V + [0, seat_h + cush_h/2 - 0.012, 0.08], seat.F)
     bk_h = H - seat_h - cush_h + 0.04
-    back = cushion(inner_w-0.016, 0.18, bk_h, puff=0.045)
-    back = G(back.V + [0, seat_h + cush_h + bk_h/2 - 0.04, -D/2 + 0.15 + 0.09], back.F)
-    arm_h = H - leg_h - 0.14
-    arm_l = cushion(arm_w, D*0.92, arm_h, puff=0.016); arm_l = G(arm_l.V+[-W/2+arm_w/2, leg_h+arm_h/2, 0.02], arm_l.F)
-    arm_r = cushion(arm_w, D*0.92, arm_h, puff=0.016); arm_r = G(arm_r.V+[ W/2-arm_w/2, leg_h+arm_h/2, 0.02], arm_r.F)
-    bk_struct = rbox((inner_w, H-leg_h, 0.15), 0.018, n=5, c=(0, leg_h+(H-leg_h)/2, -D/2+0.075))
+    back = cushion(inner_w - 0.014, 0.18, bk_h, puff=0.050, segs=16, round_r=0.034, crown_sides=0.014, pinch=0.007)
+    back = back.rot([1, 0, 0], -14)
+    back = G(back.V + [0, seat_h + cush_h + bk_h/2 - 0.055, -D/2 + 0.17 + 0.09], back.F)
+    arm_h = H - leg_h - 0.16
+    arm_l = cushion(arm_w, D*0.90, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_l = G(arm_l.V + [-W/2 + arm_w/2, leg_h + arm_h/2, 0.02], arm_l.F)
+    arm_r = cushion(arm_w, D*0.90, arm_h, puff=0.024, segs=14, round_r=0.038, crown_sides=0.012, pinch=0.004)
+    arm_r = G(arm_r.V + [ W/2 - arm_w/2, leg_h + arm_h/2, 0.02], arm_r.F)
+    bk_struct = cushion(inner_w + 0.03, 0.15, H - leg_h - 0.02, puff=0.016, segs=14, round_r=0.032, crown_sides=0.008, pinch=0.0)
+    bk_struct = G(bk_struct.V + [0, leg_h + (H - leg_h)/2, -D/2 + 0.075], bk_struct.F)
     return [('frame', frame, fabric), ('back_struct', bk_struct, fabric), ('seat', seat, fabric), ('back', back, fabric),
             ('arm_l', arm_l, fabric), ('arm_r', arm_r, fabric), ('legs', legs, leg)]
 

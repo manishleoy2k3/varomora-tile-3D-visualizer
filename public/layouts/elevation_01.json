@@ -6,10 +6,18 @@
     "depth": 2.6,
     "height": 3.1
   },
-  "lightmap": null,
+  "lightmap": "/lightmaps/elevation_01_8k.webp",
   "camera": {
-    "position": [2.8, 2.0, 6.2],
-    "target": [0, 1.35, 0.6],
+    "position": [
+      2.8,
+      2.0,
+      6.2
+    ],
+    "target": [
+      0,
+      1.35,
+      0.6
+    ],
     "fov": 44
   },
   "cutawayWall": "wall_front",
@@ -17,25 +25,37 @@
     {
       "id": "floor",
       "label": "Porch Floor",
-      "size": [5.0, 2.6],
+      "size": [
+        5.0,
+        2.6
+      ],
       "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_back",
       "label": "Facade Wall",
-      "size": [5.0, 3.1],
+      "size": [
+        5.0,
+        3.1
+      ],
       "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_left",
       "label": "Left Return",
-      "size": [2.6, 3.1],
+      "size": [
+        2.6,
+        3.1
+      ],
       "defaultTileId": "varmora-concrete-ash"
     },
     {
       "id": "wall_right",
       "label": "Right Return",
-      "size": [2.6, 3.1],
+      "size": [
+        2.6,
+        3.1
+      ],
       "defaultTileId": "varmora-concrete-ash"
     }
   ],
@@ -43,56 +63,128 @@
     {
       "id": "entrance_door",
       "model": "/library/elevation/entrance_door_double_gunmetal_01.glb",
-      "position": [0, 0, 0.05],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "window_l",
       "model": "/library/elevation/elev_window_1400x1600_black_01.glb",
-      "position": [-1.75, 0.9, 0.08],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.75,
+        0.9,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "window_r",
       "model": "/library/elevation/elev_window_1400x1600_black_01.glb",
-      "position": [1.75, 0.9, 0.08],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.75,
+        0.9,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "col_l",
       "model": "/library/elevation/facade_column_white_01.glb",
-      "position": [-2.3, 0, 2.25],
-      "rotation": [0, 0, 0]
+      "position": [
+        -2.3,
+        0,
+        2.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "col_r",
       "model": "/library/elevation/facade_column_white_01.glb",
-      "position": [2.3, 0, 2.25],
-      "rotation": [0, 0, 0]
+      "position": [
+        2.3,
+        0,
+        2.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "wall_light_l",
       "model": "/library/elevation/facade_wall_light_01.glb",
-      "position": [-1.02, 2.1, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.02,
+        2.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "wall_light_r",
       "model": "/library/elevation/facade_wall_light_01.glb",
-      "position": [1.02, 2.1, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.02,
+        2.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "planter_l",
       "model": "/library/balcony/planter_dark_01.glb",
-      "position": [-1.35, 0, 0.55],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.35,
+        0,
+        0.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "planter_r",
       "model": "/library/balcony/planter_dark_01.glb",
-      "position": [1.35, 0, 0.55],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.35,
+        0,
+        0.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

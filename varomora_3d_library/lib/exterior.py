@@ -247,11 +247,14 @@ def balcony_glass_railing(W=3.0, H=1.10, posts_n=5, finish=BRUSHED_STEEL):
     return [('channel',base_ch,finish),('top_rail',top_rail,finish),('posts',posts,finish),('glass',glasses,GLASS_BALCONY)]
 
 def outdoor_chair(fabric=OUTDOOR_GREY, frame=POWDER_BLACK):
-    W,D,H = 0.58, 0.60, 0.84; leg_h=0.38; seat_h=0.44
-    seat = rbox((W-0.04, 0.045, D-0.06),0.012,n=4,c=(0,seat_h,0))
-    back = rbox((W-0.04, H-seat_h-0.01, 0.045),0.012,n=4,c=(0,seat_h+(H-seat_h)/2,-D/2+0.045/2))
-    armL = rbox((0.038,0.030,D*0.55), 0.008, c=(-W/2+0.019,seat_h+0.065,-D/2+D*0.55/2))
-    armR = rbox((0.038,0.030,D*0.55), 0.008, c=( W/2-0.019,seat_h+0.065,-D/2+D*0.55/2))
+    W,D,H = 0.58, 0.62, 0.84; seat_h=0.44
+    seat = cushion(W-0.04, D-0.08, 0.052, puff=0.016, segs=12, round_r=0.014, crown_sides=0.005, pinch=0.002)
+    seat = G(seat.V + [0, seat_h, 0.01], seat.F)
+    bk_h = H - seat_h
+    back = cushion(W-0.04, 0.052, bk_h, puff=0.016, segs=12, round_r=0.014, crown_sides=0.005, pinch=0.002)
+    back = back.rot([1, 0, 0], -18).t(0, seat_h + bk_h/2 - 0.01, -D/2 + 0.01)
+    armL = rbox((0.038,0.030,D*0.55), 0.008, c=(-W/2+0.019,seat_h+0.075,-D/2+D*0.55/2 + 0.02))
+    armR = rbox((0.038,0.030,D*0.55), 0.008, c=( W/2-0.019,seat_h+0.075,-D/2+D*0.55/2 + 0.02))
     # 4-leg frame
     legs = cat(*[rbox((0.028,seat_h+0.001,0.028), 0.006, c=(x,seat_h/2,z))
                  for x,z in ((-W/2+0.038,-D/2+0.038),(W/2-0.038,-D/2+0.038),(-W/2+0.038,D/2-0.038),(W/2-0.038,D/2-0.038))])
@@ -292,15 +295,18 @@ def balcony_lounge_chair(fabric=OUTDOOR_GREY, frame=POWDER_BLACK):
     frame_base = rbox((W, 0.045, D), 0.010, n=4, c=(0, frame_h, 0))
     leg_pts = [(-W/2+0.055,-D/2+0.08),(W/2-0.055,-D/2+0.08),(-W/2+0.055,D/2-0.08),(W/2-0.055,D/2-0.08)]
     legs = cat(*[cyl(0.020, frame_h, c=(x, frame_h/2, z), sec=18) for x, z in leg_pts])
-    # Flat seat cushion resting on front 62% of frame
+    # Sculpted seat cushion resting on front 60% of frame
     seat_d = D * 0.60
-    seat = rbox((W-0.05, 0.075, seat_d), 0.018, n=5, c=(0, frame_h+0.045, D/2 - seat_d/2 - 0.03))
-    # Reclined backrest cushion angled at 32 degrees
+    seat = cushion(W-0.05, seat_d, 0.082, puff=0.020, segs=14, round_r=0.022, crown_sides=0.008, pinch=0.004)
+    seat = G(seat.V + [0, frame_h+0.048, D/2 - seat_d/2 - 0.03], seat.F)
+    # Reclined backrest cushion angled at 28 degrees from horizontal
     back_len = D * 0.38
-    back_cush = rbox((W-0.05, 0.075, back_len), 0.018, n=5).rot([1,0,0], 32).t(0, frame_h + 0.21, -D/2 + back_len*0.46)
-    back_support = rbox((W-0.14, 0.025, back_len*0.85), 0.006).rot([1,0,0], 32).t(0, frame_h + 0.17, -D/2 + back_len*0.44)
+    back_cush = cushion(W-0.05, back_len, 0.082, puff=0.020, segs=14, round_r=0.022, crown_sides=0.008, pinch=0.004)
+    back_cush = back_cush.rot([1,0,0], 28).t(0, frame_h + 0.19, -D/2 + back_len*0.46)
+    back_support = rbox((W-0.14, 0.025, back_len*0.85), 0.006).rot([1,0,0], 28).t(0, frame_h + 0.15, -D/2 + back_len*0.44)
     # Headrest bolster
-    pillow = rbox((W*0.58, 0.065, 0.18), 0.022, n=4).rot([1,0,0], 32).t(0, frame_h + 0.34, -D/2 + 0.14)
+    pillow = cushion(W*0.58, 0.18, 0.072, puff=0.022, segs=12, round_r=0.024, crown_sides=0.008, pinch=0.004)
+    pillow = pillow.rot([1,0,0], 28).t(0, frame_h + 0.31, -D/2 + 0.14)
     return [('frame', cat(frame_base, legs, back_support), frame),
             ('seat', seat, fabric), ('back', back_cush, fabric),
             ('pillow', pillow, mat('lounger_pillow',(230,226,218),0,0.88))]

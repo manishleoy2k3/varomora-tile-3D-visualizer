@@ -6,10 +6,18 @@
     "depth": 2.0,
     "height": 2.7
   },
-  "lightmap": null,
+  "lightmap": "/lightmaps/balcony_01_8k.webp",
   "camera": {
-    "position": [2.4, 1.8, 4.4],
-    "target": [0, 0.75, 0.9],
+    "position": [
+      2.4,
+      1.8,
+      4.4
+    ],
+    "target": [
+      0,
+      0.75,
+      0.9
+    ],
     "fov": 44
   },
   "cutawayWall": "wall_front",
@@ -17,25 +25,37 @@
     {
       "id": "floor",
       "label": "Floor",
-      "size": [3.4, 2.0],
+      "size": [
+        3.4,
+        2.0
+      ],
       "defaultTileId": "varmora-sandstone-warm"
     },
     {
       "id": "wall_back",
       "label": "Back Wall",
-      "size": [3.4, 2.7],
+      "size": [
+        3.4,
+        2.7
+      ],
       "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_left",
       "label": "Left Wall",
-      "size": [2.0, 2.7],
+      "size": [
+        2.0,
+        2.7
+      ],
       "defaultTileId": "varmora-concrete-ash"
     },
     {
       "id": "wall_right",
       "label": "Right Wall",
-      "size": [2.0, 2.7],
+      "size": [
+        2.0,
+        2.7
+      ],
       "defaultTileId": "varmora-concrete-ash"
     }
   ],
@@ -43,50 +63,114 @@
     {
       "id": "railing",
       "model": "/library/balcony/balcony_glass_railing_3m_01.glb",
-      "position": [0, 0, 1.92],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        1.92
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "lounger",
       "model": "/library/balcony/lounge_chair_01.glb",
-      "position": [-0.85, 0, 1.05],
-      "rotation": [0, 1.35, 0]
+      "position": [
+        -0.85,
+        0,
+        1.05
+      ],
+      "rotation": [
+        0,
+        1.35,
+        0
+      ]
     },
     {
       "id": "chair",
       "model": "/library/balcony/outdoor_chair_grey_01.glb",
-      "position": [0.95, 0, 1.15],
-      "rotation": [0, -0.5, 0]
+      "position": [
+        0.95,
+        0,
+        1.15
+      ],
+      "rotation": [
+        0,
+        -0.5,
+        0
+      ]
     },
     {
       "id": "planter_1",
       "model": "/library/balcony/planter_large_01.glb",
-      "position": [1.25, 0, 0.45],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.25,
+        0,
+        0.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "planter_2",
       "model": "/library/balcony/planter_dark_01.glb",
-      "position": [-1.25, 0, 0.45],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.25,
+        0,
+        0.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "sconce_1",
       "model": "/library/balcony/outdoor_sconce_01.glb",
-      "position": [-1.1, 1.9, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.1,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "sconce_2",
       "model": "/library/balcony/outdoor_sconce_01.glb",
-      "position": [1.1, 1.9, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.1,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "door",
       "model": "/library/openings/door_glazed_black_0900x2100_01.glb",
-      "position": [0, 0, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

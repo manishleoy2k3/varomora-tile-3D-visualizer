@@ -6,10 +6,18 @@
     "depth": 2.8,
     "height": 2.7
   },
-  "lightmap": null,
+  "lightmap": "/lightmaps/bathroom_02_8k.webp",
   "camera": {
-    "position": [2.9, 2.0, 5.1],
-    "target": [0, 1.0, 1.2],
+    "position": [
+      2.9,
+      2.0,
+      5.1
+    ],
+    "target": [
+      0,
+      1.0,
+      1.2
+    ],
     "fov": 42
   },
   "cutawayWall": "wall_front",
@@ -17,25 +25,37 @@
     {
       "id": "floor",
       "label": "Floor",
-      "size": [2.2, 2.8],
+      "size": [
+        2.2,
+        2.8
+      ],
       "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_back",
       "label": "Back Wall",
-      "size": [2.2, 2.7],
+      "size": [
+        2.2,
+        2.7
+      ],
       "defaultTileId": "varmora-statuario-white"
     },
     {
       "id": "wall_left",
       "label": "Left Wall",
-      "size": [2.8, 2.7],
+      "size": [
+        2.8,
+        2.7
+      ],
       "defaultTileId": "varmora-statuario-white"
     },
     {
       "id": "wall_right",
       "label": "Right Wall",
-      "size": [2.8, 2.7],
+      "size": [
+        2.8,
+        2.7
+      ],
       "defaultTileId": "varmora-concrete-ash"
     }
   ],
@@ -43,74 +63,170 @@
     {
       "id": "vanity",
       "model": "/library/bathroom/vanity_wall_graphite_01.glb",
-      "position": [-0.35, 0, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.35,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "basin",
       "model": "/library/bathroom/basin_vessel_round_01.glb",
-      "position": [-0.35, 0.8, 0.24],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.35,
+        0.8,
+        0.24
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "faucet",
       "model": "/library/bathroom/faucet_vessel_tall_chrome_01.glb",
-      "position": [-0.35, 0.8, 0.07],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.35,
+        0.8,
+        0.07
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "mirror",
       "model": "/library/bathroom/mirror_rect_led_01.glb",
-      "position": [-0.35, 1.18, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.35,
+        1.18,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "shower_set",
       "model": "/library/bathroom/shower_set_rain_chrome_01.glb",
-      "position": [1.1, 1.05, 0.55],
-      "rotation": [0, -1.570796, 0]
+      "position": [
+        1.1,
+        1.05,
+        0.55
+      ],
+      "rotation": [
+        0,
+        -1.570796,
+        0
+      ]
     },
     {
       "id": "shower_screen",
       "model": "/library/bathroom/shower_screen_fixed_chrome_01.glb",
-      "position": [0.65, 0, 1.15],
-      "rotation": [0, 0, 0]
+      "position": [
+        0.65,
+        0,
+        1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "toilet",
       "model": "/library/bathroom/toilet_wall_01.glb",
-      "position": [-1.1, 0, 1.35],
-      "rotation": [0, 1.570796, 0]
+      "position": [
+        -1.1,
+        0,
+        1.35
+      ],
+      "rotation": [
+        0,
+        1.570796,
+        0
+      ]
     },
     {
       "id": "towel_rail",
       "model": "/library/bathroom/towel_rail_chrome_01.glb",
-      "position": [-1.1, 0.95, 2.05],
-      "rotation": [0, 1.570796, 0]
+      "position": [
+        -1.1,
+        0.95,
+        2.05
+      ],
+      "rotation": [
+        0,
+        1.570796,
+        0
+      ]
     },
     {
       "id": "door",
       "model": "/library/openings/door_glazed_black_0900x2100_01.glb",
-      "position": [1.1, 0, 2.15],
-      "rotation": [0, -1.570796, 0]
+      "position": [
+        1.1,
+        0,
+        2.15
+      ],
+      "rotation": [
+        0,
+        -1.570796,
+        0
+      ]
     },
     {
       "id": "window",
       "model": "/library/openings/window_fixed_black_0900x1200_01.glb",
-      "position": [0.55, 1.05, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        0.55,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_1",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [-0.55, 2.7, 0.8],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.55,
+        2.7,
+        0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_2",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [0.55, 2.7, 0.8],
-      "rotation": [0, 0, 0]
+      "position": [
+        0.55,
+        2.7,
+        0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

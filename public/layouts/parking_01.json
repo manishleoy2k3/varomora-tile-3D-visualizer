@@ -6,10 +6,18 @@
     "depth": 5.8,
     "height": 2.8
   },
-  "lightmap": null,
+  "lightmap": "/lightmaps/parking_01_8k.webp",
   "camera": {
-    "position": [3.5, 2.2, 8.2],
-    "target": [0, 0.85, 2.6],
+    "position": [
+      3.5,
+      2.2,
+      8.2
+    ],
+    "target": [
+      0,
+      0.85,
+      2.6
+    ],
     "fov": 44
   },
   "cutawayWall": "wall_front",
@@ -17,25 +25,37 @@
     {
       "id": "floor",
       "label": "Floor",
-      "size": [4.2, 5.8],
+      "size": [
+        4.2,
+        5.8
+      ],
       "defaultTileId": "varmora-terrazzo-charcoal"
     },
     {
       "id": "wall_back",
       "label": "Back Wall",
-      "size": [4.2, 2.8],
+      "size": [
+        4.2,
+        2.8
+      ],
       "defaultTileId": "varmora-concrete-ash"
     },
     {
       "id": "wall_left",
       "label": "Left Wall",
-      "size": [5.8, 2.8],
+      "size": [
+        5.8,
+        2.8
+      ],
       "defaultTileId": "varmora-pietra-grey"
     },
     {
       "id": "wall_right",
       "label": "Right Wall",
-      "size": [5.8, 2.8],
+      "size": [
+        5.8,
+        2.8
+      ],
       "defaultTileId": "varmora-pietra-grey"
     }
   ],
@@ -43,50 +63,114 @@
     {
       "id": "car",
       "model": "/library/parking/car_sedan_white_01.glb",
-      "position": [0, 0, 3.0],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        3.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "wheel_stop",
       "model": "/library/parking/wheel_stop_concrete_01.glb",
-      "position": [0, 0, 0.65],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        0.65
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "bollard_1",
       "model": "/library/parking/parking_bollard_concrete_01.glb",
-      "position": [-1.65, 0, 0.65],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.65,
+        0,
+        0.65
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "bollard_2",
       "model": "/library/parking/parking_bollard_concrete_01.glb",
-      "position": [1.65, 0, 0.65],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.65,
+        0,
+        0.65
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "drain",
       "model": "/library/parking/floor_drain_01.glb",
-      "position": [0, 0.002, 5.3],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0.002,
+        5.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "light_1",
       "model": "/library/parking/parking_light_gunmetal_01.glb",
-      "position": [-1.2, 2.0, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.2,
+        2.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "light_2",
       "model": "/library/parking/parking_light_gunmetal_01.glb",
-      "position": [1.2, 2.0, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.2,
+        2.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "door",
       "model": "/library/openings/door_flush_walnut_0900x2100_01.glb",
-      "position": [0, 0, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

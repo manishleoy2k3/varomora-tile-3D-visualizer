@@ -1,6 +1,7 @@
 """High-quality helpers on top of core. Higher segment counts, sharper edge work, better profiles."""
 import numpy as np
 from core import *
+from core import _orient
 
 # ── quality overrides ──────────────────────────────────────────────────────────
 def lathe_hq(profile, seg=128): return lathe(profile, seg=seg)
@@ -16,18 +17,81 @@ def shadow_gap(w, h, gap=0.005):
     return rbox((w, gap, 0.012), 0.001)
 
 # ── upholstered surface (sofa seat, chair back, bed headboard) ────────────────
-def cushion(w, d, h, puff=0.055, segs=14):
-    """Puffy rectangular cushion with quilted-ish silhouette via lathe cross-section."""
-    # Build as a rounded box with extra top puff
-    base = rbox((w, h, d), 0.018, n=5)
-    # Add puff on top face by displacing vertices
-    V = base.V.copy()
-    top_mask = V[:, 1] > h * 0.3
-    if top_mask.any():
-        cx, cz = V[top_mask, 0], V[top_mask, 2]
-        r2 = (cx / (w * 0.6)) ** 2 + (cz / (d * 0.6)) ** 2
-        V[top_mask, 1] += puff * np.clip(1 - r2, 0, 1) ** 0.6
-    return G(V, base.F)
+def cushion(w, d, h, puff=0.055, segs=16, round_r=0.028, crown_sides=0.010, pinch=0.006):
+    """High-resolution sculpted cushion with smooth dome puff, side belly, and tailored seam pinch."""
+    H = np.array([w, h, d], float) / 2.0
+    r = float(min(round_r, H.min() * 0.48))
+    hi = H - r
+    nx = max(12, int(segs))
+    ny = max(8, int(segs // 2))
+    nz = max(12, int(segs))
+    counts = [nx, ny, nz]
+
+    Vs = []; Fs = []; off = 0
+    for a in range(3):
+        b, c = [i for i in range(3) if i != a]
+        nb, nc = counts[b], counts[c]
+        ub = np.linspace(-1.0, 1.0, nb + 1)
+        uc = np.linspace(-1.0, 1.0, nc + 1)
+        for s in (-1.0, 1.0):
+            B, C = np.meshgrid(ub, uc, indexing='ij')
+            P = np.zeros(B.shape + (3,))
+            P[..., a] = s * H[a]
+            P[..., b] = B * H[b]
+            P[..., c] = C * H[c]
+            P = P.reshape(-1, 3)
+            idx = np.arange((nb + 1) * (nc + 1)).reshape(nb + 1, nc + 1)
+            f = []
+            for i in range(nb):
+                for j in range(nc):
+                    f += [[idx[i, j], idx[i + 1, j], idx[i + 1, j + 1]],
+                          [idx[i, j], idx[i + 1, j + 1], idx[i, j + 1]]]
+            Vs.append(P); Fs.append(np.array(f) + off); off += len(P)
+
+    V = np.concatenate(Vs); F = np.concatenate(Fs)
+    # Round corners smoothly onto inner box [-hi, hi] + r * normal
+    p = np.clip(V, -hi, hi)
+    diff = V - p
+    L = np.linalg.norm(diff, axis=1, keepdims=True)
+    mask_corner = L[:, 0] > 1e-8
+    N_box = np.zeros_like(V)
+    N_box[mask_corner] = diff[mask_corner] / L[mask_corner]
+    V[mask_corner] = p[mask_corner] + N_box[mask_corner] * r
+
+    # Merge shared edge/corner vertices
+    key = np.round(V, 6)
+    _, ui, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    V = V[ui]; F = inv[F.reshape(-1)].reshape(-1, 3)
+
+    # Normalized coordinates [-1, 1]
+    nx_c = np.clip(V[:, 0] / max(H[0], 1e-6), -1.0, 1.0)
+    ny_c = np.clip(V[:, 1] / max(H[1], 1e-6), -1.0, 1.0)
+    nz_c = np.clip(V[:, 2] / max(H[2], 1e-6), -1.0, 1.0)
+
+    # Dome envelope on X-Z plane (1 at center, 0 at edges)
+    dome_xz = np.clip(np.cos(nx_c * np.pi * 0.5) * np.cos(nz_c * np.pi * 0.5), 0.0, 1.0) ** 0.72
+    # Top & bottom puff
+    top_w = np.clip((ny_c - 0.15) / 0.85, 0.0, 1.0) ** 1.2
+    bot_w = np.clip((-ny_c - 0.15) / 0.85, 0.0, 1.0) ** 1.2
+    V[:, 1] += puff * dome_xz * top_w
+    V[:, 1] -= (puff * 0.28) * dome_xz * bot_w
+
+    # Side belly (plush outward curve on vertical sides)
+    mid_y = np.clip(np.cos(ny_c * np.pi * 0.5), 0.0, 1.0) ** 0.8
+    V[:, 0] += crown_sides * np.sign(V[:, 0]) * (np.abs(nx_c) ** 1.5) * mid_y * np.cos(nz_c * np.pi * 0.45)
+    V[:, 2] += crown_sides * np.sign(V[:, 2]) * (np.abs(nz_c) ** 1.5) * mid_y * np.cos(nx_c * np.pi * 0.45)
+
+    # Tailored seam pinch near top/bottom perimeter bevel
+    if pinch > 0:
+        seam_band = np.exp(-((np.abs(ny_c) - 0.82) / 0.14) ** 2)
+        perim = np.maximum(np.abs(nx_c), np.abs(nz_c)) ** 3
+        V[:, 0] -= pinch * np.sign(V[:, 0]) * seam_band * perim
+        V[:, 2] -= pinch * np.sign(V[:, 2]) * seam_band * perim
+
+    # Orient faces outward using vertex directions from center
+    N_approx = V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-12)
+    F = _orient(V, F, N_approx)
+    return G(V, F)
 
 # ── tufting line on a surface ─────────────────────────────────────────────────
 def tuft_buttons(w, d, rows, cols, z_base, button_r=0.009):

@@ -6,10 +6,18 @@
     "depth": 4.2,
     "height": 2.9
   },
-  "lightmap": null,
+  "lightmap": "/lightmaps/living_01_8k.webp",
   "camera": {
-    "position": [3.6, 2.2, 6.8],
-    "target": [0, 1.0, 1.8],
+    "position": [
+      3.6,
+      2.2,
+      6.8
+    ],
+    "target": [
+      0,
+      1.0,
+      1.8
+    ],
     "fov": 42
   },
   "cutawayWall": "wall_front",
@@ -17,25 +25,37 @@
     {
       "id": "floor",
       "label": "Floor",
-      "size": [4.8, 4.2],
+      "size": [
+        4.8,
+        4.2
+      ],
       "defaultTileId": "varmora-florica-ivory"
     },
     {
       "id": "wall_back",
       "label": "Back Wall",
-      "size": [4.8, 2.9],
+      "size": [
+        4.8,
+        2.9
+      ],
       "defaultTileId": "varmora-calacatta-gold"
     },
     {
       "id": "wall_left",
       "label": "Left Wall",
-      "size": [4.2, 2.9],
+      "size": [
+        4.2,
+        2.9
+      ],
       "defaultTileId": "varmora-statuario-white"
     },
     {
       "id": "wall_right",
       "label": "Right Wall",
-      "size": [4.2, 2.9],
+      "size": [
+        4.2,
+        2.9
+      ],
       "defaultTileId": "varmora-concrete-ash"
     }
   ],
@@ -43,74 +63,170 @@
     {
       "id": "sofa",
       "model": "/library/living/sofa_3seat_grey_01.glb",
-      "position": [-1.85, 0, 2.1],
-      "rotation": [0, 1.570796, 0]
+      "position": [
+        -1.85,
+        0,
+        2.1
+      ],
+      "rotation": [
+        0,
+        1.570796,
+        0
+      ]
     },
     {
       "id": "armchair",
       "model": "/library/living/armchair_teal_velvet_01.glb",
-      "position": [0.25, 0, 0.95],
-      "rotation": [0, -0.45, 0]
+      "position": [
+        0.25,
+        0,
+        0.95
+      ],
+      "rotation": [
+        0,
+        -0.45,
+        0
+      ]
     },
     {
       "id": "coffee_table",
       "model": "/library/living/coffee_table_round_marble_01.glb",
-      "position": [-0.3, 0, 2.1],
-      "rotation": [0, 0, 0]
+      "position": [
+        -0.3,
+        0,
+        2.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "tv_unit",
       "model": "/library/living/tv_unit_wenge_01.glb",
-      "position": [1.97, 0, 2.1],
-      "rotation": [0, -1.570796, 0]
+      "position": [
+        1.97,
+        0,
+        2.1
+      ],
+      "rotation": [
+        0,
+        -1.570796,
+        0
+      ]
     },
     {
       "id": "shelving",
       "model": "/library/living/shelving_unit_oak_01.glb",
-      "position": [-1.75, 0, 0.3],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.75,
+        0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "floor_lamp",
       "model": "/library/bedroom/floor_lamp_brass_01.glb",
-      "position": [-1.95, 0, 0.85],
-      "rotation": [0, 0.7, 0]
+      "position": [
+        -1.95,
+        0,
+        0.85
+      ],
+      "rotation": [
+        0,
+        0.7,
+        0
+      ]
     },
     {
       "id": "planter",
       "model": "/library/balcony/planter_large_01.glb",
-      "position": [1.85, 0, 0.55],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.85,
+        0,
+        0.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "window",
       "model": "/library/openings/window_sliding_black_1800x1200_01.glb",
-      "position": [0.1, 0.9, 0],
-      "rotation": [0, 0, 0]
+      "position": [
+        0.1,
+        0.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_1",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [-1.2, 2.9, 1.2],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.2,
+        2.9,
+        1.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_2",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [1.2, 2.9, 1.2],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.2,
+        2.9,
+        1.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_3",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [-1.2, 2.9, 3.0],
-      "rotation": [0, 0, 0]
+      "position": [
+        -1.2,
+        2.9,
+        3.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "spot_4",
       "model": "/library/bathroom/spot_recessed_01.glb",
-      "position": [1.2, 2.9, 3.0],
-      "rotation": [0, 0, 0]
+      "position": [
+        1.2,
+        2.9,
+        3.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

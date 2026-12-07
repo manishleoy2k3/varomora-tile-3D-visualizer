@@ -134,6 +134,10 @@ interface RoomViewerCanvasProps {
 
 export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
   const [loadedAssets, setLoadedAssets] = useState(0);
+  const [lightmapStatus, setLightmapStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+    layout.lightmap ? 'loading' : 'idle'
+  );
+  const [lightmapPct, setLightmapPct] = useState(layout.lightmap ? 0 : 100);
   const totalAssets = layout.fixtures.length;
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
@@ -142,14 +146,26 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
 
   useEffect(() => {
     setLoadedAssets(0);
-  }, [layout.id]);
+    setLightmapStatus(layout.lightmap ? 'loading' : 'idle');
+    setLightmapPct(layout.lightmap ? 0 : 100);
+  }, [layout.id, layout.lightmap]);
 
   const handleProgress = useCallback((loaded: number) => {
     setLoadedAssets(loaded);
   }, []);
 
-  const progressPct =
+  const handleLightmapProgress = useCallback((status: 'idle' | 'loading' | 'ready' | 'error', pct: number) => {
+    setLightmapStatus(status);
+    setLightmapPct(pct);
+  }, []);
+
+  const assetsPct =
     totalAssets > 0 ? Math.min(100, Math.round((loadedAssets / totalAssets) * 100)) : 100;
+  const isLoadingLightmap = Boolean(layout.lightmap) && lightmapStatus === 'loading';
+  const isStillLoading = loadedAssets < totalAssets || isLoadingLightmap;
+  const progressPct = layout.lightmap
+    ? Math.round(assetsPct * 0.65 + lightmapPct * 0.35)
+    : assetsPct;
 
   return (
     <div
@@ -178,11 +194,11 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         <color attach="background" args={['#dfe3e8']} />
         <RoomLightingEnvironment />
 
-        <hemisphereLight args={['#f5f7fa', '#d4cec4', 0.45]} />
+        <hemisphereLight args={['#f5f7fa', '#d4cec4', layout.lightmap ? 0.24 : 0.45]} />
         <directionalLight
           color="#fff4e6"
           position={[-3.0, 5.2, 5.5]}
-          intensity={1.5}
+          intensity={layout.lightmap ? 1.15 : 1.5}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
@@ -194,11 +210,11 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           shadow-camera-bottom={-6}
           shadow-bias={-0.0006}
         />
-        <directionalLight color="#e8f0ff" position={[3.8, 3.2, 4.2]} intensity={0.42} />
+        <directionalLight color="#e8f0ff" position={[3.8, 3.2, 4.2]} intensity={layout.lightmap ? 0.28 : 0.42} />
         <pointLight color="#ffd9a8" position={[-0.45, 1.9, 1.0]} intensity={5.5} distance={6} decay={2} />
         <pointLight color="#ffe2bd" position={[0.4, 2.3, 2.2]} intensity={4.0} distance={6} decay={2} />
 
-        <RoomShell layout={layout} />
+        <RoomShell layout={layout} onLightmapProgress={handleLightmapProgress} />
         <BathroomFixtures key={layout.id} fixtures={layout.fixtures} onProgress={handleProgress} />
         <CameraSync layout={layout} controlsRef={controlsRef} />
         <CameraFlythrough
@@ -219,7 +235,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         />
       </Canvas>
 
-      {loadedAssets < totalAssets && (
+      {isStillLoading && (
         <div
           className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center px-4"
           role="status"
@@ -227,7 +243,11 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         >
           <div className="flex items-center gap-3 rounded-full border border-border bg-surface-elevated/95 px-4 py-2 text-xs font-medium text-ink shadow-sm backdrop-blur">
             <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
-            <span>Loading 3D space… {progressPct}%</span>
+            <span>
+              {isLoadingLightmap && loadedAssets >= totalAssets
+                ? `Downloading 8K baked lighting… ${lightmapPct}%`
+                : `Loading 3D space… ${progressPct}%`}
+            </span>
           </div>
         </div>
       )}
