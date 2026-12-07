@@ -1,0 +1,141 @@
+[
+ {
+  "id": "parking_bollard_concrete_01",
+  "file": "parking/parking_bollard_concrete_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.0788,
+   0.0,
+   -0.0788
+  ],
+  "bounds_max": [
+   0.0788,
+   0.73,
+   0.0788
+  ],
+  "size_m": [
+   0.1575,
+   0.73,
+   0.1575
+  ],
+  "triangles": 27072
+ },
+ {
+  "id": "parking_bollard_black_01",
+  "file": "parking/parking_bollard_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.0788,
+   0.0,
+   -0.0788
+  ],
+  "bounds_max": [
+   0.0788,
+   0.73,
+   0.0788
+  ],
+  "size_m": [
+   0.1575,
+   0.73,
+   0.1575
+  ],
+  "triangles": 27072
+ },
+ {
+  "id": "wheel_stop_concrete_01",
+  "file": "parking/wheel_stop_concrete_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.9,
+   0.0,
+   -0.08
+  ],
+  "bounds_max": [
+   0.9,
+   0.1056,
+   0.08
+  ],
+  "size_m": [
+   1.8,
+   0.1056,
+   0.16
+  ],
+  "triangles": 6300
+ },
+ {
+  "id": "parking_light_gunmetal_01",
+  "file": "parking/parking_light_gunmetal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "wall",
+  "default_y": 2.0,
+  "bounds_min": [
+   -0.065,
+   0.0,
+   -0.0005
+  ],
+  "bounds_max": [
+   0.065,
+   0.26,
+   0.145
+  ],
+  "size_m": [
+   0.13,
+   0.26,
+   0.1455
+  ],
+  "triangles": 5808
+ },
+ {
+  "id": "floor_drain_01",
+  "file": "parking/floor_drain_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.115,
+   0.0,
+   -0.115
+  ],
+  "bounds_max": [
+   0.115,
+   0.018,
+   0.115
+  ],
+  "size_m": [
+   0.23,
+   0.018,
+   0.23
+  ],
+  "triangles": 17140
+ },
+ {
+  "id": "car_sedan_white_01",
+  "file": "parking/car_sedan_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "vehicle",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.04,
+   0.0,
+   -2.1582
+  ],
+  "bounds_max": [
+   1.04,
+   1.39,
+   2.2366
+  ],
+  "size_m": [
+   2.08,
+   1.39,
+   4.3948
+  ],
+  "triangles": 85968
+ }
+]

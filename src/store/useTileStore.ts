@@ -111,7 +111,7 @@ export interface TileStoreState {
   setPlayingVideo: (playing: boolean) => void;
 
   loadCatalogue: () => Promise<void>;
-  loadAvailableLayouts: () => Promise<void>;
+  loadAvailableLayouts: (roomId?: string) => Promise<void>;
   loadRoomLayout: (url: string, preserveSurfaces?: boolean) => Promise<void>;
 
   applyTileToSurface: (surface: SurfaceId, tile: TileSpec) => void;
@@ -183,8 +183,11 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
     }
   },
 
-  loadAvailableLayouts: async () => {
-    if (get().availableLayouts.length > 0) return;
+  loadAvailableLayouts: async (roomId = 'bathroom') => {
+    if (roomId !== 'bathroom') {
+      set({ availableLayouts: [] });
+      return;
+    }
     try {
       const res = await fetch('/layouts/bathroom_layouts.json');
       if (!res.ok) return;

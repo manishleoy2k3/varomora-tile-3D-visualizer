@@ -1,0 +1,140 @@
+{
+  "id": "kitchen_01",
+  "name": "Modular Chef Kitchen",
+  "dimensions": {
+    "width": 3.6,
+    "depth": 3.4,
+    "height": 2.8
+  },
+  "lightmap": null,
+  "camera": {
+    "position": [2.8, 2.1, 5.4],
+    "target": [0, 1.05, 1.2],
+    "fov": 42
+  },
+  "cutawayWall": "wall_front",
+  "surfaces": [
+    {
+      "id": "floor",
+      "label": "Floor",
+      "size": [3.6, 3.4],
+      "defaultTileId": "varmora-pietra-grey"
+    },
+    {
+      "id": "wall_back",
+      "label": "Back Wall",
+      "size": [3.6, 2.8],
+      "defaultTileId": "varmora-calacatta-gold"
+    },
+    {
+      "id": "wall_left",
+      "label": "Left Wall",
+      "size": [3.4, 2.8],
+      "defaultTileId": "varmora-statuario-white"
+    },
+    {
+      "id": "wall_right",
+      "label": "Right Wall",
+      "size": [3.4, 2.8],
+      "defaultTileId": "varmora-concrete-ash"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "fridge",
+      "model": "/library/kitchen/fridge_freezer_ss_01.glb",
+      "position": [-1.45, 0, 0.33],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "cab_base_1",
+      "model": "/library/kitchen/cabinet_base_oak_drawer_600_01.glb",
+      "position": [-0.8, 0, 0.56],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "cab_base_2",
+      "model": "/library/kitchen/cabinet_base_white_900_01.glb",
+      "position": [-0.05, 0, 0.56],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "dishwasher",
+      "model": "/library/kitchen/dishwasher_ss_01.glb",
+      "position": [0.7, 0, 0.3],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "cab_base_3",
+      "model": "/library/kitchen/cabinet_base_white_600_01.glb",
+      "position": [1.3, 0, 0.56],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "worktop_1",
+      "model": "/library/kitchen/worktop_calacatta_01.glb",
+      "position": [-0.2, 0.74, 0.31],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "worktop_2",
+      "model": "/library/kitchen/worktop_calacatta_01.glb",
+      "position": [0.75, 0.74, 0.31],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "hob",
+      "model": "/library/kitchen/hob_induction_60cm_01.glb",
+      "position": [-0.8, 0.76, 0.3],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "hood",
+      "model": "/library/kitchen/chimney_hood_60cm_chrome_01.glb",
+      "position": [-0.8, 1.48, 0.23],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "sink",
+      "model": "/library/kitchen/sink_undermount_single_01.glb",
+      "position": [0.15, 0.76, 0.3],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "tap",
+      "model": "/library/kitchen/tap_pullout_chrome_01.glb",
+      "position": [0.15, 0.76, 0.08],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "wall_cab_1",
+      "model": "/library/kitchen/cabinet_wall_white_900_01.glb",
+      "position": [0.15, 1.42, 0.33],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "wall_cab_2",
+      "model": "/library/kitchen/cabinet_wall_white_600_01.glb",
+      "position": [1.0, 1.42, 0.33],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "window",
+      "model": "/library/openings/window_sliding_black_1200x1200_01.glb",
+      "position": [-1.8, 1.0, 2.0],
+      "rotation": [0, 1.570796, 0]
+    },
+    {
+      "id": "door",
+      "model": "/library/openings/door_glazed_black_0900x2100_01.glb",
+      "position": [1.8, 0, 2.3],
+      "rotation": [0, -1.570796, 0]
+    },
+    {
+      "id": "pendant",
+      "model": "/library/bathroom/pendant_cluster3_01.glb",
+      "position": [0.2, 2.8, 1.5],
+      "rotation": [0, 0, 0]
+    }
+  ]
+}

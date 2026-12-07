@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -54,26 +54,56 @@ function RoomLightingEnvironment() {
   return null;
 }
 
-const FLYTHROUGH_POINTS = [
-  new THREE.Vector3(3.1, 2.1, 5.6),
-  new THREE.Vector3(0.4, 1.8, 4.4),
-  new THREE.Vector3(-1.8, 1.75, 4.1),
-  new THREE.Vector3(1.1, 1.55, 3.3),
-  new THREE.Vector3(3.1, 2.1, 5.6),
-];
+function CameraSync({
+  layout,
+  controlsRef,
+}: {
+  layout: RoomLayout;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+}) {
+  const { camera } = useThree();
 
-const FLYTHROUGH_CURVE = new THREE.CatmullRomCurve3(FLYTHROUGH_POINTS, true, 'catmullrom', 0.5);
+  useEffect(() => {
+    camera.position.set(...layout.camera.position);
+    if (controlsRef.current) {
+      controlsRef.current.target.set(...layout.camera.target);
+      controlsRef.current.update();
+    } else {
+      camera.lookAt(...layout.camera.target);
+    }
+  }, [layout.id, layout.camera, camera, controlsRef]);
+
+  return null;
+}
 
 function CameraFlythrough({
   controlsRef,
+  cameraPosition,
   defaultTarget,
 }: {
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  cameraPosition: [number, number, number];
   defaultTarget: [number, number, number];
 }) {
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
   const progressRef = useRef(0);
   const { camera } = useThree();
+
+  const curve = useMemo(() => {
+    const start = new THREE.Vector3(...cameraPosition);
+    const target = new THREE.Vector3(...defaultTarget);
+    const offset = start.clone().sub(target);
+    const r = Math.hypot(offset.x, offset.z);
+    const h = start.y;
+    const pts = [
+      start.clone(),
+      new THREE.Vector3(target.x + r * 0.15, h * 0.9, target.z + r * 0.78),
+      new THREE.Vector3(target.x - r * 0.52, h * 0.88, target.z + r * 0.68),
+      new THREE.Vector3(target.x + r * 0.28, h * 0.82, target.z + r * 0.62),
+      start.clone(),
+    ];
+    return new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
+  }, [cameraPosition, defaultTarget]);
 
   useEffect(() => {
     if (!isPlayingVideo) {
@@ -84,7 +114,7 @@ function CameraFlythrough({
   useFrame((_, delta) => {
     if (!isPlayingVideo) return;
     progressRef.current = (progressRef.current + delta * 0.07) % 1;
-    const pos = FLYTHROUGH_CURVE.getPointAt(progressRef.current);
+    const pos = curve.getPointAt(progressRef.current);
     camera.position.copy(pos);
 
     if (controlsRef.current) {
@@ -108,6 +138,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
   const setPlayingVideo = useTileStore((s) => s.setPlayingVideo);
+  const catalogueOpen = useTileStore((s) => s.catalogueOpen);
 
   useEffect(() => {
     setLoadedAssets(0);
@@ -129,6 +160,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
       }}
     >
       <Canvas
+        frameloop={catalogueOpen ? 'never' : 'always'}
         shadows="soft"
         dpr={[1, 2]}
         camera={{
@@ -140,33 +172,40 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.0,
+          toneMappingExposure: 1.05,
         }}
       >
         <color attach="background" args={['#dfe3e8']} />
         <RoomLightingEnvironment />
 
+        <hemisphereLight args={['#f5f7fa', '#d4cec4', 0.45]} />
         <directionalLight
           color="#fff4e6"
-          position={[-2.5, 4.5, 5]}
+          position={[-3.0, 5.2, 5.5]}
           intensity={1.5}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
           shadow-camera-near={0.5}
-          shadow-camera-far={14}
-          shadow-camera-left={-4}
-          shadow-camera-right={4}
-          shadow-camera-top={4}
-          shadow-camera-bottom={-4}
+          shadow-camera-far={18}
+          shadow-camera-left={-6}
+          shadow-camera-right={6}
+          shadow-camera-top={6}
+          shadow-camera-bottom={-6}
           shadow-bias={-0.0006}
         />
-        <pointLight color="#ffd9a8" position={[-0.45, 1.7, 0.7]} intensity={6} distance={5} decay={2} />
-        <pointLight color="#ffe2bd" position={[0.4, 2.2, 1.8]} intensity={4} distance={5} decay={2} />
+        <directionalLight color="#e8f0ff" position={[3.8, 3.2, 4.2]} intensity={0.42} />
+        <pointLight color="#ffd9a8" position={[-0.45, 1.9, 1.0]} intensity={5.5} distance={6} decay={2} />
+        <pointLight color="#ffe2bd" position={[0.4, 2.3, 2.2]} intensity={4.0} distance={6} decay={2} />
 
         <RoomShell layout={layout} />
         <BathroomFixtures key={layout.id} fixtures={layout.fixtures} onProgress={handleProgress} />
-        <CameraFlythrough controlsRef={controlsRef} defaultTarget={layout.camera.target} />
+        <CameraSync layout={layout} controlsRef={controlsRef} />
+        <CameraFlythrough
+          controlsRef={controlsRef}
+          cameraPosition={layout.camera.position}
+          defaultTarget={layout.camera.target}
+        />
 
         <OrbitControls
           ref={controlsRef}
@@ -175,7 +214,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           enableDamping
           dampingFactor={0.08}
           minDistance={1.2}
-          maxDistance={9}
+          maxDistance={12}
           maxPolarAngle={Math.PI * 0.49}
         />
       </Canvas>
@@ -188,7 +227,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         >
           <div className="flex items-center gap-3 rounded-full border border-border bg-surface-elevated/95 px-4 py-2 text-xs font-medium text-ink shadow-sm backdrop-blur">
             <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
-            <span>Loading bathroom fixtures… {progressPct}%</span>
+            <span>Loading 3D space… {progressPct}%</span>
           </div>
         </div>
       )}

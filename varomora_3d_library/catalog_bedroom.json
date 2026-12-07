@@ -1,0 +1,278 @@
+[
+ {
+  "id": "bed_king_grey_01",
+  "file": "bedroom/bed_king_grey_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.9,
+   0.0,
+   -1.05
+  ],
+  "bounds_max": [
+   0.9,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.8,
+   1.5,
+   2.1
+  ],
+  "triangles": 12404
+ },
+ {
+  "id": "bed_king_charcoal_01",
+  "file": "bedroom/bed_king_charcoal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.9,
+   0.0,
+   -1.05
+  ],
+  "bounds_max": [
+   0.9,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.8,
+   1.5,
+   2.1
+  ],
+  "triangles": 12404
+ },
+ {
+  "id": "bed_queen_cream_01",
+  "file": "bedroom/bed_queen_cream_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.75,
+   0.0,
+   -1.05
+  ],
+  "bounds_max": [
+   0.75,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.5,
+   1.5,
+   2.1
+  ],
+  "triangles": 12068
+ },
+ {
+  "id": "bed_single_navy_01",
+  "file": "bedroom/bed_single_navy_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.45,
+   0.0,
+   -1.05
+  ],
+  "bounds_max": [
+   0.45,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   0.9,
+   1.5,
+   2.1
+  ],
+  "triangles": 10280
+ },
+ {
+  "id": "bedside_table_oak_01",
+  "file": "bedroom/bedside_table_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.25,
+   0.0,
+   -0.408
+  ],
+  "bounds_max": [
+   0.25,
+   0.55,
+   0.029
+  ],
+  "size_m": [
+   0.5,
+   0.55,
+   0.437
+  ],
+  "triangles": 10004
+ },
+ {
+  "id": "bedside_table_walnut_01",
+  "file": "bedroom/bedside_table_walnut_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.25,
+   0.0,
+   -0.408
+  ],
+  "bounds_max": [
+   0.25,
+   0.55,
+   0.029
+  ],
+  "size_m": [
+   0.5,
+   0.55,
+   0.437
+  ],
+  "triangles": 10004
+ },
+ {
+  "id": "wardrobe_sliding_white_01",
+  "file": "bedroom/wardrobe_sliding_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "wardrobe",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.91,
+   -0.0005,
+   -0.6
+  ],
+  "bounds_max": [
+   0.91,
+   2.2,
+   0.0165
+  ],
+  "size_m": [
+   1.82,
+   2.2005,
+   0.6165
+  ],
+  "triangles": 17424
+ },
+ {
+  "id": "wardrobe_sliding_oak_01",
+  "file": "bedroom/wardrobe_sliding_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "wardrobe",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.91,
+   -0.0005,
+   -0.6
+  ],
+  "bounds_max": [
+   0.91,
+   2.2,
+   0.0165
+  ],
+  "size_m": [
+   1.82,
+   2.2005,
+   0.6165
+  ],
+  "triangles": 17424
+ },
+ {
+  "id": "chest_drawers_oak_01",
+  "file": "bedroom/chest_drawers_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.456,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.456,
+   0.98,
+   0.0305
+  ],
+  "size_m": [
+   0.912,
+   0.98,
+   0.4865
+  ],
+  "triangles": 18716
+ },
+ {
+  "id": "chest_drawers_white_01",
+  "file": "bedroom/chest_drawers_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.456,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.456,
+   0.98,
+   0.0305
+  ],
+  "size_m": [
+   0.912,
+   0.98,
+   0.4865
+  ],
+  "triangles": 18716
+ },
+ {
+  "id": "dressing_table_oak_01",
+  "file": "bedroom/dressing_table_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.556,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.556,
+   1.49,
+   0.023
+  ],
+  "size_m": [
+   1.112,
+   1.49,
+   0.479
+  ],
+  "triangles": 23072
+ },
+ {
+  "id": "floor_lamp_brass_01",
+  "file": "bedroom/floor_lamp_brass_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.24,
+   0.0,
+   -0.2255
+  ],
+  "bounds_max": [
+   0.24,
+   1.7,
+   0.66
+  ],
+  "size_m": [
+   0.48,
+   1.7,
+   0.8855
+  ],
+  "triangles": 29808
+ }
+]

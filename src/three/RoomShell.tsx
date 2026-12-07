@@ -13,6 +13,9 @@ interface WallOpeningRect {
 }
 
 function parseOpeningSize(modelUrl: string): [number, number] | null {
+  if (modelUrl.includes('entrance_door_double')) {
+    return [1.8, 2.6];
+  }
   const match = modelUrl.match(/(\d{4})x(\d{4})/);
   if (!match) return null;
   return [Number(match[1]) / 1000, Number(match[2]) / 1000];
@@ -26,7 +29,7 @@ function getWallOpenings(
   const openings: WallOpeningRect[] = [];
 
   for (const f of layout.fixtures as PlacedFixtureSpec[]) {
-    if (!f.model.includes('/openings/')) continue;
+    if (!f.model.includes('/openings/') && !f.model.includes('/elevation/')) continue;
     const dims = parseOpeningSize(f.model);
     if (!dims) continue;
     const [ow, oh] = dims;
@@ -136,8 +139,8 @@ function TiledSurfaceMesh({
     [catalogue, surfaceState.tileId]
   );
 
-  // Persistent canvas, texture, and MeshPhysicalMaterial (clearcoat glaze for glossy tiles)
-  const { canvas, texture, material } = useMemo(() => {
+  // Persistent canvas, texture, bump map, and MeshPhysicalMaterial (clearcoat glaze for glossy tiles)
+  const { canvas, texture, bumpCanvas, bumpTexture, material } = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 1024;
     c.height = 1024;
@@ -145,6 +148,14 @@ function TiledSurfaceMesh({
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
+
+    const bc = document.createElement('canvas');
+    bc.width = 1024;
+    bc.height = 1024;
+    const bTex = new THREE.CanvasTexture(bc);
+    bTex.wrapS = THREE.RepeatWrapping;
+    bTex.wrapT = THREE.RepeatWrapping;
+
     const mat = new THREE.MeshPhysicalMaterial({
       color: '#ffffff',
       roughness: 0.1,
@@ -153,8 +164,10 @@ function TiledSurfaceMesh({
       clearcoatRoughness: 0.04,
       ior: 1.55,
       map: tex,
+      bumpMap: bTex,
+      bumpScale: 0.0035,
     });
-    return { canvas: c, texture: tex, material: mat };
+    return { canvas: c, texture: tex, bumpCanvas: bc, bumpTexture: bTex, material: mat };
   }, []);
 
   // Geometry with door/window cutouts + second UV channel (uv1) reserved for baked lightmaps
@@ -176,15 +189,22 @@ function TiledSurfaceMesh({
 
     const applyWithImage = (img: HTMLImageElement | null) => {
       if (reqId !== requestIdRef.current) return;
-      updateSurfaceTileTexture(canvas, texture, material, {
-        image: img,
-        baseColorHex,
-        sizeMm: surfaceState.sizeMm,
-        grout: surfaceState.grout,
-        pattern: surfaceState.pattern,
-        surfaceSizeM: size,
-        finish,
-      });
+      updateSurfaceTileTexture(
+        canvas,
+        texture,
+        material,
+        {
+          image: img,
+          baseColorHex,
+          sizeMm: surfaceState.sizeMm,
+          grout: surfaceState.grout,
+          pattern: surfaceState.pattern,
+          surfaceSizeM: size,
+          finish,
+        },
+        bumpCanvas,
+        bumpTexture
+      );
     };
 
     if (!albedoUrl) {
@@ -198,6 +218,8 @@ function TiledSurfaceMesh({
   }, [
     canvas,
     texture,
+    bumpCanvas,
+    bumpTexture,
     material,
     tile,
     surfaceState.sizeMm,
@@ -210,9 +232,10 @@ function TiledSurfaceMesh({
     return () => {
       geometry.dispose();
       texture.dispose();
+      bumpTexture.dispose();
       material.dispose();
     };
-  }, [geometry, texture, material]);
+  }, [geometry, texture, bumpTexture, material]);
 
   const isSelected = selectedSurface === surfaceId;
 
@@ -273,6 +296,12 @@ export function RoomShell({ layout }: RoomShellProps) {
 
   return (
     <group name="room-shell">
+      {/* Subtle architectural slab under the tiled floor so the cutaway room feels grounded */}
+      <mesh position={[0, -0.045, depth / 2]} receiveShadow>
+        <boxGeometry args={[width + 0.08, 0.08, depth + 0.08]} />
+        <meshStandardMaterial color="#c8c4bc" roughness={0.85} metalness={0.05} />
+      </mesh>
+
       {/* Floor (z = 0..depth, centered at depth / 2) */}
       <TiledSurfaceMesh
         surfaceId="floor"

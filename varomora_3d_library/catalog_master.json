@@ -1,0 +1,2558 @@
+[
+ {
+  "id": "basin_vessel_oval_01",
+  "file": "bathroom/basin_vessel_oval_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "counter",
+  "style": "modern",
+  "finishes": [
+   "chrome"
+  ],
+  "bounds_min": [
+   -0.2886,
+   0.0,
+   -0.1891
+  ],
+  "bounds_max": [
+   0.2886,
+   0.1526,
+   0.1891
+  ],
+  "size_m": [
+   0.5771,
+   0.1526,
+   0.3781
+  ],
+  "triangles": 15680,
+  "set": "bathroom"
+ },
+ {
+  "id": "basin_vessel_round_01",
+  "file": "bathroom/basin_vessel_round_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "counter",
+  "style": "modern",
+  "bounds_min": [
+   -0.209,
+   0.0,
+   -0.209
+  ],
+  "bounds_max": [
+   0.209,
+   0.1526,
+   0.209
+  ],
+  "size_m": [
+   0.4179,
+   0.1526,
+   0.4179
+  ],
+  "triangles": 15680,
+  "set": "bathroom"
+ },
+ {
+  "id": "basin_pedestal_01",
+  "file": "bathroom/basin_pedestal_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "basin",
+  "anchor": "floor_wall",
+  "style": "classic",
+  "bounds_min": [
+   -0.2675,
+   0.0,
+   0.002
+  ],
+  "bounds_max": [
+   0.2675,
+   0.979,
+   0.428
+  ],
+  "size_m": [
+   0.5349,
+   0.979,
+   0.426
+  ],
+  "triangles": 22872,
+  "set": "bathroom"
+ },
+ {
+  "id": "faucet_vessel_tall_chrome_01",
+  "file": "bathroom/faucet_vessel_tall_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.03,
+   0.0,
+   -0.03
+  ],
+  "bounds_max": [
+   0.0742,
+   0.2705,
+   0.1644
+  ],
+  "size_m": [
+   0.1042,
+   0.2705,
+   0.1944
+  ],
+  "triangles": 2360,
+  "set": "bathroom"
+ },
+ {
+  "id": "faucet_vessel_tall_black_01",
+  "file": "bathroom/faucet_vessel_tall_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.03,
+   0.0,
+   -0.03
+  ],
+  "bounds_max": [
+   0.0742,
+   0.2705,
+   0.1644
+  ],
+  "size_m": [
+   0.1042,
+   0.2705,
+   0.1944
+  ],
+  "triangles": 2360,
+  "set": "bathroom"
+ },
+ {
+  "id": "toilet_floor_01",
+  "file": "bathroom/toilet_floor_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "toilet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.1976,
+   0.0,
+   -0.0025
+  ],
+  "bounds_max": [
+   0.1976,
+   0.795,
+   0.7214
+  ],
+  "size_m": [
+   0.3952,
+   0.795,
+   0.7239
+  ],
+  "triangles": 37612,
+  "set": "bathroom"
+ },
+ {
+  "id": "toilet_wall_01",
+  "file": "bathroom/toilet_wall_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "toilet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.1924,
+   0.19,
+   -0.011
+  ],
+  "bounds_max": [
+   0.1924,
+   1.085,
+   0.561
+  ],
+  "size_m": [
+   0.3848,
+   0.895,
+   0.572
+  ],
+  "triangles": 34368,
+  "set": "bathroom"
+ },
+ {
+  "id": "tub_freestanding_01",
+  "file": "bathroom/tub_freestanding_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "bathtub",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.8468,
+   0.0,
+   -0.3659
+  ],
+  "bounds_max": [
+   1.012,
+   0.8943,
+   0.3659
+  ],
+  "size_m": [
+   1.8588,
+   0.8943,
+   0.7317
+  ],
+  "triangles": 20280,
+  "set": "bathroom"
+ },
+ {
+  "id": "tub_freestanding_black_tap_01",
+  "file": "bathroom/tub_freestanding_black_tap_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "bathtub",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.8468,
+   0.0,
+   -0.3659
+  ],
+  "bounds_max": [
+   1.012,
+   0.8943,
+   0.3659
+  ],
+  "size_m": [
+   1.8588,
+   0.8943,
+   0.7317
+  ],
+  "triangles": 20280,
+  "set": "bathroom"
+ },
+ {
+  "id": "vanity_wall_oak_01",
+  "file": "bathroom/vanity_wall_oak_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "set": "bathroom"
+ },
+ {
+  "id": "vanity_wall_walnut_01",
+  "file": "bathroom/vanity_wall_walnut_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "set": "bathroom"
+ },
+ {
+  "id": "vanity_wall_graphite_01",
+  "file": "bathroom/vanity_wall_graphite_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "set": "bathroom"
+ },
+ {
+  "id": "vanity_wall_white_01",
+  "file": "bathroom/vanity_wall_white_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "vanity",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.61,
+   0.4,
+   -0.01
+  ],
+  "bounds_max": [
+   0.61,
+   0.8,
+   0.47
+  ],
+  "size_m": [
+   1.22,
+   0.4,
+   0.48
+  ],
+  "triangles": 10164,
+  "set": "bathroom"
+ },
+ {
+  "id": "shower_screen_fixed_chrome_01",
+  "file": "bathroom/shower_screen_fixed_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.47,
+   0.0,
+   -0.015
+  ],
+  "bounds_max": [
+   0.46,
+   2.0,
+   0.55
+  ],
+  "size_m": [
+   0.93,
+   2.0,
+   0.565
+  ],
+  "triangles": 4612,
+  "set": "bathroom"
+ },
+ {
+  "id": "shower_screen_fixed_black_01",
+  "file": "bathroom/shower_screen_fixed_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.47,
+   0.0,
+   -0.015
+  ],
+  "bounds_max": [
+   0.46,
+   2.0,
+   0.55
+  ],
+  "size_m": [
+   0.93,
+   2.0,
+   0.565
+  ],
+  "triangles": 4612,
+  "set": "bathroom"
+ },
+ {
+  "id": "shower_set_rain_chrome_01",
+  "file": "bathroom/shower_set_rain_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.125,
+   1.05,
+   -0.0
+  ],
+  "bounds_max": [
+   0.125,
+   2.09,
+   0.485
+  ],
+  "size_m": [
+   0.25,
+   1.04,
+   0.485
+  ],
+  "triangles": 9132,
+  "set": "bathroom"
+ },
+ {
+  "id": "shower_set_rain_black_01",
+  "file": "bathroom/shower_set_rain_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "shower",
+  "anchor": "wall",
+  "default_y": 0,
+  "bounds_min": [
+   -0.125,
+   1.05,
+   -0.0
+  ],
+  "bounds_max": [
+   0.125,
+   2.09,
+   0.485
+  ],
+  "size_m": [
+   0.25,
+   1.04,
+   0.485
+  ],
+  "triangles": 9132,
+  "set": "bathroom"
+ },
+ {
+  "id": "mirror_round_led_01",
+  "file": "bathroom/mirror_round_led_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "mirror",
+  "anchor": "wall",
+  "default_y": 1.0,
+  "bounds_min": [
+   -0.43,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.43,
+   0.86,
+   0.034
+  ],
+  "size_m": [
+   0.86,
+   0.86,
+   0.034
+  ],
+  "triangles": 10368,
+  "set": "bathroom"
+ },
+ {
+  "id": "mirror_rect_led_01",
+  "file": "bathroom/mirror_rect_led_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "mirror",
+  "anchor": "wall",
+  "default_y": 1.0,
+  "bounds_min": [
+   -0.335,
+   0.005,
+   0.0
+  ],
+  "bounds_max": [
+   0.335,
+   0.975,
+   0.034
+  ],
+  "size_m": [
+   0.67,
+   0.97,
+   0.034
+  ],
+  "triangles": 4356,
+  "set": "bathroom"
+ },
+ {
+  "id": "towel_rail_chrome_01",
+  "file": "bathroom/towel_rail_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "accessory",
+  "anchor": "wall",
+  "default_y": 0.95,
+  "bounds_min": [
+   -0.326,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.326,
+   0.4,
+   0.1105
+  ],
+  "size_m": [
+   0.652,
+   0.4,
+   0.1105
+  ],
+  "triangles": 1384,
+  "set": "bathroom"
+ },
+ {
+  "id": "towel_rail_black_01",
+  "file": "bathroom/towel_rail_black_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "accessory",
+  "anchor": "wall",
+  "default_y": 0.95,
+  "bounds_min": [
+   -0.326,
+   0.0,
+   -0.0
+  ],
+  "bounds_max": [
+   0.326,
+   0.4,
+   0.1105
+  ],
+  "size_m": [
+   0.652,
+   0.4,
+   0.1105
+  ],
+  "triangles": 1384,
+  "set": "bathroom"
+ },
+ {
+  "id": "pendant_cluster3_01",
+  "file": "bathroom/pendant_cluster3_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "lighting",
+  "anchor": "ceiling",
+  "bounds_min": [
+   -0.171,
+   -1.021,
+   -0.121
+  ],
+  "bounds_max": [
+   0.191,
+   0.0,
+   0.121
+  ],
+  "size_m": [
+   0.362,
+   1.021,
+   0.242
+  ],
+  "triangles": 15528,
+  "set": "bathroom"
+ },
+ {
+  "id": "spot_recessed_01",
+  "file": "bathroom/spot_recessed_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "lighting",
+  "anchor": "ceiling",
+  "bounds_min": [
+   -0.058,
+   -0.006,
+   -0.058
+  ],
+  "bounds_max": [
+   0.058,
+   0.0,
+   0.058
+  ],
+  "size_m": [
+   0.116,
+   0.006,
+   0.116
+  ],
+  "triangles": 4992,
+  "set": "bathroom"
+ },
+ {
+  "id": "accessories_set_01",
+  "file": "bathroom/accessories_set_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "decor",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.12,
+   0.0,
+   -0.05
+  ],
+  "bounds_max": [
+   0.12,
+   0.2175,
+   0.05
+  ],
+  "size_m": [
+   0.24,
+   0.2175,
+   0.1
+  ],
+  "triangles": 14916,
+  "set": "bathroom"
+ },
+ {
+  "id": "plant_agave_01",
+  "file": "bathroom/plant_agave_01.glb",
+  "license": "Original procedural geometry generated for Varomora (project-owned)",
+  "category": "decor",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.1366,
+   0.0,
+   -0.1465
+  ],
+  "bounds_max": [
+   0.1335,
+   0.2887,
+   0.1338
+  ],
+  "size_m": [
+   0.2701,
+   0.2887,
+   0.2803
+  ],
+  "triangles": 5600,
+  "set": "bathroom"
+ },
+ {
+  "id": "door_flush_oak_0750x2100_01",
+  "file": "openings/door_flush_oak_0750x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.75,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.445,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.445,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   0.89,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_flush_walnut_0750x2100_01",
+  "file": "openings/door_flush_walnut_0750x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.75,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.445,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.445,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   0.89,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_flush_white_0750x2100_01",
+  "file": "openings/door_flush_white_0750x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.75,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.445,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.445,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   0.89,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_flush_oak_0900x2100_01",
+  "file": "openings/door_flush_oak_0900x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.9,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.52,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.52,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   1.04,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_flush_walnut_0900x2100_01",
+  "file": "openings/door_flush_walnut_0900x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.9,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.52,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.52,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   1.04,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_flush_white_0900x2100_01",
+  "file": "openings/door_flush_white_0900x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.9,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.52,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.52,
+   2.17,
+   0.0485
+  ],
+  "size_m": [
+   1.04,
+   2.17,
+   0.1585
+  ],
+  "triangles": 8312,
+  "set": "openings"
+ },
+ {
+  "id": "door_glazed_black_0900x2100_01",
+  "file": "openings/door_glazed_black_0900x2100_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "default_y": 0,
+  "opening_width": 0.9,
+  "opening_height": 2.1,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.52,
+   0.0,
+   -0.11
+  ],
+  "bounds_max": [
+   0.52,
+   2.17,
+   0.0721
+  ],
+  "size_m": [
+   1.04,
+   2.17,
+   0.1821
+  ],
+  "triangles": 7168,
+  "set": "openings"
+ },
+ {
+  "id": "window_sliding_black_1200x1200_01",
+  "file": "openings/window_sliding_black_1200x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 1.2,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.67,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.67,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.34,
+   1.3,
+   0.17
+  ],
+  "triangles": 11172,
+  "set": "openings"
+ },
+ {
+  "id": "window_sliding_black_1500x1200_01",
+  "file": "openings/window_sliding_black_1500x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 1.5,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.82,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.82,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.64,
+   1.3,
+   0.17
+  ],
+  "triangles": 11172,
+  "set": "openings"
+ },
+ {
+  "id": "window_sliding_black_1800x1200_01",
+  "file": "openings/window_sliding_black_1800x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 1.8,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.97,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.97,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.94,
+   1.3,
+   0.17
+  ],
+  "triangles": 11172,
+  "set": "openings"
+ },
+ {
+  "id": "window_sliding_white_1500x1200_01",
+  "file": "openings/window_sliding_white_1500x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 1.5,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.82,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.82,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.64,
+   1.3,
+   0.17
+  ],
+  "triangles": 11172,
+  "set": "openings"
+ },
+ {
+  "id": "window_fixed_black_0900x1200_01",
+  "file": "openings/window_fixed_black_0900x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 0.9,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.52,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.52,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.04,
+   1.3,
+   0.17
+  ],
+  "triangles": 5292,
+  "set": "openings"
+ },
+ {
+  "id": "window_fixed_white_0600x0600_01",
+  "file": "openings/window_fixed_white_0600x0600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 1.5,
+  "note": "small bathroom/ventilation window",
+  "opening_width": 0.6,
+  "opening_height": 0.6,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.37,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.37,
+   0.67,
+   0.055
+  ],
+  "size_m": [
+   0.74,
+   0.7,
+   0.17
+  ],
+  "triangles": 5292,
+  "set": "openings"
+ },
+ {
+  "id": "window_casement_white_1200x1200_01",
+  "file": "openings/window_casement_white_1200x1200_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "default_y": 0.9,
+  "opening_width": 1.2,
+  "opening_height": 1.2,
+  "wall_thickness_max": 0.115,
+  "anchor": "wall_opening",
+  "bounds_min": [
+   -0.67,
+   -0.03,
+   -0.115
+  ],
+  "bounds_max": [
+   0.67,
+   1.27,
+   0.055
+  ],
+  "size_m": [
+   1.34,
+   1.3,
+   0.17
+  ],
+  "triangles": 12348,
+  "set": "openings"
+ },
+ {
+  "id": "cabinet_base_white_600_01",
+  "file": "kitchen/cabinet_base_white_600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.3,
+   0.0,
+   -0.56
+  ],
+  "bounds_max": [
+   0.3,
+   0.72,
+   0.031
+  ],
+  "size_m": [
+   0.6,
+   0.72,
+   0.591
+  ],
+  "triangles": 15972,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_base_white_900_01",
+  "file": "kitchen/cabinet_base_white_900_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.45,
+   0.0,
+   -0.56
+  ],
+  "bounds_max": [
+   0.45,
+   0.72,
+   0.031
+  ],
+  "size_m": [
+   0.9,
+   0.72,
+   0.591
+  ],
+  "triangles": 15972,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_base_graphite_600_01",
+  "file": "kitchen/cabinet_base_graphite_600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.3,
+   0.0,
+   -0.56
+  ],
+  "bounds_max": [
+   0.3,
+   0.72,
+   0.031
+  ],
+  "size_m": [
+   0.6,
+   0.72,
+   0.591
+  ],
+  "triangles": 15972,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_base_oak_drawer_600_01",
+  "file": "kitchen/cabinet_base_oak_drawer_600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.3,
+   0.0,
+   -0.56
+  ],
+  "bounds_max": [
+   0.3,
+   0.72,
+   0.0335
+  ],
+  "size_m": [
+   0.6,
+   0.72,
+   0.5935
+  ],
+  "triangles": 15972,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_wall_white_600_01",
+  "file": "kitchen/cabinet_wall_white_600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "wall",
+  "default_y": 1.42,
+  "bounds_min": [
+   -0.3,
+   0.0,
+   -0.33
+  ],
+  "bounds_max": [
+   0.3,
+   0.6639,
+   0.029
+  ],
+  "size_m": [
+   0.6,
+   0.6639,
+   0.359
+  ],
+  "triangles": 13068,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_wall_white_900_01",
+  "file": "kitchen/cabinet_wall_white_900_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "wall",
+  "default_y": 1.42,
+  "bounds_min": [
+   -0.45,
+   0.0,
+   -0.33
+  ],
+  "bounds_max": [
+   0.45,
+   0.7239,
+   0.029
+  ],
+  "size_m": [
+   0.9,
+   0.7239,
+   0.359
+  ],
+  "triangles": 13068,
+  "set": "kitchen"
+ },
+ {
+  "id": "cabinet_wall_graphite_600_01",
+  "file": "kitchen/cabinet_wall_graphite_600_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "cabinet",
+  "anchor": "wall",
+  "default_y": 1.42,
+  "bounds_min": [
+   -0.3,
+   0.0,
+   -0.33
+  ],
+  "bounds_max": [
+   0.3,
+   0.6639,
+   0.029
+  ],
+  "size_m": [
+   0.6,
+   0.6639,
+   0.359
+  ],
+  "triangles": 13068,
+  "set": "kitchen"
+ },
+ {
+  "id": "worktop_calacatta_01",
+  "file": "kitchen/worktop_calacatta_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "worktop",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.9,
+   -0.021,
+   -0.3075
+  ],
+  "bounds_max": [
+   0.9,
+   0.021,
+   0.3075
+  ],
+  "size_m": [
+   1.8,
+   0.042,
+   0.615
+  ],
+  "triangles": 2424,
+  "set": "kitchen"
+ },
+ {
+  "id": "worktop_nero_01",
+  "file": "kitchen/worktop_nero_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "worktop",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.9,
+   -0.021,
+   -0.3075
+  ],
+  "bounds_max": [
+   0.9,
+   0.021,
+   0.3075
+  ],
+  "size_m": [
+   1.8,
+   0.042,
+   0.615
+  ],
+  "triangles": 2424,
+  "set": "kitchen"
+ },
+ {
+  "id": "sink_undermount_single_01",
+  "file": "kitchen/sink_undermount_single_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sink",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.25,
+   -0.19,
+   -0.21
+  ],
+  "bounds_max": [
+   0.25,
+   0.01,
+   0.21
+  ],
+  "size_m": [
+   0.5,
+   0.2,
+   0.42
+  ],
+  "triangles": 20832,
+  "set": "kitchen"
+ },
+ {
+  "id": "sink_undermount_double_01",
+  "file": "kitchen/sink_undermount_double_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sink",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.5,
+   -0.19,
+   -0.21
+  ],
+  "bounds_max": [
+   0.5,
+   0.01,
+   0.21
+  ],
+  "size_m": [
+   1.0,
+   0.2,
+   0.42
+  ],
+  "triangles": 41664,
+  "set": "kitchen"
+ },
+ {
+  "id": "tap_kitchen_chrome_01",
+  "file": "kitchen/tap_kitchen_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.038,
+   0.0,
+   -0.038
+  ],
+  "bounds_max": [
+   0.038,
+   0.254,
+   0.181
+  ],
+  "size_m": [
+   0.076,
+   0.254,
+   0.219
+  ],
+  "triangles": 5676,
+  "set": "kitchen"
+ },
+ {
+  "id": "tap_kitchen_black_01",
+  "file": "kitchen/tap_kitchen_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.038,
+   0.0,
+   -0.038
+  ],
+  "bounds_max": [
+   0.038,
+   0.254,
+   0.181
+  ],
+  "size_m": [
+   0.076,
+   0.254,
+   0.219
+  ],
+  "triangles": 5676,
+  "set": "kitchen"
+ },
+ {
+  "id": "tap_pullout_chrome_01",
+  "file": "kitchen/tap_pullout_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "faucet",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.036,
+   0.0,
+   -0.036
+  ],
+  "bounds_max": [
+   0.036,
+   0.315,
+   0.241
+  ],
+  "size_m": [
+   0.072,
+   0.315,
+   0.277
+  ],
+  "triangles": 10308,
+  "set": "kitchen"
+ },
+ {
+  "id": "hob_induction_60cm_01",
+  "file": "kitchen/hob_induction_60cm_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "hob",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.3,
+   -0.111,
+   -0.26
+  ],
+  "bounds_max": [
+   0.3,
+   0.179,
+   0.26
+  ],
+  "size_m": [
+   0.6,
+   0.29,
+   0.52
+  ],
+  "triangles": 45264,
+  "set": "kitchen"
+ },
+ {
+  "id": "hob_gas_60cm_01",
+  "file": "kitchen/hob_gas_60cm_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "hob",
+  "anchor": "counter",
+  "bounds_min": [
+   -0.3,
+   -0.06,
+   -0.26
+  ],
+  "bounds_max": [
+   0.3,
+   0.132,
+   0.26
+  ],
+  "size_m": [
+   0.6,
+   0.192,
+   0.52
+  ],
+  "triangles": 59432,
+  "set": "kitchen"
+ },
+ {
+  "id": "chimney_hood_60cm_chrome_01",
+  "file": "kitchen/chimney_hood_60cm_chrome_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "hood",
+  "anchor": "wall",
+  "default_y": 1.68,
+  "bounds_min": [
+   -0.297,
+   -0.0005,
+   -0.428
+  ],
+  "bounds_max": [
+   0.297,
+   1.24,
+   0.2121
+  ],
+  "size_m": [
+   0.594,
+   1.2405,
+   0.6401
+  ],
+  "triangles": 13620,
+  "set": "kitchen"
+ },
+ {
+  "id": "chimney_hood_60cm_black_01",
+  "file": "kitchen/chimney_hood_60cm_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "hood",
+  "anchor": "wall",
+  "default_y": 1.68,
+  "bounds_min": [
+   -0.297,
+   -0.0005,
+   -0.428
+  ],
+  "bounds_max": [
+   0.297,
+   1.24,
+   0.2121
+  ],
+  "size_m": [
+   0.594,
+   1.2405,
+   0.6401
+  ],
+  "triangles": 13620,
+  "set": "kitchen"
+ },
+ {
+  "id": "fridge_freezer_ss_01",
+  "file": "kitchen/fridge_freezer_ss_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "appliance",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.3,
+   -1.0,
+   -0.325
+  ],
+  "bounds_max": [
+   0.3,
+   1.995,
+   0.369
+  ],
+  "size_m": [
+   0.6,
+   2.995,
+   0.694
+  ],
+  "triangles": 8360,
+  "set": "kitchen"
+ },
+ {
+  "id": "oven_builtin_ss_01",
+  "file": "kitchen/oven_builtin_ss_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "appliance",
+  "anchor": "floor_wall",
+  "default_y": 0.72,
+  "bounds_min": [
+   -0.2975,
+   -0.2975,
+   -0.275
+  ],
+  "bounds_max": [
+   0.2975,
+   0.595,
+   0.317
+  ],
+  "size_m": [
+   0.595,
+   0.8925,
+   0.592
+  ],
+  "triangles": 8456,
+  "set": "kitchen"
+ },
+ {
+  "id": "dishwasher_ss_01",
+  "file": "kitchen/dishwasher_ss_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "appliance",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.3,
+   -0.41,
+   -0.3
+  ],
+  "bounds_max": [
+   0.3,
+   0.6916,
+   0.3325
+  ],
+  "size_m": [
+   0.6,
+   1.1016,
+   0.6325
+  ],
+  "triangles": 5616,
+  "set": "kitchen"
+ },
+ {
+  "id": "bed_king_grey_01",
+  "file": "bedroom/bed_king_grey_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.9,
+   -0.13,
+   -1.05
+  ],
+  "bounds_max": [
+   0.9,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.8,
+   1.63,
+   2.1
+  ],
+  "triangles": 12404,
+  "set": "bedroom"
+ },
+ {
+  "id": "bed_king_charcoal_01",
+  "file": "bedroom/bed_king_charcoal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.9,
+   -0.13,
+   -1.05
+  ],
+  "bounds_max": [
+   0.9,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.8,
+   1.63,
+   2.1
+  ],
+  "triangles": 12404,
+  "set": "bedroom"
+ },
+ {
+  "id": "bed_queen_cream_01",
+  "file": "bedroom/bed_queen_cream_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.75,
+   -0.13,
+   -1.05
+  ],
+  "bounds_max": [
+   0.75,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   1.5,
+   1.63,
+   2.1
+  ],
+  "triangles": 12068,
+  "set": "bedroom"
+ },
+ {
+  "id": "bed_single_navy_01",
+  "file": "bedroom/bed_single_navy_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "bed",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.45,
+   -0.13,
+   -1.05
+  ],
+  "bounds_max": [
+   0.45,
+   1.5,
+   1.05
+  ],
+  "size_m": [
+   0.9,
+   1.63,
+   2.1
+  ],
+  "triangles": 10280,
+  "set": "bedroom"
+ },
+ {
+  "id": "bedside_table_oak_01",
+  "file": "bedroom/bedside_table_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.25,
+   0.0,
+   -0.408
+  ],
+  "bounds_max": [
+   0.25,
+   0.55,
+   0.183
+  ],
+  "size_m": [
+   0.5,
+   0.55,
+   0.591
+  ],
+  "triangles": 10004,
+  "set": "bedroom"
+ },
+ {
+  "id": "bedside_table_walnut_01",
+  "file": "bedroom/bedside_table_walnut_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.25,
+   0.0,
+   -0.408
+  ],
+  "bounds_max": [
+   0.25,
+   0.55,
+   0.183
+  ],
+  "size_m": [
+   0.5,
+   0.55,
+   0.591
+  ],
+  "triangles": 10004,
+  "set": "bedroom"
+ },
+ {
+  "id": "wardrobe_sliding_white_01",
+  "file": "bedroom/wardrobe_sliding_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "wardrobe",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.91,
+   -0.0005,
+   -0.6
+  ],
+  "bounds_max": [
+   0.91,
+   2.2,
+   0.0165
+  ],
+  "size_m": [
+   1.82,
+   2.2005,
+   0.6165
+  ],
+  "triangles": 17424,
+  "set": "bedroom"
+ },
+ {
+  "id": "wardrobe_sliding_oak_01",
+  "file": "bedroom/wardrobe_sliding_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "wardrobe",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.91,
+   -0.0005,
+   -0.6
+  ],
+  "bounds_max": [
+   0.91,
+   2.2,
+   0.0165
+  ],
+  "size_m": [
+   1.82,
+   2.2005,
+   0.6165
+  ],
+  "triangles": 17424,
+  "set": "bedroom"
+ },
+ {
+  "id": "chest_drawers_oak_01",
+  "file": "bedroom/chest_drawers_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.456,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.456,
+   0.98,
+   0.19
+  ],
+  "size_m": [
+   0.912,
+   0.98,
+   0.646
+  ],
+  "triangles": 18716,
+  "set": "bedroom"
+ },
+ {
+  "id": "chest_drawers_white_01",
+  "file": "bedroom/chest_drawers_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.456,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.456,
+   0.98,
+   0.19
+  ],
+  "size_m": [
+   0.912,
+   0.98,
+   0.646
+  ],
+  "triangles": 18716,
+  "set": "bedroom"
+ },
+ {
+  "id": "dressing_table_oak_01",
+  "file": "bedroom/dressing_table_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.556,
+   0.0,
+   -0.456
+  ],
+  "bounds_max": [
+   0.556,
+   1.49,
+   0.175
+  ],
+  "size_m": [
+   1.112,
+   1.49,
+   0.631
+  ],
+  "triangles": 18716,
+  "set": "bedroom"
+ },
+ {
+  "id": "floor_lamp_brass_01",
+  "file": "bedroom/floor_lamp_brass_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.24,
+   0.0,
+   -0.2255
+  ],
+  "bounds_max": [
+   0.24,
+   1.7,
+   0.66
+  ],
+  "size_m": [
+   0.48,
+   1.7,
+   0.8855
+  ],
+  "triangles": 29808,
+  "set": "bedroom"
+ },
+ {
+  "id": "sofa_3seat_grey_01",
+  "file": "living/sofa_3seat_grey_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sofa",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.1,
+   -0.269,
+   -0.9
+  ],
+  "bounds_max": [
+   1.1,
+   0.848,
+   0.45
+  ],
+  "size_m": [
+   2.2,
+   1.117,
+   1.35
+  ],
+  "triangles": 26680,
+  "set": "living"
+ },
+ {
+  "id": "sofa_3seat_charcoal_01",
+  "file": "living/sofa_3seat_charcoal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sofa",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.1,
+   -0.269,
+   -0.9
+  ],
+  "bounds_max": [
+   1.1,
+   0.848,
+   0.45
+  ],
+  "size_m": [
+   2.2,
+   1.117,
+   1.35
+  ],
+  "triangles": 26680,
+  "set": "living"
+ },
+ {
+  "id": "sofa_2seat_charcoal_01",
+  "file": "living/sofa_2seat_charcoal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sofa",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.775,
+   -0.269,
+   -0.88
+  ],
+  "bounds_max": [
+   0.775,
+   0.818,
+   0.44
+  ],
+  "size_m": [
+   1.55,
+   1.087,
+   1.32
+  ],
+  "triangles": 23776,
+  "set": "living"
+ },
+ {
+  "id": "sofa_2seat_cream_01",
+  "file": "living/sofa_2seat_cream_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "sofa",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.775,
+   -0.269,
+   -0.88
+  ],
+  "bounds_max": [
+   0.775,
+   0.818,
+   0.44
+  ],
+  "size_m": [
+   1.55,
+   1.087,
+   1.32
+  ],
+  "triangles": 23776,
+  "set": "living"
+ },
+ {
+  "id": "armchair_teal_velvet_01",
+  "file": "living/armchair_teal_velvet_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "chair",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4255,
+   -0.2125,
+   -0.6396
+  ],
+  "bounds_max": [
+   0.4255,
+   0.8575,
+   0.41
+  ],
+  "size_m": [
+   0.851,
+   1.07,
+   1.0496
+  ],
+  "triangles": 20872,
+  "set": "living"
+ },
+ {
+  "id": "armchair_cream_linen_01",
+  "file": "living/armchair_cream_linen_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "chair",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4255,
+   -0.2125,
+   -0.6396
+  ],
+  "bounds_max": [
+   0.4255,
+   0.8575,
+   0.41
+  ],
+  "size_m": [
+   0.851,
+   1.07,
+   1.0496
+  ],
+  "triangles": 20872,
+  "set": "living"
+ },
+ {
+  "id": "coffee_table_rect_oak_01",
+  "file": "living/coffee_table_rect_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "table",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.6,
+   0.0,
+   -0.325
+  ],
+  "bounds_max": [
+   0.6,
+   0.4,
+   0.325
+  ],
+  "size_m": [
+   1.2,
+   0.4,
+   0.65
+  ],
+  "triangles": 7752,
+  "set": "living"
+ },
+ {
+  "id": "coffee_table_round_marble_01",
+  "file": "living/coffee_table_round_marble_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "table",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.6,
+   0.0,
+   -0.6
+  ],
+  "bounds_max": [
+   0.6,
+   0.412,
+   0.6
+  ],
+  "size_m": [
+   1.2,
+   0.412,
+   1.2
+  ],
+  "triangles": 46176,
+  "set": "living"
+ },
+ {
+  "id": "tv_unit_wenge_01",
+  "file": "living/tv_unit_wenge_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.906,
+   -0.0445,
+   -0.426
+  ],
+  "bounds_max": [
+   0.906,
+   0.542,
+   0.1525
+  ],
+  "size_m": [
+   1.812,
+   0.5865,
+   0.5785
+  ],
+  "triangles": 19848,
+  "set": "living"
+ },
+ {
+  "id": "tv_unit_white_01",
+  "file": "living/tv_unit_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.906,
+   -0.0445,
+   -0.426
+  ],
+  "bounds_max": [
+   0.906,
+   0.542,
+   0.1525
+  ],
+  "size_m": [
+   1.812,
+   0.5865,
+   0.5785
+  ],
+  "triangles": 19848,
+  "set": "living"
+ },
+ {
+  "id": "shelving_unit_oak_01",
+  "file": "living/shelving_unit_oak_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4,
+   0.0,
+   -0.3
+  ],
+  "bounds_max": [
+   0.4,
+   1.811,
+   0.0
+  ],
+  "size_m": [
+   0.8,
+   1.811,
+   0.3
+  ],
+  "triangles": 13068,
+  "set": "living"
+ },
+ {
+  "id": "parking_bollard_concrete_01",
+  "file": "parking/parking_bollard_concrete_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.0788,
+   0.0,
+   -0.0788
+  ],
+  "bounds_max": [
+   0.0788,
+   0.73,
+   0.0788
+  ],
+  "size_m": [
+   0.1575,
+   0.73,
+   0.1575
+  ],
+  "triangles": 27072,
+  "set": "parking"
+ },
+ {
+  "id": "parking_bollard_black_01",
+  "file": "parking/parking_bollard_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.0788,
+   0.0,
+   -0.0788
+  ],
+  "bounds_max": [
+   0.0788,
+   0.73,
+   0.0788
+  ],
+  "size_m": [
+   0.1575,
+   0.73,
+   0.1575
+  ],
+  "triangles": 27072,
+  "set": "parking"
+ },
+ {
+  "id": "wheel_stop_concrete_01",
+  "file": "parking/wheel_stop_concrete_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.0,
+   -0.005,
+   -0.476
+  ],
+  "bounds_max": [
+   1.0,
+   0.4602,
+   0.476
+  ],
+  "size_m": [
+   2.0,
+   0.4652,
+   0.952
+  ],
+  "triangles": 7752,
+  "set": "parking"
+ },
+ {
+  "id": "parking_light_gunmetal_01",
+  "file": "parking/parking_light_gunmetal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "wall",
+  "default_y": 2.0,
+  "bounds_min": [
+   -0.065,
+   0.0,
+   -0.0005
+  ],
+  "bounds_max": [
+   0.065,
+   0.26,
+   0.145
+  ],
+  "size_m": [
+   0.13,
+   0.26,
+   0.1455
+  ],
+  "triangles": 5808,
+  "set": "parking"
+ },
+ {
+  "id": "floor_drain_01",
+  "file": "parking/floor_drain_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "fixture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.115,
+   0.0,
+   -0.115
+  ],
+  "bounds_max": [
+   0.115,
+   0.018,
+   0.115
+  ],
+  "size_m": [
+   0.23,
+   0.018,
+   0.23
+  ],
+  "triangles": 17140,
+  "set": "parking"
+ },
+ {
+  "id": "car_sedan_white_01",
+  "file": "parking/car_sedan_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "vehicle",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.185,
+   0.0,
+   -2.335
+  ],
+  "bounds_max": [
+   1.185,
+   1.2948,
+   2.335
+  ],
+  "size_m": [
+   2.37,
+   1.2948,
+   4.67
+  ],
+  "triangles": 94248,
+  "set": "parking"
+ },
+ {
+  "id": "elev_window_1400x1600_black_01",
+  "file": "elevation/elev_window_1400x1600_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "anchor": "wall",
+  "default_y": 0.9,
+  "bounds_min": [
+   -0.76,
+   -0.04,
+   -0.1075
+  ],
+  "bounds_max": [
+   0.76,
+   1.6,
+   0.0575
+  ],
+  "size_m": [
+   1.52,
+   1.64,
+   0.165
+  ],
+  "triangles": 11616,
+  "set": "elevation"
+ },
+ {
+  "id": "elev_window_1400x1600_white_01",
+  "file": "elevation/elev_window_1400x1600_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "window",
+  "anchor": "wall",
+  "default_y": 0.9,
+  "bounds_min": [
+   -0.76,
+   -0.04,
+   -0.1075
+  ],
+  "bounds_max": [
+   0.76,
+   1.6,
+   0.0575
+  ],
+  "size_m": [
+   1.52,
+   1.64,
+   0.165
+  ],
+  "triangles": 11616,
+  "set": "elevation"
+ },
+ {
+  "id": "entrance_door_double_gunmetal_01",
+  "file": "elevation/entrance_door_double_gunmetal_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "door",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.9,
+   0.0,
+   -0.055
+  ],
+  "bounds_max": [
+   0.9,
+   2.6,
+   0.0235
+  ],
+  "size_m": [
+   1.8,
+   2.6,
+   0.0785
+  ],
+  "triangles": 11760,
+  "set": "elevation"
+ },
+ {
+  "id": "facade_wall_light_01",
+  "file": "elevation/facade_wall_light_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "wall",
+  "default_y": 2.4,
+  "bounds_min": [
+   -0.096,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   0.096,
+   0.35,
+   0.281
+  ],
+  "size_m": [
+   0.192,
+   0.35,
+   0.281
+  ],
+  "triangles": 19080,
+  "set": "elevation"
+ },
+ {
+  "id": "facade_column_white_01",
+  "file": "elevation/facade_column_white_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "structure",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.148,
+   0.0,
+   -0.148
+  ],
+  "bounds_max": [
+   0.148,
+   3.064,
+   0.148
+  ],
+  "size_m": [
+   0.296,
+   3.064,
+   0.296
+  ],
+  "triangles": 30336,
+  "set": "elevation"
+ },
+ {
+  "id": "facade_column_concrete_01",
+  "file": "elevation/facade_column_concrete_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "structure",
+  "anchor": "floor_wall",
+  "bounds_min": [
+   -0.148,
+   0.0,
+   -0.148
+  ],
+  "bounds_max": [
+   0.148,
+   3.064,
+   0.148
+  ],
+  "size_m": [
+   0.296,
+   3.064,
+   0.296
+  ],
+  "triangles": 30336,
+  "set": "elevation"
+ },
+ {
+  "id": "balcony_glass_railing_3m_01",
+  "file": "balcony/balcony_glass_railing_3m_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.54,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.54,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   3.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 15972,
+  "set": "balcony"
+ },
+ {
+  "id": "balcony_glass_railing_2m_01",
+  "file": "balcony/balcony_glass_railing_2m_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.04,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.04,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   2.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 13068,
+  "set": "balcony"
+ },
+ {
+  "id": "balcony_glass_railing_black_01",
+  "file": "balcony/balcony_glass_railing_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.54,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.54,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   3.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 15972,
+  "set": "balcony"
+ },
+ {
+  "id": "outdoor_chair_grey_01",
+  "file": "balcony/outdoor_chair_grey_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.29,
+   -0.0005,
+   -0.3
+  ],
+  "bounds_max": [
+   0.29,
+   0.835,
+   0.276
+  ],
+  "size_m": [
+   0.58,
+   0.8355,
+   0.576
+  ],
+  "triangles": 16464,
+  "set": "balcony"
+ },
+ {
+  "id": "lounge_chair_01",
+  "file": "balcony/lounge_chair_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.35,
+   0.0,
+   -0.95
+  ],
+  "bounds_max": [
+   0.35,
+   0.895,
+   0.95
+  ],
+  "size_m": [
+   0.7,
+   0.895,
+   1.9
+  ],
+  "triangles": 4644,
+  "set": "balcony"
+ },
+ {
+  "id": "planter_large_01",
+  "file": "balcony/planter_large_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "decor",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "bounds_max": [
+   0.4,
+   0.9356,
+   0.4
+  ],
+  "size_m": [
+   0.8,
+   0.9356,
+   0.8
+  ],
+  "triangles": 31160,
+  "set": "balcony"
+ },
+ {
+  "id": "planter_dark_01",
+  "file": "balcony/planter_dark_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "decor",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "bounds_max": [
+   0.4,
+   0.9356,
+   0.4
+  ],
+  "size_m": [
+   0.8,
+   0.9356,
+   0.8
+  ],
+  "triangles": 31160,
+  "set": "balcony"
+ },
+ {
+  "id": "outdoor_sconce_01",
+  "file": "balcony/outdoor_sconce_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "wall",
+  "default_y": 2.0,
+  "bounds_min": [
+   -0.064,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   0.064,
+   0.24,
+   0.229
+  ],
+  "size_m": [
+   0.128,
+   0.24,
+   0.229
+  ],
+  "triangles": 15864,
+  "set": "balcony"
+ }
+]

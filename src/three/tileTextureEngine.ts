@@ -31,13 +31,15 @@ export interface TileTextureDrawParams {
 
 /**
  * Draws a tileable texture (with grout lines & pattern baked into the canvas texture)
- * and updates the target CanvasTexture & MeshStandardMaterial in-place for zero-flicker updates.
+ * plus a matching bump/relief map for 3D grout depth, and updates the target material in-place.
  */
 export function updateSurfaceTileTexture(
   canvas: HTMLCanvasElement,
   texture: THREE.CanvasTexture,
   material: THREE.MeshPhysicalMaterial,
-  params: TileTextureDrawParams
+  params: TileTextureDrawParams,
+  bumpCanvas?: HTMLCanvasElement,
+  bumpTexture?: THREE.CanvasTexture
 ): void {
   const { image, baseColorHex, sizeMm, grout, pattern, surfaceSizeM, finish } = params;
 
@@ -54,13 +56,22 @@ export function updateSurfaceTileTexture(
     canvas.width = targetSize;
     canvas.height = targetSize;
   }
+  if (bumpCanvas && (bumpCanvas.width !== targetSize || bumpCanvas.height !== targetSize)) {
+    bumpCanvas.width = targetSize;
+    bumpCanvas.height = targetSize;
+  }
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const bCtx = bumpCanvas?.getContext('2d') ?? null;
 
-  // Fill entire canvas with grout color first
+  // Fill entire canvas with grout color first (and dark recessed grout in bump map)
   ctx.fillStyle = grout.colorHex;
   ctx.fillRect(0, 0, targetSize, targetSize);
+  if (bCtx) {
+    bCtx.fillStyle = '#181818';
+    bCtx.fillRect(0, 0, targetSize, targetSize);
+  }
 
   const cellW = targetSize / cols;
   const cellH = targetSize / rows;
@@ -82,6 +93,20 @@ export function updateSurfaceTileTexture(
     } else {
       ctx.fillStyle = baseColorHex;
       ctx.fillRect(innerX, innerY, innerW, innerH);
+    }
+
+    if (bCtx) {
+      // Subtle beveled edge + raised tile face for realistic 3D grout depth
+      bCtx.fillStyle = '#a0a0a0';
+      bCtx.fillRect(innerX, innerY, innerW, innerH);
+      const bevel = Math.max(2, Math.round(targetSize * 0.004));
+      bCtx.fillStyle = finish === 'glossy' ? '#f4f4f4' : '#dedede';
+      bCtx.fillRect(
+        innerX + bevel,
+        innerY + bevel,
+        Math.max(1, innerW - bevel * 2),
+        Math.max(1, innerH - bevel * 2)
+      );
     }
   };
 
@@ -109,6 +134,18 @@ export function updateSurfaceTileTexture(
   texture.rotation = pattern === 'diagonal' ? Math.PI / 4 : 0;
   texture.repeat.set(repeatX, repeatY);
   texture.needsUpdate = true;
+
+  if (bumpTexture) {
+    bumpTexture.wrapS = THREE.RepeatWrapping;
+    bumpTexture.wrapT = THREE.RepeatWrapping;
+    bumpTexture.anisotropy = 16;
+    bumpTexture.center.set(0.5, 0.5);
+    bumpTexture.rotation = texture.rotation;
+    bumpTexture.repeat.set(repeatX, repeatY);
+    bumpTexture.needsUpdate = true;
+    material.bumpMap = bumpTexture;
+    material.bumpScale = grout.widthMm > 0 ? 0.004 : 0.001;
+  }
 
   const isGlossy = finish === 'glossy';
   material.map = texture;

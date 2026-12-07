@@ -76,6 +76,10 @@ function FixtureInstance({ fixture, onLoaded }: FixtureInstanceProps) {
             const mat = child.material;
             if (mat instanceof THREE.MeshStandardMaterial) {
               mat.envMapIntensity = 1.25;
+              if (mat.transparent && mat.opacity < 1) {
+                mat.depthWrite = false;
+                child.castShadow = false;
+              }
             }
           }
         });

@@ -1,0 +1,187 @@
+[
+ {
+  "id": "balcony_glass_railing_3m_01",
+  "file": "balcony/balcony_glass_railing_3m_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.54,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.54,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   3.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 15972
+ },
+ {
+  "id": "balcony_glass_railing_2m_01",
+  "file": "balcony/balcony_glass_railing_2m_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.04,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.04,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   2.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 13068
+ },
+ {
+  "id": "balcony_glass_railing_black_01",
+  "file": "balcony/balcony_glass_railing_black_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "railing",
+  "anchor": "floor",
+  "bounds_min": [
+   -1.54,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   1.54,
+   1.1,
+   0.075
+  ],
+  "size_m": [
+   3.08,
+   1.1,
+   0.075
+  ],
+  "triangles": 15972
+ },
+ {
+  "id": "outdoor_chair_grey_01",
+  "file": "balcony/outdoor_chair_grey_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.29,
+   -0.0005,
+   -0.3
+  ],
+  "bounds_max": [
+   0.29,
+   0.835,
+   0.276
+  ],
+  "size_m": [
+   0.58,
+   0.8355,
+   0.576
+  ],
+  "triangles": 16464
+ },
+ {
+  "id": "lounge_chair_01",
+  "file": "balcony/lounge_chair_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "furniture",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.36,
+   0.0,
+   -0.96
+  ],
+  "bounds_max": [
+   0.36,
+   0.7283,
+   0.96
+  ],
+  "size_m": [
+   0.72,
+   0.7283,
+   1.92
+  ],
+  "triangles": 6588
+ },
+ {
+  "id": "planter_large_01",
+  "file": "balcony/planter_large_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "decor",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "bounds_max": [
+   0.4,
+   0.9356,
+   0.4
+  ],
+  "size_m": [
+   0.8,
+   0.9356,
+   0.8
+  ],
+  "triangles": 31160
+ },
+ {
+  "id": "planter_dark_01",
+  "file": "balcony/planter_dark_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "decor",
+  "anchor": "floor",
+  "bounds_min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "bounds_max": [
+   0.4,
+   0.9356,
+   0.4
+  ],
+  "size_m": [
+   0.8,
+   0.9356,
+   0.8
+  ],
+  "triangles": 31160
+ },
+ {
+  "id": "outdoor_sconce_01",
+  "file": "balcony/outdoor_sconce_01.glb",
+  "license": "Original procedural geometry generated for Varmora (project-owned)",
+  "category": "lighting",
+  "anchor": "wall",
+  "default_y": 2.0,
+  "bounds_min": [
+   -0.064,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   0.064,
+   0.24,
+   0.229
+  ],
+  "size_m": [
+   0.128,
+   0.24,
+   0.229
+  ],
+  "triangles": 15864
+ }
+]
