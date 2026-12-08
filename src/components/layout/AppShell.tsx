@@ -9,7 +9,7 @@ interface AppShellProps {
 export function AppShell({ children, hideTabBar = false }: AppShellProps) {
   return (
     <div className="flex min-h-full flex-col bg-surface text-ink">
-      <header className="sticky top-0 z-20 border-b border-border bg-surface-elevated/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-slate-200/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <img
