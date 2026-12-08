@@ -24,7 +24,7 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
         </div>
       </header>
 
-      <main className={`flex-1 ${hideTabBar ? '' : 'pb-24'}`}>{children}</main>
+      <main className="flex flex-1 flex-col">{children}</main>
 
       {!hideTabBar && <BottomTabBar />}
     </div>

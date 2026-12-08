@@ -17,7 +17,7 @@ export function ProjectsPage() {
   const hasAny = savedProjects.length > 0 || customProjects.length > 0;
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+    <section className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6">
       <div className="mb-5">
         <h1 className="text-lg font-semibold text-ink sm:text-2xl">My Projects</h1>
         <p className="mt-1 text-xs text-ink-muted sm:text-sm">

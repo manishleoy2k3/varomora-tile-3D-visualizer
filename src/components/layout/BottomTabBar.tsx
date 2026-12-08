@@ -17,7 +17,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-elevated/95 backdrop-blur"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-slate-100/95 backdrop-blur"
     >
       <div className="mx-auto flex max-w-4xl items-center justify-around px-2 py-1.5">
         {TABS.map(({ id, label, Icon }) => {

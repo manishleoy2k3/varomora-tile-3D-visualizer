@@ -18,7 +18,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/bathroom_01.json',
     imageUrl: '/rooms/bathroom.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'living',
@@ -27,7 +26,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/living_01.json',
     imageUrl: '/rooms/living.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'kitchen',
@@ -36,7 +34,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/kitchen_01.json',
     imageUrl: '/rooms/kitchen.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'elevation',
@@ -45,7 +42,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/elevation_01.json',
     imageUrl: '/rooms/elevation.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'bedroom',
@@ -54,7 +50,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/bedroom_01.json',
     imageUrl: '/rooms/bedroom.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'balcony',
@@ -63,7 +58,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/balcony_01.json',
     imageUrl: '/rooms/balcony.jpg',
-    badge: '3D Ready',
   },
   {
     id: 'parking',
@@ -72,7 +66,6 @@ const ROOM_CARDS: RoomCardItem[] = [
     available: true,
     layoutUrl: '/layouts/parking_01.json',
     imageUrl: '/rooms/parking.jpg',
-    badge: '3D Ready',
   },
 ];
 
@@ -99,12 +92,10 @@ export function HomeScreen() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+    <div className="flex-1 w-full bg-gradient-to-br from-emerald-50/80 via-teal-50/60 to-sky-100/70 pb-24">
+      <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <div className="mb-4 flex items-baseline justify-between sm:mb-6">
         <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-2xl">Home</h1>
-        <p className="hidden text-sm text-ink-muted sm:block">
-          Select a space to visualize Tiles in 3D
-        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -160,6 +151,7 @@ export function HomeScreen() {
           );
         })}
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
