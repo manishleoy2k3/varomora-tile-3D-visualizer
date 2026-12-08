@@ -2,18 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Box,
-  Copy,
-  GripVertical,
-  Plus,
   Search,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
-import {
-  checkAssetCollisions,
-  formatAssetTitle,
-  snapValue,
-} from '../engine/assetPlacement';
+import { formatAssetTitle } from '../engine/assetPlacement';
 import {
   getCachedAssetThumbnail,
   renderAssetThumbnail,
@@ -65,17 +57,17 @@ function AssetThumbnail({ asset }: { asset: LibraryAsset }) {
   return (
     <div
       ref={holderRef}
-      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-gradient-to-br from-slate-200 to-slate-300 shadow-inner"
+      className="flex h-20 w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-slate-100 to-slate-200"
     >
       {src ? (
         <img
           src={src}
           alt={formatAssetTitle(asset.id)}
-          className="h-full w-full object-contain p-0.5 drop-shadow-[0_2px_3px_rgba(15,23,42,0.35)]"
+          className="h-full w-full object-contain p-1 drop-shadow-[0_2px_4px_rgba(15,23,42,0.28)] transition-transform duration-150 group-hover:scale-105"
           draggable={false}
         />
       ) : (
-        <Box className="h-5 w-5 text-slate-500" />
+        <Box className="h-6 w-6 text-slate-400" />
       )}
     </div>
   );
@@ -97,17 +89,12 @@ export function AssetBrowserPanel() {
   const project = useCustomSpaceStore((s) => s.activeProject);
   const assetLibrary = useCustomSpaceStore((s) => s.assetLibrary);
   const assetLibraryLoading = useCustomSpaceStore((s) => s.assetLibraryLoading);
-  const selectedAssetInstanceId = useCustomSpaceStore((s) => s.selectedAssetInstanceId);
   const addAssetFromLibrary = useCustomSpaceStore((s) => s.addAssetFromLibrary);
-  const updateAssetTransform = useCustomSpaceStore((s) => s.updateAssetTransform);
-  const duplicateAsset = useCustomSpaceStore((s) => s.duplicateAsset);
-  const deleteAsset = useCustomSpaceStore((s) => s.deleteAsset);
   const applyRecommendedAssets = useCustomSpaceStore((s) => s.applyRecommendedAssets);
 
   const [setFilter, setSetFilter] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [snapIncrement, setSnapIncrement] = useState(0.05);
 
   const setFilteredAssets = useMemo(() => {
     return assetLibrary.filter((a) => setFilter === 'all' || a.set === setFilter);
@@ -144,13 +131,6 @@ export function AssetBrowserPanel() {
   const showCategoryGrid = !query.trim() && !selectedCategory;
 
   if (!project) return null;
-
-  const selectedAsset = project.assets.find(
-    (a) => a.instanceId === selectedAssetInstanceId
-  );
-  const collisions = selectedAsset
-    ? checkAssetCollisions(selectedAsset, project.assets)
-    : [];
 
   return (
     <div className="space-y-4">
@@ -246,151 +226,30 @@ export function AssetBrowserPanel() {
             </div>
           )}
 
-          <div className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
+          <div
+            className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-0.5"
+            data-testid="asset-items-grid"
+          >
             {filteredAssets.slice(0, 60).map((asset) => (
-              <div
+              <button
                 key={asset.id}
+                type="button"
                 draggable
                 onDragStart={(e) => {
                   e.dataTransfer.setData('application/varmora-asset', JSON.stringify(asset));
                   e.dataTransfer.effectAllowed = 'copy';
                 }}
-                title="Drag onto 3D space or click Add"
-                data-testid={`asset-card-${asset.id}`}
-                className="flex cursor-grab items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2 py-1.5 transition-colors hover:border-brand/50 active:cursor-grabbing"
+                onClick={() => addAssetFromLibrary(asset)}
+                title={`Add or drag ${formatAssetTitle(asset.id)}`}
+                data-testid={`add-asset-${asset.id}`}
+                className="group flex cursor-grab flex-col items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-center shadow-sm transition-all hover:border-brand hover:shadow active:cursor-grabbing"
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-ink-muted/60" />
-                  <AssetThumbnail asset={asset} />
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-ink">
-                      {formatAssetTitle(asset.id)}
-                    </p>
-                    <p className="truncate text-[10px] text-ink-muted">
-                      {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
-                      {asset.size_m[2].toFixed(2)}m
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => addAssetFromLibrary(asset)}
-                  data-testid={`add-asset-${asset.id}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-medium text-white hover:bg-brand-hover"
-                >
-                  <Plus className="h-3 w-3" /> Add
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Selected Asset Transform Controls */}
-      {selectedAsset && (
-        <div
-          className="space-y-2.5 rounded-xl border border-brand/30 bg-surface p-3"
-          data-testid="selected-asset-controls"
-        >
-          <div className="flex items-center justify-between">
-            <span className="truncate text-xs font-semibold text-ink">
-              {selectedAsset.name}
-            </span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => duplicateAsset(selectedAsset.instanceId)}
-                title="Duplicate"
-                className="rounded border border-border p-1 text-ink-muted hover:text-ink"
-              >
-                <Copy className="h-3.5 w-3.5" />
+                <AssetThumbnail asset={asset} />
+                <span className="line-clamp-2 w-full text-[11px] font-medium leading-tight text-neutral-700">
+                  {formatAssetTitle(asset.id)}
+                </span>
               </button>
-              <button
-                type="button"
-                onClick={() => deleteAsset(selectedAsset.instanceId)}
-                title="Delete"
-                data-testid="delete-selected-asset"
-                className="rounded border border-border p-1 text-ink-muted hover:text-red-600"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {collisions.length > 0 && (
-            <p className="rounded bg-amber-50 px-2 py-1 text-[10px] font-medium text-amber-800">
-              Overlaps with {collisions.map((c) => c.name).join(', ')}
-            </p>
-          )}
-
-          <div className="flex items-center justify-between text-[10px] text-ink-muted">
-            <span>Grid Snap</span>
-            <select
-              value={snapIncrement}
-              onChange={(e) => setSnapIncrement(Number(e.target.value))}
-              className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-[10px]"
-            >
-              <option value={0}>Off</option>
-              <option value={0.05}>5 cm</option>
-              <option value={0.1}>10 cm</option>
-              <option value={0.25}>25 cm</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5">
-            {(['X', 'Y', 'Z'] as const).map((axis, idx) => (
-              <div key={axis}>
-                <label className="block text-[10px] text-ink-muted">{axis} (m)</label>
-                <input
-                  type="number"
-                  step="0.05"
-                  value={Number(selectedAsset.position[idx].toFixed(2))}
-                  onChange={(e) => {
-                    const nextPos = [...selectedAsset.position] as [number, number, number];
-                    nextPos[idx] = snapValue(Number(e.target.value) || 0, snapIncrement);
-                    updateAssetTransform(selectedAsset.instanceId, { position: nextPos });
-                  }}
-                  className="w-full rounded border border-border bg-surface-elevated px-1.5 py-1 text-[11px]"
-                />
-              </div>
             ))}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[10px] text-ink-muted">
-                Rotate ({Math.round((selectedAsset.rotation[1] * 180) / Math.PI)}°)
-              </label>
-              <input
-                type="range"
-                min={-180}
-                max={180}
-                step={15}
-                value={Math.round((selectedAsset.rotation[1] * 180) / Math.PI)}
-                onChange={(e) => {
-                  const rad = (Number(e.target.value) * Math.PI) / 180;
-                  updateAssetTransform(selectedAsset.instanceId, { rotation: [0, rad, 0] });
-                }}
-                className="w-full accent-brand"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] text-ink-muted">
-                Scale ({selectedAsset.scale[0].toFixed(2)}×)
-              </label>
-              <input
-                type="range"
-                min={0.6}
-                max={1.5}
-                step={0.05}
-                value={selectedAsset.scale[0]}
-                onChange={(e) => {
-                  const s = Number(e.target.value);
-                  updateAssetTransform(selectedAsset.instanceId, { scale: [s, s, s] });
-                }}
-                className="w-full accent-brand"
-              />
-            </div>
           </div>
         </div>
       )}

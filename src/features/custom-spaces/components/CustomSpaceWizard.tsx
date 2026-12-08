@@ -26,6 +26,7 @@ import { DimensionWizardPanel } from './DimensionWizardPanel';
 import { FloorPlan2D } from './FloorPlan2D';
 import { PreviewSharePanel } from './PreviewSharePanel';
 import { RoomDraftingStudio } from './RoomDraftingStudio';
+import { SelectedAssetDetailsCard } from './SelectedAssetDetailsCard';
 import { TileDesignPanel } from './TileDesignPanel';
 
 const CustomSpaceCanvas = lazy(() =>
@@ -325,6 +326,12 @@ export function CustomSpaceWizard() {
                 showSurfaceBadges={step === 3}
               />
             </Suspense>
+
+            {activeProject.camera.preset !== 'walkthrough' && (
+              <div className="pointer-events-auto absolute right-3 top-3 z-20">
+                <SelectedAssetDetailsCard />
+              </div>
+            )}
 
             {show2DPlan && (
               <div className="absolute bottom-3 right-3 z-10 hidden h-56 w-64 shadow-xl md:block lg:h-64 lg:w-72">
