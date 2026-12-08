@@ -1,0 +1,250 @@
+import { useMemo, useState } from 'react';
+import { Copy, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import {
+  checkAssetCollisions,
+  formatAssetTitle,
+  snapValue,
+} from '../engine/assetPlacement';
+import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
+
+const ASSET_SETS = [
+  { id: 'all', label: 'All' },
+  { id: 'bathroom', label: 'Bathroom' },
+  { id: 'bedroom', label: 'Bedroom' },
+  { id: 'living', label: 'Living' },
+  { id: 'kitchen', label: 'Kitchen' },
+  { id: 'elevation', label: 'Exterior' },
+  { id: 'balcony', label: 'Balcony' },
+  { id: 'parking', label: 'Parking' },
+  { id: 'openings', label: 'Openings' },
+];
+
+export function AssetBrowserPanel() {
+  const project = useCustomSpaceStore((s) => s.activeProject);
+  const assetLibrary = useCustomSpaceStore((s) => s.assetLibrary);
+  const assetLibraryLoading = useCustomSpaceStore((s) => s.assetLibraryLoading);
+  const selectedAssetInstanceId = useCustomSpaceStore((s) => s.selectedAssetInstanceId);
+  const addAssetFromLibrary = useCustomSpaceStore((s) => s.addAssetFromLibrary);
+  const updateAssetTransform = useCustomSpaceStore((s) => s.updateAssetTransform);
+  const duplicateAsset = useCustomSpaceStore((s) => s.duplicateAsset);
+  const deleteAsset = useCustomSpaceStore((s) => s.deleteAsset);
+  const applyRecommendedAssets = useCustomSpaceStore((s) => s.applyRecommendedAssets);
+
+  const [setFilter, setSetFilter] = useState<string>('all');
+  const [query, setQuery] = useState('');
+  const [snapIncrement, setSnapIncrement] = useState(0.05);
+
+  const filteredAssets = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return assetLibrary.filter((a) => {
+      if (setFilter !== 'all' && a.set !== setFilter) return false;
+      if (!q) return true;
+      return (
+        a.id.toLowerCase().includes(q) ||
+        a.category.toLowerCase().includes(q) ||
+        a.set.toLowerCase().includes(q)
+      );
+    });
+  }, [assetLibrary, setFilter, query]);
+
+  if (!project) return null;
+
+  const selectedAsset = project.assets.find(
+    (a) => a.instanceId === selectedAssetInstanceId
+  );
+  const collisions = selectedAsset
+    ? checkAssetCollisions(selectedAsset, project.assets)
+    : [];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+          3D Asset Library ({filteredAssets.length})
+        </span>
+        <button
+          type="button"
+          onClick={applyRecommendedAssets}
+          data-testid="apply-recommended-assets"
+          className="inline-flex items-center gap-1 rounded-lg bg-brand/10 px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-brand/20"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Smart Layout
+        </button>
+      </div>
+
+      {/* Search & Set Filter */}
+      <div className="space-y-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-ink-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search sofa, bed, vanity, sink, car…"
+            data-testid="asset-search-input"
+            className="w-full rounded-lg border border-border bg-surface py-1.5 pl-8 pr-2.5 text-xs text-ink focus:border-brand focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-1">
+          {ASSET_SETS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSetFilter(s.id)}
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-medium ${
+                setFilter === s.id
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-border bg-surface text-ink'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Asset List */}
+      <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
+        {assetLibraryLoading && (
+          <p className="py-4 text-center text-xs text-ink-muted">Loading 3D asset library…</p>
+        )}
+        {!assetLibraryLoading &&
+          filteredAssets.slice(0, 60).map((asset) => (
+            <div
+              key={asset.id}
+              className="flex items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-1.5"
+            >
+              <div className="min-w-0 pr-2">
+                <p className="truncate text-xs font-medium text-ink">
+                  {formatAssetTitle(asset.id)}
+                </p>
+                <p className="text-[10px] text-ink-muted">
+                  {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
+                  {asset.size_m[2].toFixed(2)}m
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => addAssetFromLibrary(asset)}
+                data-testid={`add-asset-${asset.id}`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-medium text-white hover:bg-brand-hover"
+              >
+                <Plus className="h-3 w-3" /> Add
+              </button>
+            </div>
+          ))}
+      </div>
+
+      {/* Selected Asset Transform Controls */}
+      {selectedAsset && (
+        <div
+          className="space-y-2.5 rounded-xl border border-brand/30 bg-surface p-3"
+          data-testid="selected-asset-controls"
+        >
+          <div className="flex items-center justify-between">
+            <span className="truncate text-xs font-semibold text-ink">
+              {selectedAsset.name}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => duplicateAsset(selectedAsset.instanceId)}
+                title="Duplicate"
+                className="rounded border border-border p-1 text-ink-muted hover:text-ink"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteAsset(selectedAsset.instanceId)}
+                title="Delete"
+                data-testid="delete-selected-asset"
+                className="rounded border border-border p-1 text-ink-muted hover:text-red-600"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {collisions.length > 0 && (
+            <p className="rounded bg-amber-50 px-2 py-1 text-[10px] font-medium text-amber-800">
+              Overlaps with {collisions.map((c) => c.name).join(', ')}
+            </p>
+          )}
+
+          <div className="flex items-center justify-between text-[10px] text-ink-muted">
+            <span>Grid Snap</span>
+            <select
+              value={snapIncrement}
+              onChange={(e) => setSnapIncrement(Number(e.target.value))}
+              className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-[10px]"
+            >
+              <option value={0}>Off</option>
+              <option value={0.05}>5 cm</option>
+              <option value={0.1}>10 cm</option>
+              <option value={0.25}>25 cm</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5">
+            {(['X', 'Y', 'Z'] as const).map((axis, idx) => (
+              <div key={axis}>
+                <label className="block text-[10px] text-ink-muted">{axis} (m)</label>
+                <input
+                  type="number"
+                  step="0.05"
+                  value={Number(selectedAsset.position[idx].toFixed(2))}
+                  onChange={(e) => {
+                    const nextPos = [...selectedAsset.position] as [number, number, number];
+                    nextPos[idx] = snapValue(Number(e.target.value) || 0, snapIncrement);
+                    updateAssetTransform(selectedAsset.instanceId, { position: nextPos });
+                  }}
+                  className="w-full rounded border border-border bg-surface-elevated px-1.5 py-1 text-[11px]"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[10px] text-ink-muted">
+                Rotate ({Math.round((selectedAsset.rotation[1] * 180) / Math.PI)}°)
+              </label>
+              <input
+                type="range"
+                min={-180}
+                max={180}
+                step={15}
+                value={Math.round((selectedAsset.rotation[1] * 180) / Math.PI)}
+                onChange={(e) => {
+                  const rad = (Number(e.target.value) * Math.PI) / 180;
+                  updateAssetTransform(selectedAsset.instanceId, { rotation: [0, rad, 0] });
+                }}
+                className="w-full accent-brand"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] text-ink-muted">
+                Scale ({selectedAsset.scale[0].toFixed(2)}×)
+              </label>
+              <input
+                type="range"
+                min={0.6}
+                max={1.5}
+                step={0.05}
+                value={selectedAsset.scale[0]}
+                onChange={(e) => {
+                  const s = Number(e.target.value);
+                  updateAssetTransform(selectedAsset.instanceId, { scale: [s, s, s] });
+                }}
+                className="w-full accent-brand"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

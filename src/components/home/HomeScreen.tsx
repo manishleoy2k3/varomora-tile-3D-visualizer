@@ -1,14 +1,15 @@
 import { Plus } from 'lucide-react';
+import { useCustomSpaceStore } from '../../features/custom-spaces/store/useCustomSpaceStore';
 import { useTileStore } from '../../store/useTileStore';
 import type { RoomCardItem } from '../../types/room';
 
 const ROOM_CARDS: RoomCardItem[] = [
   {
     id: 'custom-room',
-    title: 'Create your own room',
-    subtitle: 'Custom dimensions & fixtures',
-    available: false,
-    badge: 'Phase 3',
+    title: 'Create your own spaces',
+    subtitle: 'Custom dimensions, tiles & 3D assets',
+    available: true,
+    badge: 'New',
   },
   {
     id: 'bathroom',
@@ -80,8 +81,14 @@ export function HomeScreen() {
   const loadRoomLayout = useTileStore((s) => s.loadRoomLayout);
   const loadCatalogue = useTileStore((s) => s.loadCatalogue);
   const loadAvailableLayouts = useTileStore((s) => s.loadAvailableLayouts);
+  const openCreateSpaces = useCustomSpaceStore((s) => s.openCreateSpaces);
 
   const handleOpenRoom = async (card: RoomCardItem) => {
+    if (card.id === 'custom-room') {
+      openCreateSpaces();
+      void loadCatalogue();
+      return;
+    }
     if (!card.available || !card.layoutUrl) return;
     openRoom(card.id);
     await Promise.all([
