@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Copy, GripVertical, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Box,
+  Copy,
+  GripVertical,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import {
   checkAssetCollisions,
   formatAssetTitle,
@@ -11,6 +20,7 @@ import {
 } from '../engine/assetThumbnailRenderer';
 import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
 import type { LibraryAsset } from '../types';
+import { AssetCategoryIcon, getCategoryLabel } from './AssetCategoryIcon';
 
 function AssetThumbnail({ asset }: { asset: LibraryAsset }) {
   const modelUrl = `/library/${asset.file}`;
@@ -55,17 +65,17 @@ function AssetThumbnail({ asset }: { asset: LibraryAsset }) {
   return (
     <div
       ref={holderRef}
-      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-surface-muted/70"
+      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-gradient-to-br from-slate-200 to-slate-300 shadow-inner"
     >
       {src ? (
         <img
           src={src}
           alt={formatAssetTitle(asset.id)}
-          className="h-full w-full object-contain p-0.5"
+          className="h-full w-full object-contain p-0.5 drop-shadow-[0_2px_3px_rgba(15,23,42,0.35)]"
           draggable={false}
         />
       ) : (
-        <Box className="h-5 w-5 text-ink-muted/60" />
+        <Box className="h-5 w-5 text-slate-500" />
       )}
     </div>
   );
@@ -95,21 +105,43 @@ export function AssetBrowserPanel() {
   const applyRecommendedAssets = useCustomSpaceStore((s) => s.applyRecommendedAssets);
 
   const [setFilter, setSetFilter] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [snapIncrement, setSnapIncrement] = useState(0.05);
 
+  const setFilteredAssets = useMemo(() => {
+    return assetLibrary.filter((a) => setFilter === 'all' || a.set === setFilter);
+  }, [assetLibrary, setFilter]);
+
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of setFilteredAssets) {
+      counts.set(a.category, (counts.get(a.category) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([category, count]) => ({
+        category,
+        label: getCategoryLabel(category),
+        count,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [setFilteredAssets]);
+
   const filteredAssets = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return assetLibrary.filter((a) => {
-      if (setFilter !== 'all' && a.set !== setFilter) return false;
+    return setFilteredAssets.filter((a) => {
+      if (!q && selectedCategory && a.category !== selectedCategory) return false;
       if (!q) return true;
       return (
         a.id.toLowerCase().includes(q) ||
         a.category.toLowerCase().includes(q) ||
+        getCategoryLabel(a.category).toLowerCase().includes(q) ||
         a.set.toLowerCase().includes(q)
       );
     });
-  }, [assetLibrary, setFilter, query]);
+  }, [setFilteredAssets, selectedCategory, query]);
+
+  const showCategoryGrid = !query.trim() && !selectedCategory;
 
   if (!project) return null;
 
@@ -145,7 +177,7 @@ export function AssetBrowserPanel() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search sofa, bed, vanity, sink, car…"
+            placeholder="Search Objects here…"
             data-testid="asset-search-input"
             className="w-full rounded-lg border border-border bg-surface py-1.5 pl-8 pr-2.5 text-xs text-ink focus:border-brand focus:outline-none"
           />
@@ -156,7 +188,10 @@ export function AssetBrowserPanel() {
             <button
               key={s.id}
               type="button"
-              onClick={() => setSetFilter(s.id)}
+              onClick={() => {
+                setSetFilter(s.id);
+                setSelectedCategory(null);
+              }}
               className={`rounded-md border px-2 py-0.5 text-[10px] font-medium ${
                 setFilter === s.id
                   ? 'border-brand bg-brand text-white'
@@ -169,48 +204,87 @@ export function AssetBrowserPanel() {
         </div>
       </div>
 
-      {/* Asset List */}
-      <div className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
-        {assetLibraryLoading && (
-          <p className="py-4 text-center text-xs text-ink-muted">Loading 3D asset library…</p>
-        )}
-        {!assetLibraryLoading &&
-          filteredAssets.slice(0, 60).map((asset) => (
-            <div
-              key={asset.id}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('application/varmora-asset', JSON.stringify(asset));
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              title="Drag onto 3D space or click Add"
-              data-testid={`asset-card-${asset.id}`}
-              className="flex cursor-grab items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2 py-1.5 transition-colors hover:border-brand/50 active:cursor-grabbing"
+      {/* Category Grid OR Filtered 3D Assets */}
+      {assetLibraryLoading ? (
+        <p className="py-6 text-center text-xs text-ink-muted">Loading 3D asset library…</p>
+      ) : showCategoryGrid ? (
+        <div
+          className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-0.5"
+          data-testid="asset-category-grid"
+        >
+          {categories.map((cat) => (
+            <button
+              key={cat.category}
+              type="button"
+              onClick={() => setSelectedCategory(cat.category)}
+              data-testid={`asset-category-${cat.category}`}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center shadow-sm transition-all hover:border-brand hover:shadow"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <GripVertical className="h-3.5 w-3.5 shrink-0 text-ink-muted/60" />
-                <AssetThumbnail asset={asset} />
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-ink">
-                    {formatAssetTitle(asset.id)}
-                  </p>
-                  <p className="truncate text-[10px] text-ink-muted">
-                    {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
-                    {asset.size_m[2].toFixed(2)}m
-                  </p>
-                </div>
-              </div>
+              <AssetCategoryIcon category={cat.category} className="h-12 w-12 text-neutral-900" />
+              <span className="text-[11px] font-medium text-neutral-700">
+                {cat.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {selectedCategory && !query.trim() && (
+            <div className="flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => addAssetFromLibrary(asset)}
-                data-testid={`add-asset-${asset.id}`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-medium text-white hover:bg-brand-hover"
+                onClick={() => setSelectedCategory(null)}
+                data-testid="back-to-categories-btn"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface-muted"
               >
-                <Plus className="h-3 w-3" /> Add
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Categories
               </button>
+              <span className="text-xs font-semibold text-ink">
+                {getCategoryLabel(selectedCategory)} ({filteredAssets.length})
+              </span>
             </div>
-          ))}
-      </div>
+          )}
+
+          <div className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
+            {filteredAssets.slice(0, 60).map((asset) => (
+              <div
+                key={asset.id}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('application/varmora-asset', JSON.stringify(asset));
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                title="Drag onto 3D space or click Add"
+                data-testid={`asset-card-${asset.id}`}
+                className="flex cursor-grab items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2 py-1.5 transition-colors hover:border-brand/50 active:cursor-grabbing"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-ink-muted/60" />
+                  <AssetThumbnail asset={asset} />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-ink">
+                      {formatAssetTitle(asset.id)}
+                    </p>
+                    <p className="truncate text-[10px] text-ink-muted">
+                      {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
+                      {asset.size_m[2].toFixed(2)}m
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addAssetFromLibrary(asset)}
+                  data-testid={`add-asset-${asset.id}`}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-medium text-white hover:bg-brand-hover"
+                >
+                  <Plus className="h-3 w-3" /> Add
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Selected Asset Transform Controls */}
       {selectedAsset && (

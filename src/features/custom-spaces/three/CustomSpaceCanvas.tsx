@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { ArrowDown, ArrowUp, Copy, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -339,6 +340,10 @@ interface CustomSpaceCanvasProps {
   onEditSurface?: (surfaceId: string) => void;
   onSelectAsset: (instanceId: string) => void;
   onDropAsset?: (asset: LibraryAsset, position: [number, number, number]) => void;
+  onMoveAsset?: (instanceId: string, position: [number, number, number]) => void;
+  onRotateAsset?: (instanceId: string, rotationY: number) => void;
+  onDuplicateAsset?: (instanceId: string) => void;
+  onDeleteAsset?: (instanceId: string) => void;
   showCeiling?: boolean;
   showSurfaceBadges?: boolean;
 }
@@ -354,6 +359,10 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
       onEditSurface,
       onSelectAsset,
       onDropAsset,
+      onMoveAsset,
+      onRotateAsset,
+      onDuplicateAsset,
+      onDeleteAsset,
       showCeiling = false,
       showSurfaceBadges = false,
     },
@@ -365,6 +374,7 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
     const cameraRef = useRef<THREE.Camera | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [isDragOver, setIsDragOver] = useState(false);
+    const [isDraggingAsset, setIsDraggingAsset] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
     const [isRecording, setIsRecording] = useState(false);
     const [joystickVec, setJoystickVec] = useState({ x: 0, y: 0 });
@@ -536,6 +546,9 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             assets={project.assets}
             selectedAssetInstanceId={selectedAssetInstanceId}
             onSelectAsset={onSelectAsset}
+            onMoveAsset={onMoveAsset}
+            onRotateAsset={onRotateAsset}
+            onDragAssetChange={setIsDraggingAsset}
           />
 
           <CameraController
@@ -551,6 +564,7 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             <OrbitControls
               ref={controlsRef}
               makeDefault
+              enabled={!isDraggingAsset}
               enableDamping
               dampingFactor={0.08}
               minDistance={0.9}
@@ -605,6 +619,103 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             Recording Walkthrough…
           </div>
         )}
+
+        {/* Floating Quick-Transform Bar for Selected 3D Asset */}
+        {!isWalkthrough &&
+          selectedAssetInstanceId &&
+          (() => {
+            const sel = project.assets.find((a) => a.instanceId === selectedAssetInstanceId);
+            if (!sel) return null;
+            const rotDeg = Math.round(((sel.rotation[1] * 180) / Math.PI) % 360);
+            const stepRad = Math.PI / 4; // 45 deg
+            return (
+              <div
+                data-testid="floating-asset-toolbar"
+                className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-border/80 bg-surface-elevated/95 px-2.5 py-1.5 text-xs shadow-xl backdrop-blur-md"
+              >
+                <span className="hidden max-w-[130px] truncate pr-1.5 font-semibold text-ink sm:inline">
+                  {sel.name}
+                </span>
+                <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-mono text-ink-muted">
+                  {rotDeg}°
+                </span>
+                {onRotateAsset && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onRotateAsset(sel.instanceId, sel.rotation[1] - stepRad)}
+                      title="Rotate -45°"
+                      data-testid="floating-rotate-ccw"
+                      className="rounded-lg border border-border bg-surface p-1.5 text-ink hover:bg-surface-muted"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRotateAsset(sel.instanceId, sel.rotation[1] + stepRad)}
+                      title="Rotate +45°"
+                      data-testid="floating-rotate-cw"
+                      className="rounded-lg border border-border bg-surface p-1.5 text-ink hover:bg-surface-muted"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+                {onMoveAsset && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMoveAsset(sel.instanceId, [
+                          sel.position[0],
+                          Math.max(0, Number((sel.position[1] - 0.1).toFixed(2))),
+                          sel.position[2],
+                        ])
+                      }
+                      title="Lower 10cm"
+                      className="rounded-lg border border-border bg-surface p-1.5 text-ink hover:bg-surface-muted"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMoveAsset(sel.instanceId, [
+                          sel.position[0],
+                          Number((sel.position[1] + 0.1).toFixed(2)),
+                          sel.position[2],
+                        ])
+                      }
+                      title="Raise 10cm"
+                      className="rounded-lg border border-border bg-surface p-1.5 text-ink hover:bg-surface-muted"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+                {onDuplicateAsset && (
+                  <button
+                    type="button"
+                    onClick={() => onDuplicateAsset(sel.instanceId)}
+                    title="Duplicate"
+                    className="rounded-lg border border-border bg-surface p-1.5 text-ink hover:bg-surface-muted"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {onDeleteAsset && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteAsset(sel.instanceId)}
+                    title="Delete"
+                    className="rounded-lg border border-border bg-surface p-1.5 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+          })()}
       </div>
     );
   }

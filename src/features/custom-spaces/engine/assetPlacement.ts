@@ -104,9 +104,7 @@ export function clampAssetToRoomBounds(
   geometry: RoomGeometry
 ): PlacedAsset {
   const bounds = getPolygonBounds(geometry.vertices);
-  const halfW = (asset.sizeM[0] * asset.scale[0]) / 2;
-  const halfD = (asset.sizeM[2] * asset.scale[2]) / 2;
-  const pad = Math.max(0.05, Math.min(halfW, halfD) * 0.5);
+  const pad = 0.02;
 
   const minX = bounds.minX + pad;
   const maxX = Math.max(minX, bounds.maxX - pad);

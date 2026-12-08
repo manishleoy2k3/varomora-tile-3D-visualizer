@@ -34,7 +34,7 @@ const CustomSpaceCanvas = lazy(() =>
 
 const WIZARD_STEPS: { step: WizardStep; label: string; icon: typeof Ruler }[] = [
   { step: 4, label: '3D Objects', icon: Package },
-  { step: 3, label: 'Tiles', icon: Layers },
+  { step: 3, label: 'Edit Tiles', icon: Layers },
   { step: 2, label: 'Openings & Size', icon: Ruler },
   { step: 5, label: 'Render & Share', icon: Share2 },
 ];
@@ -51,6 +51,9 @@ export function CustomSpaceWizard() {
   const closeCreateSpaces = useCustomSpaceStore((s) => s.closeCreateSpaces);
   const saveProject = useCustomSpaceStore((s) => s.saveProject);
   const addAssetFromLibrary = useCustomSpaceStore((s) => s.addAssetFromLibrary);
+  const updateAssetTransform = useCustomSpaceStore((s) => s.updateAssetTransform);
+  const duplicateAsset = useCustomSpaceStore((s) => s.duplicateAsset);
+  const deleteAsset = useCustomSpaceStore((s) => s.deleteAsset);
   const setStep = useCustomSpaceStore((s) => s.setStep);
   const selectSurface = useCustomSpaceStore((s) => s.selectSurface);
   const selectWall = useCustomSpaceStore((s) => s.selectWall);
@@ -67,7 +70,6 @@ export function CustomSpaceWizard() {
 
   const canvasRef = useRef<CustomSpaceCanvasHandle | null>(null);
   const [show2DPlan, setShow2DPlan] = useState(false);
-  const [showBadges, setShowBadges] = useState(true);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -150,7 +152,7 @@ export function CustomSpaceWizard() {
           })}
         </nav>
 
-        {/* Right Controls: Auto-save status, Save, Undo/Redo, Surface Badges, 2D PiP, Fullscreen */}
+        {/* Right Controls: Auto-save status, Save, Undo/Redo, 2D PiP, Fullscreen */}
         <div className="flex items-center gap-1">
           {isAutoSaved && (
             <span
@@ -191,19 +193,6 @@ export function CustomSpaceWizard() {
             className="rounded-lg border border-border bg-surface p-1.5 text-ink disabled:opacity-40"
           >
             <Redo2 className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowBadges((v) => !v)}
-            title="Toggle Wall/Floor Edit Pins"
-            className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium sm:inline-flex ${
-              showBadges
-                ? 'border-brand bg-brand/10 text-brand'
-                : 'border-border bg-surface text-ink'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Tile Pins</span>
           </button>
           <button
             type="button"
@@ -325,7 +314,15 @@ export function CustomSpaceWizard() {
                   addAssetFromLibrary(asset, pos);
                   setStep(4);
                 }}
-                showSurfaceBadges={showBadges}
+                onMoveAsset={(instanceId, pos) => {
+                  updateAssetTransform(instanceId, { position: pos });
+                }}
+                onRotateAsset={(instanceId, rotY) => {
+                  updateAssetTransform(instanceId, { rotation: [0, rotY, 0] });
+                }}
+                onDuplicateAsset={(instanceId) => duplicateAsset(instanceId)}
+                onDeleteAsset={(instanceId) => deleteAsset(instanceId)}
+                showSurfaceBadges={step === 3}
               />
             </Suspense>
 
