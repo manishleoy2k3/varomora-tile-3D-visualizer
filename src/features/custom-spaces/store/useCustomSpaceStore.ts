@@ -281,14 +281,12 @@ function commitProjectChange(
     updatedAt: new Date().toISOString(),
   };
 
-  // Autosave if already in savedProjects
+  // Auto-save every edit to savedProjects & localStorage so users never lose work
   const existsInSaved = state.savedProjects.some((p) => p.id === withTimestamp.id);
   const nextSaved = existsInSaved
     ? state.savedProjects.map((p) => (p.id === withTimestamp.id ? withTimestamp : p))
-    : state.savedProjects;
-  if (existsInSaved) {
-    writeStoredCustomProjects(nextSaved);
-  }
+    : [withTimestamp, ...state.savedProjects];
+  writeStoredCustomProjects(nextSaved);
 
   return {
     activeProject: withTimestamp,

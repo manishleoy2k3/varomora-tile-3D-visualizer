@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -11,6 +12,7 @@ import {
   PencilRuler,
   Redo2,
   Ruler,
+  Save,
   Share2,
   Undo2,
 } from 'lucide-react';
@@ -40,12 +42,14 @@ const WIZARD_STEPS: { step: WizardStep; label: string; icon: typeof Ruler }[] = 
 export function CustomSpaceWizard() {
   const step = useCustomSpaceStore((s) => s.step);
   const activeProject = useCustomSpaceStore((s) => s.activeProject);
+  const savedProjects = useCustomSpaceStore((s) => s.savedProjects);
   const selectedSurfaceId = useCustomSpaceStore((s) => s.selectedSurfaceId);
   const selectedAssetInstanceId = useCustomSpaceStore((s) => s.selectedAssetInstanceId);
   const past = useCustomSpaceStore((s) => s.past);
   const future = useCustomSpaceStore((s) => s.future);
 
   const closeCreateSpaces = useCustomSpaceStore((s) => s.closeCreateSpaces);
+  const saveProject = useCustomSpaceStore((s) => s.saveProject);
   const setStep = useCustomSpaceStore((s) => s.setStep);
   const selectSurface = useCustomSpaceStore((s) => s.selectSurface);
   const selectWall = useCustomSpaceStore((s) => s.selectWall);
@@ -65,6 +69,13 @@ export function CustomSpaceWizard() {
   const [showBadges, setShowBadges] = useState(true);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+
+  const handleSave = () => {
+    saveProject();
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
 
   useEffect(() => {
     void loadCatalogue();
@@ -81,6 +92,7 @@ export function CustomSpaceWizard() {
   }
 
   const floorSurface = activeProject.surfaces.find((s) => s.id === 'floor');
+  const isAutoSaved = savedProjects.some((p) => p.id === activeProject.id);
 
   return (
     <div
@@ -137,8 +149,28 @@ export function CustomSpaceWizard() {
           })}
         </nav>
 
-        {/* Right Controls: Undo/Redo, Surface Badges, 2D PiP, Fullscreen */}
+        {/* Right Controls: Auto-save status, Save, Undo/Redo, Surface Badges, 2D PiP, Fullscreen */}
         <div className="flex items-center gap-1">
+          {isAutoSaved && (
+            <span
+              data-testid="custom-autosave-indicator"
+              className="hidden items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 xl:inline-flex"
+              title="All edits are automatically saved to this browser"
+            >
+              <Check className="h-3 w-3" />
+              Auto-saved
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleSave}
+            title="Save project"
+            data-testid="custom-topbar-save-btn"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand bg-brand px-2.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-hover"
+          >
+            {justSaved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{justSaved ? 'Saved!' : 'Save'}</span>
+          </button>
           <button
             type="button"
             disabled={past.length === 0}
