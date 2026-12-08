@@ -74,14 +74,14 @@ export const SPACE_PRESETS: SpacePresetMeta[] = [
   {
     id: 'parking',
     title: 'Parking',
-    subtitle: 'Heavy-duty pavers, columns, gates & vehicles',
-    defaultDimensionsM: { width: 5.49, length: 6.1, height: 3.05 }, // 18x20x10 ft
+    subtitle: 'Spacious courtyard pavers, boundary walls, gate & vehicle',
+    defaultDimensionsM: { width: 9.0, length: 7.5, height: 1.35 }, // ~30x25 ft courtyard with 1.35m boundary wall
     recommendedAssetSets: ['parking', 'elevation', 'openings'],
     recommendedCategories: ['vehicle', 'structure', 'fixture', 'lighting'],
     defaultLighting: 'soft_daylight',
     defaultOpenings: false,
-    defaultFloorTileId: 'varmora-terrazzo-charcoal',
-    defaultWallTileId: 'varmora-concrete-ash',
+    defaultFloorTileId: 'varmora-travertine-beige',
+    defaultWallTileId: 'varmora-travertine-beige',
     accentColor: '#334155',
   },
   {

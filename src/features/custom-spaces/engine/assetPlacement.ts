@@ -191,8 +191,9 @@ export function buildRecommendedAssets(
       break;
     case 'parking':
       specs.push(
-        { prefix: 'car_', pos: [cx, 0, cz], rotY: 0 },
-        { prefix: 'parking_bollard_', pos: [bounds.minX + 0.3, 0, bounds.minZ + 0.3], rotY: 0 }
+        { prefix: 'car_', pos: [bounds.minX + 2.4, 0, bounds.minZ + 1.85], rotY: Math.PI / 2 },
+        { prefix: 'planter_', pos: [bounds.minX + 0.55, 0, bounds.minZ + 0.55], rotY: 0 },
+        { prefix: 'planter_', pos: [bounds.maxX - 0.55, 0, bounds.minZ + 0.55], rotY: 0 }
       );
       break;
     case 'balcony':

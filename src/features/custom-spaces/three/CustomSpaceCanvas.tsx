@@ -27,6 +27,7 @@ import type {
 } from '../types';
 import { CustomAssetsLayer } from './CustomAssetsLayer';
 import { CustomRoomShell } from './CustomRoomShell';
+import { ParkingEnvironment } from './ParkingEnvironment';
 
 export interface CustomSpaceCanvasHandle {
   captureSnapshot: (width?: number, height?: number) => Promise<string | null>;
@@ -519,7 +520,7 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             position: project.camera.position,
             fov: project.camera.fov,
             near: 0.05,
-            far: 80,
+            far: project.spaceType === 'parking' ? 150 : 80,
           }}
           gl={{
             antialias: !(
@@ -554,6 +555,10 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             showSurfaceBadges={showSurfaceBadges && !isWalkthrough}
           />
 
+          {project.spaceType === 'parking' && (
+            <ParkingEnvironment roomGeometry={project.roomGeometry} />
+          )}
+
           <CustomAssetsLayer
             assets={project.assets}
             selectedAssetInstanceId={selectedAssetInstanceId}
@@ -580,7 +585,7 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
               enableDamping
               dampingFactor={0.08}
               minDistance={0.9}
-              maxDistance={28}
+              maxDistance={project.spaceType === 'parking' ? 38 : 28}
               maxPolarAngle={Math.PI * 0.495}
             />
           )}
