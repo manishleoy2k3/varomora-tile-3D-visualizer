@@ -50,6 +50,7 @@ export function CustomSpaceWizard() {
 
   const closeCreateSpaces = useCustomSpaceStore((s) => s.closeCreateSpaces);
   const saveProject = useCustomSpaceStore((s) => s.saveProject);
+  const addAssetFromLibrary = useCustomSpaceStore((s) => s.addAssetFromLibrary);
   const setStep = useCustomSpaceStore((s) => s.setStep);
   const selectSurface = useCustomSpaceStore((s) => s.selectSurface);
   const selectWall = useCustomSpaceStore((s) => s.selectWall);
@@ -318,6 +319,10 @@ export function CustomSpaceWizard() {
                 onSelectAsset={(id) => {
                   selectAsset(id);
                   setPanelCollapsed(false);
+                  setStep(4);
+                }}
+                onDropAsset={(asset, pos) => {
+                  addAssetFromLibrary(asset, pos);
                   setStep(4);
                 }}
                 showSurfaceBadges={showBadges}

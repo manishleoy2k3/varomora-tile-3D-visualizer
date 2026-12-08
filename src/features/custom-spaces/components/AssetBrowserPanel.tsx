@@ -1,11 +1,75 @@
-import { useMemo, useState } from 'react';
-import { Copy, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Copy, GripVertical, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import {
   checkAssetCollisions,
   formatAssetTitle,
   snapValue,
 } from '../engine/assetPlacement';
+import {
+  getCachedAssetThumbnail,
+  renderAssetThumbnail,
+} from '../engine/assetThumbnailRenderer';
 import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
+import type { LibraryAsset } from '../types';
+
+function AssetThumbnail({ asset }: { asset: LibraryAsset }) {
+  const modelUrl = `/library/${asset.file}`;
+  const [src, setSrc] = useState<string | null>(() => getCachedAssetThumbnail(modelUrl));
+  const holderRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (src) return;
+    const el = holderRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    const startRender = () => {
+      renderAssetThumbnail(modelUrl).then((url) => {
+        if (!cancelled && url) setSrc(url);
+      });
+    };
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer.disconnect();
+            startRender();
+          }
+        },
+        { rootMargin: '80px' }
+      );
+      observer.observe(el);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+      };
+    }
+
+    startRender();
+    return () => {
+      cancelled = true;
+    };
+  }, [modelUrl, src]);
+
+  return (
+    <div
+      ref={holderRef}
+      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-surface-muted/70"
+    >
+      {src ? (
+        <img
+          src={src}
+          alt={formatAssetTitle(asset.id)}
+          className="h-full w-full object-contain p-0.5"
+          draggable={false}
+        />
+      ) : (
+        <Box className="h-5 w-5 text-ink-muted/60" />
+      )}
+    </div>
+  );
+}
 
 const ASSET_SETS = [
   { id: 'all', label: 'All' },
@@ -106,7 +170,7 @@ export function AssetBrowserPanel() {
       </div>
 
       {/* Asset List */}
-      <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
         {assetLibraryLoading && (
           <p className="py-4 text-center text-xs text-ink-muted">Loading 3D asset library…</p>
         )}
@@ -114,16 +178,27 @@ export function AssetBrowserPanel() {
           filteredAssets.slice(0, 60).map((asset) => (
             <div
               key={asset.id}
-              className="flex items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-1.5"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData('application/varmora-asset', JSON.stringify(asset));
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+              title="Drag onto 3D space or click Add"
+              data-testid={`asset-card-${asset.id}`}
+              className="flex cursor-grab items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2 py-1.5 transition-colors hover:border-brand/50 active:cursor-grabbing"
             >
-              <div className="min-w-0 pr-2">
-                <p className="truncate text-xs font-medium text-ink">
-                  {formatAssetTitle(asset.id)}
-                </p>
-                <p className="text-[10px] text-ink-muted">
-                  {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
-                  {asset.size_m[2].toFixed(2)}m
-                </p>
+              <div className="flex min-w-0 items-center gap-2">
+                <GripVertical className="h-3.5 w-3.5 shrink-0 text-ink-muted/60" />
+                <AssetThumbnail asset={asset} />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-ink">
+                    {formatAssetTitle(asset.id)}
+                  </p>
+                  <p className="truncate text-[10px] text-ink-muted">
+                    {asset.set} • {asset.category} • {asset.size_m[0].toFixed(2)}×
+                    {asset.size_m[2].toFixed(2)}m
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

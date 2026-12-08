@@ -31,6 +31,7 @@ interface CustomTiledMeshProps {
   isSelected: boolean;
   showEditBadge?: boolean;
   badgePosition?: [number, number, number];
+  doubleSided?: boolean;
   onSelect: (surfaceId: string) => void;
   onEditSurface?: (surfaceId: string) => void;
   onDropTile?: (surfaceId: string, tileId: string) => void;
@@ -46,6 +47,7 @@ function CustomTiledMesh({
   isSelected,
   showEditBadge = false,
   badgePosition = [0, 0, 0.05],
+  doubleSided = false,
   onSelect,
   onEditSurface,
 }: CustomTiledMeshProps) {
@@ -75,10 +77,10 @@ function CustomTiledMesh({
       map: tex,
       bumpMap: bTex,
       bumpScale: 0.0035,
-      side: THREE.DoubleSide,
+      side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
     });
     return { canvas: c, texture: tex, bumpCanvas: bc, bumpTexture: bTex, material: mat };
-  }, []);
+  }, [doubleSided]);
 
   const reqRef = useRef(0);
 
@@ -446,7 +448,7 @@ export function CustomRoomShell({
             position={[mx, wall.heightM / 2, mz]}
             rotation={[0, angleY, 0]}
           >
-            {/* Inner tiled surface */}
+            {/* Inner tiled surface (FrontSide so walls are see-through from outside when orbiting) */}
             <CustomTiledMesh
               surface={wallSurface}
               geometry={wallGeom}
@@ -460,12 +462,6 @@ export function CustomRoomShell({
               onSelect={onSelectSurface}
               onEditSurface={onEditSurface}
             />
-
-            {/* Architectural outer backing thickness */}
-            <mesh position={[0, 0, -wall.thicknessM / 2 - 0.005]} castShadow receiveShadow>
-              <boxGeometry args={[len + wall.thicknessM, wall.heightM, wall.thicknessM]} />
-              <meshStandardMaterial color="#e5e7eb" roughness={0.85} metalness={0.04} />
-            </mesh>
 
             {/* Opening frames */}
             {wallOpenings.map((op) => (

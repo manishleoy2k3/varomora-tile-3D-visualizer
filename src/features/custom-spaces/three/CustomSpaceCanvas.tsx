@@ -21,6 +21,7 @@ import {
 import type {
   CameraPresetId,
   CustomSpaceProject,
+  LibraryAsset,
   LightingPresetId,
 } from '../types';
 import { CustomAssetsLayer } from './CustomAssetsLayer';
@@ -337,6 +338,7 @@ interface CustomSpaceCanvasProps {
   onSelectSurface: (surfaceId: string) => void;
   onEditSurface?: (surfaceId: string) => void;
   onSelectAsset: (instanceId: string) => void;
+  onDropAsset?: (asset: LibraryAsset, position: [number, number, number]) => void;
   showCeiling?: boolean;
   showSurfaceBadges?: boolean;
 }
@@ -351,6 +353,7 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
       onSelectSurface,
       onEditSurface,
       onSelectAsset,
+      onDropAsset,
       showCeiling = false,
       showSurfaceBadges = false,
     },
@@ -360,6 +363,8 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
     const glRef = useRef<THREE.WebGLRenderer | null>(null);
     const sceneRef = useRef<THREE.Scene | null>(null);
     const cameraRef = useRef<THREE.Camera | null>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [isDragOver, setIsDragOver] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
     const [isRecording, setIsRecording] = useState(false);
     const [joystickVec, setJoystickVec] = useState({ x: 0, y: 0 });
@@ -435,9 +440,61 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
 
     const isWalkthrough = project.camera.preset === 'walkthrough';
 
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+      if (!onDropAsset || !e.dataTransfer.types.includes('application/varmora-asset')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      if (!isDragOver) setIsDragOver(true);
+    };
+
+    const handleDragLeave = () => {
+      if (isDragOver) setIsDragOver(false);
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+      setIsDragOver(false);
+      if (!onDropAsset) return;
+      const raw = e.dataTransfer.getData('application/varmora-asset');
+      if (!raw) return;
+      e.preventDefault();
+
+      try {
+        const asset = JSON.parse(raw) as LibraryAsset;
+        const container = containerRef.current;
+        const camera = cameraRef.current;
+        if (!container || !camera) {
+          onDropAsset(asset, [0, 0, 0]);
+          return;
+        }
+        const rect = container.getBoundingClientRect();
+        const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+
+        const targetY =
+          asset.anchor === 'counter' ? 0.85 : asset.anchor === 'wall' ? 1.2 : 0;
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -targetY);
+        const hit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(plane, hit)) {
+          onDropAsset(asset, [hit.x, targetY, hit.z]);
+        } else {
+          onDropAsset(asset, [0, targetY, 0]);
+        }
+      } catch {
+        // Ignore malformed drop payload
+      }
+    };
+
     return (
       <div
-        className="relative h-full w-full overflow-hidden bg-[#dfe3e8]"
+        ref={containerRef}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`relative h-full w-full overflow-hidden bg-[#dfe3e8] ${
+          isDragOver ? 'ring-2 ring-inset ring-brand' : ''
+        }`}
         data-testid="custom-space-canvas"
       >
         <Canvas
