@@ -167,6 +167,10 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
     ? Math.round(assetsPct * 0.65 + lightmapPct * 0.35)
     : assetsPct;
 
+  const isMobile =
+    typeof window !== 'undefined' &&
+    (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768);
+
   return (
     <div
       className="relative h-full w-full bg-[#dfe3e8]"
@@ -178,7 +182,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
       <Canvas
         frameloop={catalogueOpen ? 'never' : 'always'}
         shadows="soft"
-        dpr={[1, 2]}
+        dpr={isMobile ? [1, 1.25] : [1, 2]}
         camera={{
           position: layout.camera.position,
           fov: layout.camera.fov,
@@ -186,7 +190,8 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           far: 60,
         }}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
+          powerPreference: 'default',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,
         }}
@@ -200,8 +205,8 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           position={[-3.0, 5.2, 5.5]}
           intensity={layout.lightmap ? 1.15 : 1.5}
           castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
+          shadow-mapSize-width={isMobile ? 1024 : 2048}
+          shadow-mapSize-height={isMobile ? 1024 : 2048}
           shadow-camera-near={0.5}
           shadow-camera-far={18}
           shadow-camera-left={-6}

@@ -509,7 +509,12 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
       >
         <Canvas
           shadows="soft"
-          dpr={[1, 2]}
+          dpr={
+            typeof window !== 'undefined' &&
+            (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768)
+              ? [1, 1.25]
+              : [1, 2]
+          }
           camera={{
             position: project.camera.position,
             fov: project.camera.fov,
@@ -517,8 +522,15 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             far: 80,
           }}
           gl={{
-            antialias: true,
-            preserveDrawingBuffer: true,
+            antialias: !(
+              typeof window !== 'undefined' &&
+              (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768)
+            ),
+            preserveDrawingBuffer: !(
+              typeof window !== 'undefined' &&
+              (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768)
+            ),
+            powerPreference: 'default',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.05,
           }}
