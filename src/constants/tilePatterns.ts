@@ -183,9 +183,21 @@ export function getPatternMeta(patternId: string): TilePatternMeta {
   );
 }
 
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '').trim();
+  if (clean.length !== 6) return [200, 200, 200];
+  const n = parseInt(clean, 16);
+  if (Number.isNaN(n)) return [200, 200, 200];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function colorDistance(a: [number, number, number], b: [number, number, number]): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 /**
  * Resolves an array of `slotCount` tile IDs for a surface, falling back to
- * distinct contrasting tiles from the catalogue if a slot hasn't been explicitly set.
+ * maximally contrasting tiles from the catalogue if a slot hasn't been explicitly set.
  */
 export function resolveSlotTileIds(
   primaryTileId: string,
@@ -194,17 +206,41 @@ export function resolveSlotTileIds(
   catalogue: TileSpec[]
 ): string[] {
   const result: string[] = [];
-  const otherTiles = catalogue.filter((t) => t.id !== primaryTileId);
+  const chosenRgbs: [number, number, number][] = [];
+
+  const getRgb = (id: string): [number, number, number] => {
+    const spec = catalogue.find((t) => t.id === id);
+    return hexToRgb(spec?.baseColorHex ?? '#e5e7eb');
+  };
 
   for (let i = 0; i < slotCount; i++) {
     if (i === 0) {
-      result.push(explicitSlotIds?.[0] || primaryTileId);
+      const id = explicitSlotIds?.[0] || primaryTileId;
+      result.push(id);
+      chosenRgbs.push(getRgb(id));
     } else if (explicitSlotIds?.[i]) {
       result.push(explicitSlotIds[i]);
-    } else if (otherTiles.length > 0) {
-      result.push(otherTiles[(i - 1) % otherTiles.length].id);
+      chosenRgbs.push(getRgb(explicitSlotIds[i]));
     } else {
-      result.push(primaryTileId);
+      const candidates = catalogue.filter((t) => !result.includes(t.id));
+      const pool = candidates.length > 0 ? candidates : catalogue.filter((t) => t.id !== primaryTileId);
+      if (pool.length === 0) {
+        result.push(primaryTileId);
+        chosenRgbs.push(getRgb(primaryTileId));
+      } else {
+        let best = pool[0];
+        let bestScore = -1;
+        for (const cand of pool) {
+          const rgb = hexToRgb(cand.baseColorHex);
+          const minDist = Math.min(...chosenRgbs.map((c) => colorDistance(rgb, c)));
+          if (minDist > bestScore) {
+            bestScore = minDist;
+            best = cand;
+          }
+        }
+        result.push(best.id);
+        chosenRgbs.push(hexToRgb(best.baseColorHex));
+      }
     }
   }
   return result;
