@@ -1,5 +1,17 @@
 export type TileFinish = 'glossy' | 'matt';
-export type TilePattern = 'straight' | 'brick' | 'diagonal';
+export type TilePattern =
+  | 'straight'
+  | 'brick'
+  | 'brick_1_3'
+  | 'diagonal'
+  | 'herringbone'
+  | '3_columns'
+  | '3_rows'
+  | '8_rows'
+  | '8_columns'
+  | 'border_4'
+  | 'alternate_row'
+  | 'checkerboard';
 export type SurfaceId = 'floor' | 'wall_back' | 'wall_left' | 'wall_right';
 
 export interface TileSpec {
@@ -21,6 +33,7 @@ export interface GroutConfig {
 
 export interface SurfaceTileState {
   tileId: string;
+  slotTileIds?: string[];
   sizeMm: [number, number];
   grout: GroutConfig;
   pattern: TilePattern;

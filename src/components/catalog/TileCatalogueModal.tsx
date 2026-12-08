@@ -1,16 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronLeft, Grid3X3, Layers, Plus, PlusSquare, Search, SlidersHorizontal } from 'lucide-react';
+import { getPatternMeta, resolveSlotTileIds } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
 import type { TileFinish, TilePattern, TileSpec } from '../../types/tile';
+import { TilePatternSelector } from '../patterns/TilePatternSelector';
 import { AddTileDialog } from './AddTileDialog';
-
-type CatalogueTab = 'patterns' | 'tiles' | 'grout';
-
-const PATTERNS: { id: TilePattern; label: string; desc: string }[] = [
-  { id: 'straight', label: 'Straight Grid', desc: 'Classic aligned joints' },
-  { id: 'brick', label: 'Brick / Running Bond', desc: '50% staggered offset' },
-  { id: 'diagonal', label: 'Diagonal 45°', desc: 'Diamond orientation' },
-];
 
 const GROUT_COLORS = [
   { name: 'Warm Ivory', hex: '#e7e2d8' },
@@ -25,6 +19,10 @@ const GROUT_WIDTHS = [0, 1.5, 2, 3, 5];
 export function TileCatalogueModal() {
   const catalogueOpen = useTileStore((s) => s.catalogueOpen);
   const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
+  const activeTab = useTileStore((s) => s.catalogueTab);
+  const setActiveTab = useTileStore((s) => s.setCatalogueTab);
+  const activeSlotIndex = useTileStore((s) => s.activeSlotIndex);
+  const setActiveSlotIndex = useTileStore((s) => s.setActiveSlotIndex);
   const catalogue = useTileStore((s) => s.catalogue);
   const selectedSurface = useTileStore((s) => s.selectedSurface);
   const surfaceState = useTileStore((s) => s.surfaces[selectedSurface]);
@@ -34,7 +32,6 @@ export function TileCatalogueModal() {
   const updatePattern = useTileStore((s) => s.updatePattern);
   const updateGrout = useTileStore((s) => s.updateGrout);
 
-  const [activeTab, setActiveTab] = useState<CatalogueTab>('tiles');
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [sizeFilter, setSizeFilter] = useState<string>('all');
@@ -70,10 +67,22 @@ export function TileCatalogueModal() {
     });
   }, [catalogue, query, sizeFilter, finishFilter, companyFilter]);
 
+  const activePatternMeta = getPatternMeta(surfaceState.pattern);
+  const resolvedSlots = useMemo(
+    () =>
+      resolveSlotTileIds(
+        surfaceState.tileId,
+        surfaceState.slotTileIds,
+        activePatternMeta.slotCount,
+        catalogue
+      ),
+    [surfaceState.tileId, surfaceState.slotTileIds, activePatternMeta.slotCount, catalogue]
+  );
+
   if (!catalogueOpen) return null;
 
   const handleSelectAndApply = (tile: TileSpec) => {
-    applyTileToSurface(selectedSurface, tile);
+    applyTileToSurface(selectedSurface, tile, activePatternMeta.slotCount > 1 ? activeSlotIndex : 0);
   };
 
   return (
@@ -178,10 +187,44 @@ export function TileCatalogueModal() {
       {/* Content Area */}
       <div className="flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
         {activeTab === 'tiles' && (
-          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3 md:grid-cols-2">
-            {filteredTiles.map((tile) => {
-              const isApplied = surfaceState.tileId === tile.id;
-              const isAdded = quickDesignTileIds.includes(tile.id);
+          <div className="mx-auto max-w-5xl space-y-3">
+            {activePatternMeta.slotCount > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface-elevated p-2.5">
+                <span className="mr-1 text-xs font-semibold text-ink">
+                  {activePatternMeta.label} Slot:
+                </span>
+                {resolvedSlots.map((slotTileId, idx) => {
+                  const slotTile = catalogue.find((t) => t.id === slotTileId);
+                  const isActive = activeSlotIndex === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveSlotIndex(idx)}
+                      className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'border-brand bg-brand text-white'
+                          : 'border-border bg-surface text-ink hover:border-brand/50'
+                      }`}
+                    >
+                      <span className="font-bold">{idx + 1}</span>
+                      <span className="max-w-[90px] truncate">
+                        {slotTile?.name ?? `Tile ${idx + 1}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {filteredTiles.map((tile) => {
+                const targetSlotTileId =
+                  activePatternMeta.slotCount > 1
+                    ? resolvedSlots[activeSlotIndex] ?? surfaceState.tileId
+                    : surfaceState.tileId;
+                const isApplied = targetSlotTileId === tile.id;
+                const isAdded = quickDesignTileIds.includes(tile.id);
               return (
                 <article
                   key={tile.id}
@@ -252,30 +295,40 @@ export function TileCatalogueModal() {
                 </article>
               );
             })}
+            </div>
           </div>
         )}
 
         {activeTab === 'patterns' && (
-          <div className="mx-auto grid max-w-xl grid-cols-1 gap-3">
-            {PATTERNS.map((p) => {
-              const active = surfaceState.pattern === p.id;
-              return (
+          <div className="mx-auto max-w-4xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-ink">Layout Selection</h3>
+                <p className="text-xs text-ink-muted">
+                  Choose a tile layout pattern for {selectedSurface.replace('_', ' ')}
+                </p>
+              </div>
+              {activePatternMeta.slotCount > 1 && (
                 <button
-                  key={p.id}
                   type="button"
-                  onClick={() => updatePattern(selectedSurface, p.id)}
-                  className={`flex items-center justify-between rounded-card border p-4 text-left transition-all ${
-                    active ? 'border-brand bg-brand-soft' : 'border-border bg-surface-elevated'
-                  }`}
+                  onClick={() => setActiveTab('tiles')}
+                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover"
                 >
-                  <div>
-                    <div className="text-sm font-semibold text-ink">{p.label}</div>
-                    <div className="text-xs text-ink-muted">{p.desc}</div>
-                  </div>
-                  {active && <Check className="h-5 w-5 text-brand" />}
+                  Pick Tile for Slot {activeSlotIndex + 1}
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <TilePatternSelector
+              mode="quickDesign"
+              selectedPattern={surfaceState.pattern}
+              onSelectPattern={(patternId) => updatePattern(selectedSurface, patternId as TilePattern)}
+              primaryTileId={surfaceState.tileId}
+              slotTileIds={surfaceState.slotTileIds}
+              activeSlotIndex={activeSlotIndex}
+              onSelectSlot={(idx) => setActiveSlotIndex(idx)}
+              catalogue={catalogue}
+            />
           </div>
         )}
 

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useTileStore } from '../store/useTileStore';
 import type { PlacedFixtureSpec, RoomLayout } from '../types/room';
 import type { SurfaceId } from '../types/tile';
+import { getPatternMeta, resolveSlotTileIds } from '../constants/tilePatterns';
 import { loadTileImage, updateSurfaceTileTexture } from './tileTextureEngine';
 
 interface WallOpeningRect {
@@ -250,19 +251,35 @@ function TiledSurfaceMesh({
 
   useEffect(() => {
     const reqId = ++requestIdRef.current;
-    const albedoUrl = tile?.albedoUrl;
     const baseColorHex = tile?.baseColorHex ?? '#e7e5e4';
     const finish = tile?.finish ?? 'matt';
+    const patternMeta = getPatternMeta(surfaceState.pattern);
+    const slotIds = resolveSlotTileIds(
+      surfaceState.tileId,
+      surfaceState.slotTileIds,
+      patternMeta.slotCount,
+      catalogue
+    );
+    const slotSpecs = slotIds.map((id) => catalogue.find((t) => t.id === id));
 
-    const applyWithImage = (img: HTMLImageElement | null) => {
+    Promise.all(
+      slotSpecs.map((spec) =>
+        spec?.albedoUrl ? loadTileImage(spec.albedoUrl).catch(() => null) : Promise.resolve(null)
+      )
+    ).then((imgs) => {
       if (reqId !== requestIdRef.current) return;
+      const slots = slotSpecs.map((spec, idx) => ({
+        image: imgs[idx] ?? null,
+        colorHex: spec?.baseColorHex ?? baseColorHex,
+      }));
       updateSurfaceTileTexture(
         canvas,
         texture,
         material,
         {
-          image: img,
+          image: imgs[0] ?? null,
           baseColorHex,
+          slots,
           sizeMm: surfaceState.sizeMm,
           grout: surfaceState.grout,
           pattern: surfaceState.pattern,
@@ -272,16 +289,7 @@ function TiledSurfaceMesh({
         bumpCanvas,
         bumpTexture
       );
-    };
-
-    if (!albedoUrl) {
-      applyWithImage(null);
-      return;
-    }
-
-    loadTileImage(albedoUrl)
-      .then((img) => applyWithImage(img))
-      .catch(() => applyWithImage(null));
+    });
   }, [
     canvas,
     texture,
@@ -289,6 +297,9 @@ function TiledSurfaceMesh({
     bumpTexture,
     material,
     tile,
+    catalogue,
+    surfaceState.tileId,
+    surfaceState.slotTileIds,
     surfaceState.sizeMm,
     surfaceState.grout,
     surfaceState.pattern,

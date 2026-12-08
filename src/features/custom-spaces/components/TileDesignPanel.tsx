@@ -1,5 +1,12 @@
-import { useMemo, useState } from 'react';
-import { AlertCircle, Calculator, CheckCircle2, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Calculator, CheckCircle2, Grid3X3, Search } from 'lucide-react';
+import { PatternThumbnailSvg } from '../../../components/patterns/PatternThumbnailSvg';
+import { TilePatternSelector } from '../../../components/patterns/TilePatternSelector';
+import {
+  getPatternMeta,
+  resolveSlotTileIds,
+  type UnifiedTilePattern,
+} from '../../../constants/tilePatterns';
 import { useTileStore } from '../../../store/useTileStore';
 import type { TileFinish, TileSpec } from '../../../types/tile';
 import {
@@ -26,6 +33,8 @@ export function TileDesignPanel() {
   const [query, setQuery] = useState('');
   const [finishFilter, setFinishFilter] = useState<'all' | TileFinish>('all');
   const [showEstimator, setShowEstimator] = useState(false);
+  const [showPatternGrid, setShowPatternGrid] = useState(true);
+  const [activeSlotIndex, setActiveSlotIndex] = useState(0);
 
   const filteredTiles = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,15 +59,71 @@ export function TileDesignPanel() {
     );
   }, [project, catalogue]);
 
+  const activeSurfaceId = selectedSurfaceId ?? project?.surfaces[0]?.id ?? 'floor';
+  const assignment = project?.tileAssignments[activeSurfaceId];
+  const patternMeta = getPatternMeta(assignment?.patternType ?? 'straight');
+
+  useEffect(() => {
+    setActiveSlotIndex(0);
+  }, [activeSurfaceId]);
+
+  useEffect(() => {
+    if (activeSlotIndex >= patternMeta.slotCount) {
+      setActiveSlotIndex(0);
+    }
+  }, [activeSlotIndex, patternMeta.slotCount]);
+
+  const resolvedSlots = useMemo(() => {
+    if (!assignment) return [];
+    return resolveSlotTileIds(
+      assignment.productId,
+      assignment.slotProductIds,
+      patternMeta.slotCount,
+      catalogue
+    );
+  }, [assignment, patternMeta.slotCount, catalogue]);
+
   if (!project) return null;
 
-  const activeSurfaceId = selectedSurfaceId ?? project.surfaces[0]?.id ?? 'floor';
-  const assignment = project.tileAssignments[activeSurfaceId];
   const activeTile = catalogue.find((t) => t.id === assignment?.productId);
   const matStatus = validateTileMaterial(activeTile);
 
+  const handleSelectPattern = (patternType: TilePatternType) => {
+    if (!assignment) return;
+    const nextMeta = getPatternMeta(patternType);
+    const nextSlots =
+      nextMeta.slotCount > 1
+        ? resolveSlotTileIds(
+            assignment.productId,
+            assignment.slotProductIds,
+            nextMeta.slotCount,
+            catalogue
+          )
+        : assignment.slotProductIds;
+    updateTileAssignment(activeSurfaceId, {
+      patternType,
+      slotProductIds: nextSlots,
+      ...(nextSlots && nextSlots[1] ? { secondaryProductId: nextSlots[1] } : {}),
+    });
+  };
+
   const handleApplyTile = (tile: TileSpec) => {
-    applyTileToSurface(activeSurfaceId, tile);
+    if (!assignment || patternMeta.slotCount <= 1 || activeSlotIndex === 0) {
+      applyTileToSurface(activeSurfaceId, tile);
+      if (assignment && patternMeta.slotCount > 1) {
+        const nextSlots = [...resolvedSlots];
+        nextSlots[0] = tile.id;
+        updateTileAssignment(activeSurfaceId, { slotProductIds: nextSlots });
+      }
+      return;
+    }
+
+    const nextSlots = [...resolvedSlots];
+    nextSlots[activeSlotIndex] = tile.id;
+    updateTileAssignment(activeSurfaceId, {
+      slotProductIds: nextSlots,
+      ...(activeSlotIndex === 1 ? { secondaryProductId: tile.id } : {}),
+    });
   };
 
   return (
@@ -191,9 +256,38 @@ export function TileDesignPanel() {
       </div>
 
       {/* Tile Grid */}
+      {patternMeta.slotCount > 1 && assignment && (
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-brand/30 bg-brand/5 px-2 py-1.5 text-[10px]">
+          <span className="font-semibold text-ink">Assigning Slot:</span>
+          {resolvedSlots.map((slotId, idx) => {
+            const isSlotActive = activeSlotIndex === idx;
+            const slotTile = catalogue.find((t) => t.id === slotId);
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveSlotIndex(idx)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-colors ${
+                  isSlotActive
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-border bg-surface text-ink hover:border-brand/50'
+                }`}
+              >
+                <span>{idx + 1}</span>
+                {slotTile && <span className="max-w-[60px] truncate">{slotTile.name}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid max-h-52 grid-cols-3 gap-1.5 overflow-y-auto pr-0.5">
         {filteredTiles.map((tile) => {
-          const isSelected = assignment?.productId === tile.id;
+          const targetProductId =
+            patternMeta.slotCount > 1
+              ? resolvedSlots[activeSlotIndex] ?? assignment?.productId
+              : assignment?.productId;
+          const isSelected = targetProductId === tile.id;
           return (
             <button
               key={tile.id}
@@ -228,24 +322,55 @@ export function TileDesignPanel() {
       {/* Pattern, Rotation, Grout & Cutting Controls */}
       {assignment && (
         <div className="space-y-3 rounded-xl border border-border bg-surface p-3">
-          <div>
-            <label className="mb-1 block text-[11px] font-semibold text-ink">Tile Pattern</label>
-            <select
-              value={assignment.patternType}
-              data-testid="custom-pattern-select"
-              onChange={(e) =>
-                updateTileAssignment(activeSurfaceId, {
-                  patternType: e.target.value as TilePatternType,
-                })
-              }
-              className="w-full rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink"
-            >
-              {TILE_PATTERN_OPTIONS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label} — {p.description}
-                </option>
-              ))}
-            </select>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-semibold text-ink">Tile Pattern / Layout</label>
+              <button
+                type="button"
+                onClick={() => setShowPatternGrid((v) => !v)}
+                data-testid="toggle-pattern-grid-btn"
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand hover:underline"
+              >
+                <Grid3X3 className="h-3 w-3" />
+                {showPatternGrid ? 'Hide Grid' : 'Layout Cards'}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="h-9 w-12 shrink-0 overflow-hidden rounded border border-border bg-surface-muted">
+                <PatternThumbnailSvg patternId={assignment.patternType as UnifiedTilePattern} />
+              </div>
+              <select
+                value={assignment.patternType}
+                data-testid="custom-pattern-select"
+                onChange={(e) => handleSelectPattern(e.target.value as TilePatternType)}
+                className="w-full rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink"
+              >
+                {TILE_PATTERN_OPTIONS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label} — {p.description}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {showPatternGrid && (
+              <div className="max-h-72 overflow-y-auto rounded-lg border border-border/70 bg-surface-elevated/60 p-2">
+                <TilePatternSelector
+                  mode="customSpace"
+                  compact
+                  selectedPattern={assignment.patternType}
+                  onSelectPattern={(patternId) =>
+                    handleSelectPattern(patternId as TilePatternType)
+                  }
+                  primaryTileId={assignment.productId}
+                  slotTileIds={assignment.slotProductIds}
+                  activeSlotIndex={activeSlotIndex}
+                  onSelectSlot={(idx) => setActiveSlotIndex(idx)}
+                  catalogue={catalogue}
+                />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">

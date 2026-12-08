@@ -300,14 +300,20 @@ export const LIGHTING_PRESETS: LightingPresetConfig[] = [
 ];
 
 export const TILE_PATTERN_OPTIONS: { id: TilePatternType; label: string; description: string }[] = [
-  { id: 'straight', label: 'Straight / Grid', description: 'Classic aligned grid layout' },
-  { id: 'brick', label: 'Brick', description: '50% running bond offset' },
-  { id: 'offset', label: '1/3 Offset', description: '33% staggered joint' },
-  { id: 'herringbone', label: 'Herringbone', description: '90° interlocking zig-zag' },
+  { id: 'straight', label: 'Single', description: 'Classic aligned grid layout' },
+  { id: '3_columns', label: '3 Columns', description: 'Three vertical tile bands' },
+  { id: '3_rows', label: '3 Rows', description: 'Three horizontal tile bands' },
+  { id: '8_rows', label: '8 Rows', description: 'Eight horizontal tile bands' },
+  { id: 'herringbone', label: 'Herring Bone', description: '90° interlocking zig-zag' },
+  { id: 'border_4', label: 'Border 4', description: 'Four concentric nested borders' },
+  { id: 'alternate_row', label: 'Alternate Row', description: 'Alternating two-tile horizontal rows' },
+  { id: 'offset', label: '1/3 Brick', description: '33% staggered joint' },
+  { id: 'checkerboard', label: 'Checkerboard', description: 'Alternating two-tile pattern' },
+  { id: '8_columns', label: '8 Columns', description: 'Eight vertical tile bands' },
+  { id: 'brick', label: '1/2 Brick', description: '50% running bond offset' },
+  { id: 'diagonal', label: 'Diagonal 45°', description: '45° rotated grid' },
   { id: 'chevron', label: 'Chevron', description: '45° V-shaped mitered strips' },
   { id: 'basket_weave', label: 'Basket Weave', description: 'Alternating horizontal & vertical pairs' },
-  { id: 'diagonal', label: 'Diagonal', description: '45° rotated grid' },
-  { id: 'checkerboard', label: 'Checkerboard', description: 'Alternating two-tile pattern' },
   { id: 'book_match', label: 'Book Match', description: 'Mirrored vein continuation' },
   { id: 'custom', label: 'Custom Repeat', description: 'Custom rotation, scale & offset' },
 ];

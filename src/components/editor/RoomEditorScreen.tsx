@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Square,
 } from 'lucide-react';
+import { getPatternMeta } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
 import type { SurfaceId, TilePattern } from '../../types/tile';
 import { TileCatalogueModal } from '../catalog/TileCatalogueModal';
@@ -25,8 +26,12 @@ const SURFACES: { id: SurfaceId; label: string }[] = [
 ];
 
 const PATTERNS: { id: TilePattern; label: string }[] = [
-  { id: 'straight', label: 'Straight' },
-  { id: 'brick', label: 'Brick' },
+  { id: 'straight', label: 'Single' },
+  { id: 'brick', label: '1/2 Brick' },
+  { id: 'brick_1_3', label: '1/3 Brick' },
+  { id: 'herringbone', label: 'Herring Bone' },
+  { id: 'alternate_row', label: 'Alternate Row' },
+  { id: 'checkerboard', label: 'Checkerboard' },
   { id: 'diagonal', label: 'Diagonal' },
 ];
 
@@ -55,6 +60,7 @@ export function RoomEditorScreen() {
   const catalogue = useTileStore((s) => s.catalogue);
   const updateGrout = useTileStore((s) => s.updateGrout);
   const updatePattern = useTileStore((s) => s.updatePattern);
+  const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
   const editTilesMode = useTileStore((s) => s.editTilesMode);
   const setEditTilesMode = useTileStore((s) => s.setEditTilesMode);
   const toggleEditTilesMode = useTileStore((s) => s.toggleEditTilesMode);
@@ -168,9 +174,27 @@ export function RoomEditorScreen() {
           {openPanel === 'style' && (
             <div className="flex flex-col gap-3">
               {/* Pattern */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-ink-muted">Pattern</span>
-                <div className="flex items-center gap-1 rounded-pill bg-surface-muted p-1">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-ink-muted">
+                    Pattern:{' '}
+                    <strong className="text-ink">
+                      {getPatternMeta(surfaceState.pattern).label}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenPanel(null);
+                      setCatalogueOpen(true, 'patterns');
+                    }}
+                    data-testid="open-all-patterns-btn"
+                    className="text-xs font-semibold text-brand hover:underline"
+                  >
+                    All Patterns &amp; Slots
+                  </button>
+                </div>
+                <div className="flex items-center gap-1 overflow-x-auto rounded-pill bg-surface-muted p-1">
                   {PATTERNS.map((p) => {
                     const active = surfaceState.pattern === p.id;
                     return (
@@ -179,7 +203,7 @@ export function RoomEditorScreen() {
                         type="button"
                         onClick={() => updatePattern(selectedSurface, p.id)}
                         data-testid={`pattern-btn-${p.id}`}
-                        className={`min-h-[36px] rounded-pill px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`min-h-[34px] shrink-0 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
                             ? 'bg-surface-elevated text-ink shadow-sm'
                             : 'text-ink-muted hover:text-ink'

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { getPatternMeta, resolveSlotTileIds } from '../constants/tilePatterns';
 import type { AppTab } from '../types/navigation';
 import type { SavedProject } from '../types/project';
 import type { RoomLayout, RoomLayoutOption } from '../types/room';
@@ -95,6 +96,8 @@ export interface TileStoreState {
   catalogue: TileSpec[];
   catalogueLoading: boolean;
   catalogueOpen: boolean;
+  catalogueTab: 'patterns' | 'tiles' | 'grout';
+  activeSlotIndex: number;
   editTilesMode: boolean;
   quickDesignTileIds: string[];
 
@@ -107,7 +110,9 @@ export interface TileStoreState {
 
   setActiveTab: (tab: AppTab) => void;
   openRoom: (roomId: string | null) => void;
-  setCatalogueOpen: (open: boolean) => void;
+  setCatalogueOpen: (open: boolean, tab?: 'patterns' | 'tiles' | 'grout') => void;
+  setCatalogueTab: (tab: 'patterns' | 'tiles' | 'grout') => void;
+  setActiveSlotIndex: (index: number) => void;
   setEditTilesMode: (enabled: boolean) => void;
   toggleEditTilesMode: () => void;
   selectSurface: (surface: SurfaceId) => void;
@@ -117,7 +122,7 @@ export interface TileStoreState {
   loadAvailableLayouts: (roomId?: string) => Promise<void>;
   loadRoomLayout: (url: string, preserveSurfaces?: boolean) => Promise<void>;
 
-  applyTileToSurface: (surface: SurfaceId, tile: TileSpec) => void;
+  applyTileToSurface: (surface: SurfaceId, tile: TileSpec, slotIndex?: number) => void;
   addCustomTile: (tile: Omit<TileSpec, 'id'>) => TileSpec;
   toggleQuickDesignTile: (tileId: string) => void;
   updateGrout: (surface: SurfaceId, grout: Partial<GroutConfig>) => void;
@@ -141,6 +146,8 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   catalogue: [],
   catalogueLoading: false,
   catalogueOpen: false,
+  catalogueTab: 'tiles',
+  activeSlotIndex: 0,
   editTilesMode: false,
   quickDesignTileIds: [
     'varmora-florica-ivory',
@@ -167,12 +174,17 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       activeProjectId: roomId ? get().activeProjectId : null,
     }),
 
-  setCatalogueOpen: (open) =>
-    set({
+  setCatalogueOpen: (open, tab) =>
+    set((state) => ({
       catalogueOpen: open,
+      catalogueTab: tab ?? state.catalogueTab,
       isPlayingVideo: false,
       ...(open ? { editTilesMode: false } : {}),
-    }),
+    })),
+
+  setCatalogueTab: (tab) => set({ catalogueTab: tab }),
+
+  setActiveSlotIndex: (index) => set({ activeSlotIndex: Math.max(0, index) }),
 
   setEditTilesMode: (enabled) =>
     set({ editTilesMode: enabled, isPlayingVideo: false }),
@@ -180,7 +192,7 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   toggleEditTilesMode: () =>
     set((state) => ({ editTilesMode: !state.editTilesMode, isPlayingVideo: false })),
 
-  selectSurface: (surface) => set({ selectedSurface: surface }),
+  selectSurface: (surface) => set({ selectedSurface: surface, activeSlotIndex: 0 }),
 
   setPlayingVideo: (playing) =>
     set((state) => ({
@@ -254,20 +266,34 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
     }
   },
 
-  applyTileToSurface: (surface, tile) => {
-    set((state) => ({
-      surfaces: {
-        ...state.surfaces,
-        [surface]: {
-          ...state.surfaces[surface],
-          tileId: tile.id,
-          sizeMm: tile.sizeMm,
+  applyTileToSurface: (surface, tile, slotIndex) => {
+    set((state) => {
+      const current = state.surfaces[surface];
+      const meta = getPatternMeta(current.pattern);
+      const targetSlot = slotIndex ?? (meta.slotCount > 1 ? state.activeSlotIndex : 0);
+      const nextSlots = resolveSlotTileIds(
+        current.tileId,
+        current.slotTileIds,
+        Math.max(meta.slotCount, targetSlot + 1),
+        state.catalogue
+      );
+      nextSlots[targetSlot] = tile.id;
+
+      return {
+        surfaces: {
+          ...state.surfaces,
+          [surface]: {
+            ...current,
+            tileId: targetSlot === 0 ? tile.id : current.tileId,
+            sizeMm: targetSlot === 0 ? tile.sizeMm : current.sizeMm,
+            slotTileIds: nextSlots,
+          },
         },
-      },
-      quickDesignTileIds: state.quickDesignTileIds.includes(tile.id)
-        ? state.quickDesignTileIds
-        : [tile.id, ...state.quickDesignTileIds],
-    }));
+        quickDesignTileIds: state.quickDesignTileIds.includes(tile.id)
+          ? state.quickDesignTileIds
+          : [tile.id, ...state.quickDesignTileIds],
+      };
+    });
     get().saveCurrentProject();
   },
 
@@ -314,15 +340,25 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   },
 
   updatePattern: (surface, pattern) => {
-    set((state) => ({
-      surfaces: {
-        ...state.surfaces,
-        [surface]: {
-          ...state.surfaces[surface],
-          pattern,
+    set((state) => {
+      const current = state.surfaces[surface];
+      const meta = getPatternMeta(pattern);
+      const nextSlots =
+        meta.slotCount > 1
+          ? resolveSlotTileIds(current.tileId, current.slotTileIds, meta.slotCount, state.catalogue)
+          : current.slotTileIds;
+      return {
+        activeSlotIndex: state.activeSlotIndex >= meta.slotCount ? 0 : state.activeSlotIndex,
+        surfaces: {
+          ...state.surfaces,
+          [surface]: {
+            ...current,
+            pattern,
+            slotTileIds: nextSlots,
+          },
         },
-      },
-    }));
+      };
+    });
     get().saveCurrentProject();
   },
 

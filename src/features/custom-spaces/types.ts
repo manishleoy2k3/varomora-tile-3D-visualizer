@@ -129,6 +129,12 @@ export type TilePatternType =
   | 'diagonal'
   | 'checkerboard'
   | 'book_match'
+  | '3_columns'
+  | '3_rows'
+  | '8_rows'
+  | '8_columns'
+  | 'border_4'
+  | 'alternate_row'
   | 'custom';
 
 export interface BookMatchConfig {
@@ -161,6 +167,7 @@ export interface TileAssignment {
   tileSpacingMm: number;
   alignment: 'left' | 'center' | 'right';
   secondaryProductId?: string; // for checkerboard / feature strip / border
+  slotProductIds?: string[]; // multi-tile slot assignments (1..8)
   borderEnabled?: boolean;
   featureStripEnabled?: boolean;
   bookMatch: BookMatchConfig;

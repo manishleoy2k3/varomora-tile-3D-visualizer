@@ -3,6 +3,10 @@ import { Html } from '@react-three/drei';
 import { Pencil } from 'lucide-react';
 import * as THREE from 'three';
 import {
+  getPatternMeta,
+  resolveSlotTileIds,
+} from '../../../constants/tilePatterns';
+import {
   loadTileImage,
   renderCustomTileTexture,
 } from '../engine/customTileEngine';
@@ -103,30 +107,47 @@ function CustomTiledMesh({
     const loadMaybe = (url?: string) =>
       url ? loadTileImage(url).catch(() => null) : Promise.resolve(null);
 
-    Promise.all([loadMaybe(primaryTile?.albedoUrl), loadMaybe(secondaryTile?.albedoUrl)]).then(
-      ([img1, img2]) => {
-        if (reqId !== reqRef.current) return;
-        renderCustomTileTexture(
-          canvas,
-          texture,
-          material,
-          {
-            primaryTile,
-            secondaryTile,
-            primaryImage: img1,
-            secondaryImage: img2,
-            assignment,
-            surfaceSizeM: [surface.widthM, surface.heightM],
-          },
-          bumpCanvas,
-          bumpTexture
-        );
-      }
+    const patternMeta = getPatternMeta(assignment.patternType);
+    const slotIds = resolveSlotTileIds(
+      assignment.productId,
+      assignment.slotProductIds,
+      Math.max(1, patternMeta.slotCount),
+      catalogue
     );
+    const slotSpecs = slotIds.map((id) => catalogue.find((t) => t.id === id));
+
+    Promise.all([
+      loadMaybe(primaryTile?.albedoUrl),
+      loadMaybe(secondaryTile?.albedoUrl),
+      ...slotSpecs.map((spec) => loadMaybe(spec?.albedoUrl)),
+    ]).then(([img1, img2, ...slotImgs]) => {
+      if (reqId !== reqRef.current) return;
+      const slotEntries = slotSpecs.map((spec, idx) => ({
+        image: slotImgs[idx] ?? null,
+        colorHex: spec?.baseColorHex ?? primaryTile?.baseColorHex ?? '#e7e5e4',
+      }));
+      renderCustomTileTexture(
+        canvas,
+        texture,
+        material,
+        {
+          primaryTile,
+          secondaryTile,
+          primaryImage: img1,
+          secondaryImage: img2,
+          slotEntries,
+          assignment,
+          surfaceSizeM: [surface.widthM, surface.heightM],
+        },
+        bumpCanvas,
+        bumpTexture
+      );
+    });
   }, [
     assignment,
     primaryTile,
     secondaryTile,
+    catalogue,
     surface.widthM,
     surface.heightM,
     canvas,
