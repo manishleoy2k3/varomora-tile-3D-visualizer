@@ -8,8 +8,8 @@ import {
 } from '../engine/assetPlacement';
 import {
   buildWallSegmentsFromVertices,
-  createDefaultOpeningsForSpace,
   createRoomGeometry,
+  createRoomGeometryFromPolygon,
   deriveSurfaces,
   getPolygonBounds,
   getWallEndpoints,
@@ -27,6 +27,7 @@ import type {
   RoomColumn,
   RoomGeometry,
   RoomShapeMode,
+  RoomVertex,
   SharingSettings,
   SpaceCategory,
   TileAssignment,
@@ -114,25 +115,19 @@ function syncTileAssignmentsForSurfaces(
   return next;
 }
 
-export function createInitialProject(spaceType: SpaceCategory): CustomSpaceProject {
+export function createInitialProject(spaceType: SpaceCategory = 'custom'): CustomSpaceProject {
   const preset = getSpacePreset(spaceType);
-  const isExteriorOrOpen =
-    spaceType === 'elevation' || spaceType === 'balcony' || spaceType === 'parking';
 
   const baseGeo = createRoomGeometry({
     shapeMode: 'rectangle',
-    widthM: preset.defaultDimensionsM.width,
-    lengthM: preset.defaultDimensionsM.length,
-    heightM: preset.defaultDimensionsM.height,
+    widthM: 3.66, // 12 ft
+    lengthM: 3.05, // 10 ft
+    heightM: 3.05, // 10 ft
     wallThicknessM: 0.15,
     floorLevelM: 0,
-    ceilingType: isExteriorOrOpen ? 'open' : 'flat',
-    isExteriorOrOpen,
+    ceilingType: 'flat',
+    isExteriorOrOpen: false,
   });
-
-  baseGeo.openings = preset.defaultOpenings
-    ? createDefaultOpeningsForSpace(spaceType, baseGeo)
-    : [];
 
   const surfaces = deriveSurfaces(baseGeo);
   const tileAssignments = syncTileAssignmentsForSurfaces(
@@ -148,7 +143,7 @@ export function createInitialProject(spaceType: SpaceCategory): CustomSpaceProje
 
   return {
     id,
-    name: `Custom ${preset.title}`,
+    name: 'Project 1',
     spaceType,
     schemaVersion: SCHEMA_VERSION,
     measurementUnit: 'ft_in',
@@ -159,8 +154,8 @@ export function createInitialProject(spaceType: SpaceCategory): CustomSpaceProje
     lighting: preset.defaultLighting,
     camera: {
       preset: 'orbit',
-      position: [0, preset.defaultDimensionsM.height * 0.95, preset.defaultDimensionsM.length * 1.15],
-      target: [0, preset.defaultDimensionsM.height * 0.35, 0],
+      position: [0, 2.9, 3.8],
+      target: [0, 1.1, 0],
       fov: 50,
       walkthroughHeightM: 1.62,
     },
@@ -204,6 +199,10 @@ export interface CustomSpaceStoreState {
   startSpaceWithCategory: (category: SpaceCategory) => void;
 
   loadAssetLibrary: () => Promise<void>;
+
+  setProjectName: (name: string) => void;
+  setSpaceType: (spaceType: SpaceCategory) => void;
+  setCustomPolygon: (vertices: RoomVertex[]) => void;
 
   setMeasurementUnit: (unit: MeasurementUnit) => void;
   updateDimensions: (patch: {
@@ -318,13 +317,16 @@ export const useCustomSpaceStore = create<CustomSpaceStoreState>((set, get) => (
   future: [],
 
   openCreateSpaces: () => {
+    const existingCount = get().savedProjects.length;
+    const project = createInitialProject('custom');
+    project.name = `Project ${existingCount + 1}`;
     set({
       isOpen: true,
       step: 1,
-      activeProject: null,
+      activeProject: project,
       selectedSurfaceId: 'floor',
       selectedAssetInstanceId: null,
-      selectedWallId: null,
+      selectedWallId: project.roomGeometry.wallSegments[0]?.id ?? null,
       past: [],
       future: [],
     });
@@ -369,6 +371,46 @@ export const useCustomSpaceStore = create<CustomSpaceStoreState>((set, get) => (
     }
   },
 
+  setProjectName: (name) =>
+    set((state) =>
+      commitProjectChange(state, (proj) => ({ ...proj, name }), false)
+    ),
+
+  setSpaceType: (spaceType) =>
+    set((state) =>
+      commitProjectChange(state, (proj) => ({ ...proj, spaceType }), false)
+    ),
+
+  setCustomPolygon: (vertices) =>
+    set((state) =>
+      commitProjectChange(state, (proj) => {
+        if (vertices.length < 3) return proj;
+        const g = proj.roomGeometry;
+        const nextGeo = createRoomGeometryFromPolygon(
+          vertices,
+          g.heightM,
+          g.wallThicknessM,
+          g.ceilingType,
+          g.floorLevelM
+        );
+        const preset = getSpacePreset(proj.spaceType);
+        const surfaces = deriveSurfaces(nextGeo);
+        const tileAssignments = syncTileAssignmentsForSurfaces(
+          nextGeo,
+          proj.tileAssignments,
+          preset.defaultFloorTileId,
+          preset.defaultWallTileId
+        );
+        return {
+          ...proj,
+          roomGeometry: nextGeo,
+          surfaces,
+          tileAssignments,
+          assets: proj.assets.map((a) => clampAssetToRoomBounds(a, nextGeo)),
+        };
+      })
+    ),
+
   setMeasurementUnit: (unit) =>
     set((state) =>
       commitProjectChange(
@@ -383,11 +425,6 @@ export const useCustomSpaceStore = create<CustomSpaceStoreState>((set, get) => (
       commitProjectChange(state, (proj) => {
         const g = proj.roomGeometry;
         const preset = getSpacePreset(proj.spaceType);
-        const isExt =
-          proj.spaceType === 'elevation' ||
-          proj.spaceType === 'balcony' ||
-          proj.spaceType === 'parking';
-
         const nextGeo = createRoomGeometry({
           shapeMode: patch.shapeMode ?? g.shapeMode,
           widthM: patch.widthM ?? g.widthM,
@@ -399,7 +436,7 @@ export const useCustomSpaceStore = create<CustomSpaceStoreState>((set, get) => (
           ceilingSlopeDeg: patch.ceilingSlopeDeg ?? g.ceilingSlopeDeg,
           cutoutWidthM: patch.cutoutWidthM ?? g.cutoutWidthM,
           cutoutDepthM: patch.cutoutDepthM ?? g.cutoutDepthM,
-          isExteriorOrOpen: isExt,
+          isExteriorOrOpen: false,
           existingOpenings: g.openings,
         });
 

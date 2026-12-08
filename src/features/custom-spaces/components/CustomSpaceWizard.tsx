@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -9,6 +8,7 @@ import {
   Maximize2,
   Minimize2,
   Package,
+  PencilRuler,
   Redo2,
   Ruler,
   Share2,
@@ -23,7 +23,7 @@ import { AssetBrowserPanel } from './AssetBrowserPanel';
 import { DimensionWizardPanel } from './DimensionWizardPanel';
 import { FloorPlan2D } from './FloorPlan2D';
 import { PreviewSharePanel } from './PreviewSharePanel';
-import { SpaceSelectionStep } from './SpaceSelectionStep';
+import { RoomDraftingStudio } from './RoomDraftingStudio';
 import { TileDesignPanel } from './TileDesignPanel';
 
 const CustomSpaceCanvas = lazy(() =>
@@ -31,10 +31,10 @@ const CustomSpaceCanvas = lazy(() =>
 );
 
 const WIZARD_STEPS: { step: WizardStep; label: string; icon: typeof Ruler }[] = [
-  { step: 2, label: 'Dimensions', icon: Ruler },
+  { step: 4, label: '3D Objects', icon: Package },
   { step: 3, label: 'Tiles', icon: Layers },
-  { step: 4, label: 'Furniture', icon: Package },
-  { step: 5, label: 'Preview & Share', icon: Share2 },
+  { step: 2, label: 'Openings & Size', icon: Ruler },
+  { step: 5, label: 'Render & Share', icon: Share2 },
 ];
 
 export function CustomSpaceWizard() {
@@ -47,7 +47,6 @@ export function CustomSpaceWizard() {
 
   const closeCreateSpaces = useCustomSpaceStore((s) => s.closeCreateSpaces);
   const setStep = useCustomSpaceStore((s) => s.setStep);
-  const startSpaceWithCategory = useCustomSpaceStore((s) => s.startSpaceWithCategory);
   const selectSurface = useCustomSpaceStore((s) => s.selectSurface);
   const selectWall = useCustomSpaceStore((s) => s.selectWall);
   const selectAsset = useCustomSpaceStore((s) => s.selectAsset);
@@ -62,7 +61,8 @@ export function CustomSpaceWizard() {
   const loadCatalogue = useTileStore((s) => s.loadCatalogue);
 
   const canvasRef = useRef<CustomSpaceCanvasHandle | null>(null);
-  const [show2DPlan, setShow2DPlan] = useState(true);
+  const [show2DPlan, setShow2DPlan] = useState(false);
+  const [showBadges, setShowBadges] = useState(true);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -70,14 +70,13 @@ export function CustomSpaceWizard() {
     void loadCatalogue();
   }, [loadCatalogue]);
 
+  // Step 1: Full-screen 2D Room Drafting Studio (Draw New Room / Room Shapes)
   if (step === 1 || !activeProject) {
     return (
-      <div className="min-h-screen bg-surface" data-testid="custom-spaces-step-1">
-        <SpaceSelectionStep
-          onSelectCategory={startSpaceWithCategory}
-          onBackHome={closeCreateSpaces}
-        />
-      </div>
+      <RoomDraftingStudio
+        onBuild3D={() => setStep(4)}
+        onBackHome={closeCreateSpaces}
+      />
     );
   }
 
@@ -94,11 +93,11 @@ export function CustomSpaceWizard() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            data-testid="custom-back-to-spaces"
+            data-testid="back-to-2d-draft-btn"
             className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Spaces</span>
+            <PencilRuler className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">2D Floor Plan</span>
           </button>
           <div>
             <h1 className="truncate text-xs font-semibold text-ink sm:text-sm">
@@ -114,8 +113,8 @@ export function CustomSpaceWizard() {
           </div>
         </div>
 
-        {/* Guided Stepper */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Wizard steps">
+        {/* 3D Designer Mode Tabs */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Designer tabs">
           {WIZARD_STEPS.map((ws) => {
             const Icon = ws.icon;
             const active = step === ws.step;
@@ -138,7 +137,7 @@ export function CustomSpaceWizard() {
           })}
         </nav>
 
-        {/* Right Controls: Undo/Redo, 2D Toggle, Fullscreen */}
+        {/* Right Controls: Undo/Redo, Surface Badges, 2D PiP, Fullscreen */}
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -162,8 +161,21 @@ export function CustomSpaceWizard() {
           </button>
           <button
             type="button"
+            onClick={() => setShowBadges((v) => !v)}
+            title="Toggle Wall/Floor Edit Pins"
+            className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium sm:inline-flex ${
+              showBadges
+                ? 'border-brand bg-brand/10 text-brand'
+                : 'border-border bg-surface text-ink'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Tile Pins</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShow2DPlan((v) => !v)}
-            title="Toggle 2D Floor Plan"
+            title="Toggle 2D Mini-Map"
             data-testid="toggle-2d-plan-btn"
             className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium sm:inline-flex ${
               show2DPlan
@@ -172,7 +184,7 @@ export function CustomSpaceWizard() {
             }`}
           >
             <Grid className="h-3.5 w-3.5" />
-            <span>2D Plan</span>
+            <span className="hidden lg:inline">2D Map</span>
           </button>
           <button
             type="button"
@@ -185,9 +197,9 @@ export function CustomSpaceWizard() {
         </div>
       </header>
 
-      {/* Main Workspace: Collapsible Left Panel + Center 3D & 2D Viewport */}
+      {/* Main Workspace: Collapsible Left Panel + Center 3D Viewport */}
       <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
-        {/* Left Guided Panel */}
+        {/* Left Panel (3D Objects / Tiles / Openings / Render & Share) */}
         <aside
           className={`z-10 flex flex-col border-border bg-surface-elevated transition-all ${
             panelCollapsed
@@ -198,7 +210,7 @@ export function CustomSpaceWizard() {
           <div className="hidden items-center justify-between border-b border-border/70 px-3 py-2 md:flex">
             {!panelCollapsed && (
               <span className="text-xs font-semibold text-ink">
-                Step {step}: {WIZARD_STEPS.find((w) => w.step === step)?.label}
+                {WIZARD_STEPS.find((w) => w.step === step)?.label}
               </span>
             )}
             <button
@@ -228,40 +240,28 @@ export function CustomSpaceWizard() {
             <div className="flex items-center justify-between border-t border-border/70 bg-surface px-3 py-2">
               <button
                 type="button"
-                disabled={step <= 2}
-                onClick={() => setStep((step - 1) as WizardStep)}
-                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink disabled:opacity-40"
+                onClick={() => setStep(1)}
+                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
               >
-                Previous
+                Edit 2D Shape
               </button>
-              {step < 5 ? (
-                <button
-                  type="button"
-                  onClick={() => setStep((step + 1) as WizardStep)}
-                  data-testid="wizard-next-btn"
-                  className="rounded-lg bg-brand px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-hover"
-                >
-                  Next Step →
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCameraPreset(
-                      activeProject.camera.preset === 'walkthrough' ? 'orbit' : 'walkthrough'
-                    )
-                  }
-                  className="inline-flex items-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  {activeProject.camera.preset === 'walkthrough' ? 'Exit Walk' : 'Walkthrough'}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() =>
+                  setCameraPreset(
+                    activeProject.camera.preset === 'walkthrough' ? 'orbit' : 'walkthrough'
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                {activeProject.camera.preset === 'walkthrough' ? 'Exit Walk' : 'Walkthrough'}
+              </button>
             </div>
           )}
         </aside>
 
-        {/* Center 3D Viewport + Synchronized 2D Floor Plan */}
+        {/* Center 3D Viewport + Optional 2D Mini-Map */}
         <main className="relative order-1 flex min-h-0 flex-1 flex-col md:order-2">
           <div className="relative flex-1">
             <Suspense
@@ -278,11 +278,20 @@ export function CustomSpaceWizard() {
                 selectedSurfaceId={selectedSurfaceId}
                 selectedAssetInstanceId={selectedAssetInstanceId}
                 onSelectSurface={(id) => selectSurface(id)}
-                onSelectAsset={(id) => selectAsset(id)}
+                onEditSurface={(id) => {
+                  selectSurface(id);
+                  setPanelCollapsed(false);
+                  setStep(3);
+                }}
+                onSelectAsset={(id) => {
+                  selectAsset(id);
+                  setPanelCollapsed(false);
+                  setStep(4);
+                }}
+                showSurfaceBadges={showBadges}
               />
             </Suspense>
 
-            {/* Floating Live 2D Floor Plan PiP (Desktop) */}
             {show2DPlan && (
               <div className="absolute bottom-3 right-3 z-10 hidden h-56 w-64 shadow-xl md:block lg:h-64 lg:w-72">
                 <FloorPlan2D
@@ -291,9 +300,7 @@ export function CustomSpaceWizard() {
                   selectedSurfaceId={selectedSurfaceId}
                   selectedAssetInstanceId={selectedAssetInstanceId}
                   assets={activeProject.assets}
-                  editableVertices={
-                    step === 2 && activeProject.roomGeometry.shapeMode === 'polygon'
-                  }
+                  editableVertices={false}
                   onSelectWall={(wallId) => selectWall(wallId)}
                   onSelectAsset={(id) => selectAsset(id)}
                   onMoveVertex={moveVertex}
@@ -304,7 +311,7 @@ export function CustomSpaceWizard() {
             )}
           </div>
 
-          {/* Mobile Step Switcher Bar */}
+          {/* Mobile Mode Switcher Bar */}
           <div className="flex items-center justify-around border-t border-border bg-surface-elevated py-1.5 md:hidden">
             {WIZARD_STEPS.map((ws) => {
               const Icon = ws.icon;

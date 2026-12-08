@@ -122,6 +122,44 @@ export function buildWallSegmentsFromVertices(
   return walls;
 }
 
+export function createRoomGeometryFromPolygon(
+  vertices: RoomVertex[],
+  heightM: number,
+  wallThicknessM = 0.15,
+  ceilingType: CeilingType = 'flat',
+  floorLevelM = 0
+): RoomGeometry {
+  const safeVerts = vertices.map((v, i) => ({
+    id: v.id || `v${i}`,
+    x: Number(v.x.toFixed(3)),
+    z: Number(v.z.toFixed(3)),
+  }));
+  const bounds = getPolygonBounds(safeVerts);
+  const wallSegments = buildWallSegmentsFromVertices(
+    safeVerts,
+    heightM,
+    wallThicknessM,
+    'polygon',
+    false
+  );
+
+  return {
+    shapeMode: 'polygon',
+    widthM: Number(bounds.width.toFixed(2)),
+    lengthM: Number(bounds.depth.toFixed(2)),
+    heightM,
+    wallThicknessM,
+    floorLevelM,
+    ceilingType,
+    ceilingSlopeDeg: 0,
+    vertices: safeVerts,
+    wallSegments,
+    openings: [],
+    partitions: [],
+    columns: [],
+  };
+}
+
 export function createRoomGeometry(input: BuildRoomGeometryInput): RoomGeometry {
   const w = Math.max(0.8, input.widthM);
   const l = Math.max(0.8, input.lengthM);

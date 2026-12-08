@@ -92,11 +92,9 @@ export function updateSurfaceTileTexture(
     const innerH = Math.max(1, h - groutPxY);
 
     ctx.save();
-    // Flip/mirror alternate tiles for natural stone/marble batch variation
-    const flipX = variantIdx % 2 === 1;
-    const flipY = variantIdx >= 2;
-    ctx.translate(innerX + (flipX ? innerW : 0), innerY + (flipY ? innerH : 0));
-    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    // Draw each tile in its true orientation (matching the catalogue thumbnail)
+    // without mirroring, so marble/stone veins never form synthetic kaleidoscope patterns.
+    ctx.translate(innerX, innerY);
 
     if (image) {
       ctx.drawImage(image, 0, 0, innerW, innerH);
@@ -175,12 +173,12 @@ export function updateSurfaceTileTexture(
 
   const isGlossy = finish === 'glossy';
   material.map = texture;
-  material.roughness = isGlossy ? 0.08 : 0.72;
-  material.metalness = isGlossy ? 0.03 : 0.01;
-  material.clearcoat = isGlossy ? 1.0 : 0.06;
-  material.clearcoatRoughness = isGlossy ? 0.04 : 0.55;
-  material.ior = 1.55;
-  material.reflectivity = isGlossy ? 0.95 : 0.35;
-  material.envMapIntensity = isGlossy ? 1.85 : 0.65;
+  material.roughness = isGlossy ? 0.1 : 0.85;
+  material.metalness = isGlossy ? 0.02 : 0.0;
+  material.clearcoat = isGlossy ? 0.85 : 0.0;
+  material.clearcoatRoughness = isGlossy ? 0.05 : 0.65;
+  material.ior = 1.5;
+  material.reflectivity = isGlossy ? 0.85 : 0.15;
+  material.envMapIntensity = isGlossy ? 1.15 : 0.35;
   material.needsUpdate = true;
 }

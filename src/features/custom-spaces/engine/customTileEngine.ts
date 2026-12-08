@@ -57,7 +57,7 @@ export function renderCustomTileTexture(
   const tileH = Math.max(50, assignment.tileHeightMm) * Math.max(0.25, assignment.scale || 1);
   const totalGroutMm = Math.max(0, assignment.groutWidthMm + (assignment.tileSpacingMm || 0));
 
-  const targetSize = 1024;
+  const targetSize = 2048;
   if (canvas.width !== targetSize || canvas.height !== targetSize) {
     canvas.width = targetSize;
     canvas.height = targetSize;
@@ -109,8 +109,10 @@ export function renderCustomTileTexture(
     ctx.translate(innerX + innerW / 2, innerY + innerH / 2);
     if (extraRotRad !== 0) ctx.rotate(extraRotRad);
 
-    let flipX = variantIdx % 2 === 1;
-    let flipY = variantIdx >= 2;
+    // Only mirror tiles when Book-Match is explicitly enabled; all other layouts
+    // preserve the true tile orientation matching the catalogue thumbnail.
+    let flipX = false;
+    let flipY = false;
     if (assignment.patternType === 'book_match' || assignment.bookMatch.enabled) {
       const seq = assignment.bookMatch.sequence;
       if (seq === 'mirror_h') {
@@ -270,12 +272,12 @@ export function renderCustomTileTexture(
 
   const isGlossy = finish === 'glossy';
   material.map = texture;
-  material.roughness = isGlossy ? 0.08 : 0.72;
-  material.metalness = isGlossy ? 0.03 : 0.01;
-  material.clearcoat = isGlossy ? 1.0 : 0.06;
-  material.clearcoatRoughness = isGlossy ? 0.04 : 0.55;
-  material.ior = 1.55;
-  material.reflectivity = isGlossy ? 0.95 : 0.35;
-  material.envMapIntensity = isGlossy ? 1.75 : 0.65;
+  material.roughness = isGlossy ? 0.1 : 0.85;
+  material.metalness = isGlossy ? 0.02 : 0.0;
+  material.clearcoat = isGlossy ? 0.85 : 0.0;
+  material.clearcoatRoughness = isGlossy ? 0.05 : 0.65;
+  material.ior = 1.5;
+  material.reflectivity = isGlossy ? 0.85 : 0.15;
+  material.envMapIntensity = isGlossy ? 1.15 : 0.35;
   material.needsUpdate = true;
 }

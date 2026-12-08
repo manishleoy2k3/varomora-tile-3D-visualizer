@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { Html } from '@react-three/drei';
+import { Pencil } from 'lucide-react';
 import * as THREE from 'three';
 import {
   loadTileImage,
@@ -27,7 +29,10 @@ interface CustomTiledMeshProps {
   assignment: TileAssignment | undefined;
   catalogue: TileSpec[];
   isSelected: boolean;
+  showEditBadge?: boolean;
+  badgePosition?: [number, number, number];
   onSelect: (surfaceId: string) => void;
+  onEditSurface?: (surfaceId: string) => void;
   onDropTile?: (surfaceId: string, tileId: string) => void;
 }
 
@@ -39,7 +44,10 @@ function CustomTiledMesh({
   assignment,
   catalogue,
   isSelected,
+  showEditBadge = false,
+  badgePosition = [0, 0, 0.05],
   onSelect,
+  onEditSurface,
 }: CustomTiledMeshProps) {
   const { canvas, texture, bumpCanvas, bumpTexture, material } = useMemo(() => {
     const c = document.createElement('canvas');
@@ -159,6 +167,23 @@ function CustomTiledMesh({
           <edgesGeometry args={[geometry]} />
           <lineBasicMaterial color="#2563eb" transparent opacity={0.65} />
         </lineSegments>
+      )}
+      {showEditBadge && (
+        <Html position={badgePosition} center zIndexRange={[10, 0]}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(surface.id);
+              onEditSurface?.(surface.id);
+            }}
+            title={`Edit tiles on ${surface.label}`}
+            data-testid={`custom-edit-surface-${surface.id}`}
+            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-black/55 text-white shadow-md backdrop-blur-sm transition-transform hover:scale-110 hover:bg-brand"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+        </Html>
       )}
     </mesh>
   );
@@ -303,7 +328,9 @@ interface CustomRoomShellProps {
   catalogue: TileSpec[];
   selectedSurfaceId: string | null;
   onSelectSurface: (surfaceId: string) => void;
+  onEditSurface?: (surfaceId: string) => void;
   showCeiling?: boolean;
+  showSurfaceBadges?: boolean;
 }
 
 export function CustomRoomShell({
@@ -313,7 +340,9 @@ export function CustomRoomShell({
   catalogue,
   selectedSurfaceId,
   onSelectSurface,
+  onEditSurface,
   showCeiling = false,
+  showSurfaceBadges = false,
 }: CustomRoomShellProps) {
   const floorSurface = surfaces.find((s) => s.id === 'floor');
   const ceilingSurface = surfaces.find((s) => s.id === 'ceiling');
@@ -358,7 +387,14 @@ export function CustomRoomShell({
           assignment={tileAssignments[floorSurface.id]}
           catalogue={catalogue}
           isSelected={selectedSurfaceId === floorSurface.id}
+          showEditBadge={showSurfaceBadges}
+          badgePosition={[
+            (bounds.minX + bounds.maxX) / 2,
+            -(bounds.minZ + bounds.maxZ) / 2,
+            0.08,
+          ]}
           onSelect={onSelectSurface}
+          onEditSurface={onEditSurface}
         />
       )}
 
@@ -419,7 +455,10 @@ export function CustomRoomShell({
               assignment={tileAssignments[wall.id]}
               catalogue={catalogue}
               isSelected={selectedSurfaceId === wall.id}
+              showEditBadge={showSurfaceBadges}
+              badgePosition={[0, 0, 0.08]}
               onSelect={onSelectSurface}
+              onEditSurface={onEditSurface}
             />
 
             {/* Architectural outer backing thickness */}

@@ -335,8 +335,10 @@ interface CustomSpaceCanvasProps {
   selectedSurfaceId: string | null;
   selectedAssetInstanceId: string | null;
   onSelectSurface: (surfaceId: string) => void;
+  onEditSurface?: (surfaceId: string) => void;
   onSelectAsset: (instanceId: string) => void;
   showCeiling?: boolean;
+  showSurfaceBadges?: boolean;
 }
 
 export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpaceCanvasProps>(
@@ -347,8 +349,10 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
       selectedSurfaceId,
       selectedAssetInstanceId,
       onSelectSurface,
+      onEditSurface,
       onSelectAsset,
       showCeiling = false,
+      showSurfaceBadges = false,
     },
     ref
   ) {
@@ -466,7 +470,9 @@ export const CustomSpaceCanvas = forwardRef<CustomSpaceCanvasHandle, CustomSpace
             catalogue={catalogue}
             selectedSurfaceId={selectedSurfaceId}
             onSelectSurface={onSelectSurface}
+            onEditSurface={onEditSurface}
             showCeiling={showCeiling || isWalkthrough}
+            showSurfaceBadges={showSurfaceBadges && !isWalkthrough}
           />
 
           <CustomAssetsLayer
