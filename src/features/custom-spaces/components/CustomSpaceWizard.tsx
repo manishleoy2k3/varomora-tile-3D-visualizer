@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Eye,
   Grid,
+  Home,
   Layers,
   Maximize2,
   Minimize2,
@@ -108,12 +109,13 @@ export function CustomSpaceWizard() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setStep(1)}
-            data-testid="back-to-2d-draft-btn"
+            onClick={closeCreateSpaces}
+            title="Back to Home"
+            data-testid="custom-home-btn"
             className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
           >
-            <PencilRuler className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">2D Floor Plan</span>
+            <Home className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Home</span>
           </button>
           <div>
             <h1 className="truncate text-xs font-semibold text-ink sm:text-sm">
@@ -334,20 +336,34 @@ export function CustomSpaceWizard() {
             )}
 
             {show2DPlan && (
-              <div className="absolute bottom-3 right-3 z-10 hidden h-56 w-64 shadow-xl md:block lg:h-64 lg:w-72">
-                <FloorPlan2D
-                  geometry={activeProject.roomGeometry}
-                  unit={activeProject.measurementUnit}
-                  selectedSurfaceId={selectedSurfaceId}
-                  selectedAssetInstanceId={selectedAssetInstanceId}
-                  assets={activeProject.assets}
-                  editableVertices={false}
-                  onSelectWall={(wallId) => selectWall(wallId)}
-                  onSelectAsset={(id) => selectAsset(id)}
-                  onMoveVertex={moveVertex}
-                  onAddVertexOnWall={addVertexOnWall}
-                  onRemoveVertex={removeVertex}
-                />
+              <div className="absolute bottom-3 right-3 z-10 hidden h-56 w-64 flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-xl md:flex lg:h-64 lg:w-72">
+                <div className="flex items-center justify-between border-b border-border/70 px-2.5 py-1.5">
+                  <span className="text-[11px] font-semibold text-ink">2D Floor Plan</span>
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    data-testid="back-to-2d-draft-btn"
+                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-ink hover:bg-surface-muted"
+                  >
+                    <PencilRuler className="h-3 w-3" />
+                    Edit 2D
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1">
+                  <FloorPlan2D
+                    geometry={activeProject.roomGeometry}
+                    unit={activeProject.measurementUnit}
+                    selectedSurfaceId={selectedSurfaceId}
+                    selectedAssetInstanceId={selectedAssetInstanceId}
+                    assets={activeProject.assets}
+                    editableVertices={false}
+                    onSelectWall={(wallId) => selectWall(wallId)}
+                    onSelectAsset={(id) => selectAsset(id)}
+                    onMoveVertex={moveVertex}
+                    onAddVertexOnWall={addVertexOnWall}
+                    onRemoveVertex={removeVertex}
+                  />
+                </div>
               </div>
             )}
           </div>
