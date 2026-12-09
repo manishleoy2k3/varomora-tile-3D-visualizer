@@ -8,6 +8,7 @@ import { useTileStore } from '../store/useTileStore';
 import type { RoomLayout } from '../types/room';
 import { BathroomFixtures } from './BathroomFixtures';
 import { RoomShell } from './RoomShell';
+import { ParkingEnvironment } from '../features/custom-spaces/three/ParkingEnvironment';
 
 function RoomLightingEnvironment() {
   const { gl, scene } = useThree();
@@ -220,6 +221,29 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         <pointLight color="#ffe2bd" position={[0.4, 2.3, 2.2]} intensity={4.0} distance={6} decay={2} />
 
         <RoomShell layout={layout} onLightmapProgress={handleLightmapProgress} />
+        {layout.id.startsWith('parking') && (
+          <ParkingEnvironment
+            roomGeometry={{
+              vertices: [
+                { id: 'v0', x: -layout.dimensions.width / 2, z: -layout.dimensions.depth / 2 },
+                { id: 'v1', x: layout.dimensions.width / 2, z: -layout.dimensions.depth / 2 },
+                { id: 'v2', x: layout.dimensions.width / 2, z: layout.dimensions.depth / 2 },
+                { id: 'v3', x: -layout.dimensions.width / 2, z: layout.dimensions.depth / 2 },
+              ],
+              wallSegments: [
+                {
+                  id: 'wall_back',
+                  startVertexId: 'v0',
+                  endVertexId: 'v1',
+                  heightM: layout.dimensions.height,
+                  thicknessM: 0.16,
+                  label: 'Back Wall',
+                },
+              ],
+              floorLevelM: 0,
+            }}
+          />
+        )}
         <BathroomFixtures key={layout.id} fixtures={layout.fixtures} onProgress={handleProgress} />
         <CameraSync layout={layout} controlsRef={controlsRef} />
         <CameraFlythrough
@@ -235,7 +259,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           enableDamping
           dampingFactor={0.08}
           minDistance={1.2}
-          maxDistance={12}
+          maxDistance={layout.id.startsWith('parking') ? 38 : 12}
           maxPolarAngle={Math.PI * 0.49}
         />
       </Canvas>

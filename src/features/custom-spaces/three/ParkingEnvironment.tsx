@@ -3,7 +3,7 @@ import { getPolygonBounds } from '../geometry/roomGeometry';
 import type { RoomGeometry } from '../types';
 
 interface ParkingEnvironmentProps {
-  roomGeometry: RoomGeometry;
+  roomGeometry: Pick<RoomGeometry, 'vertices' | 'wallSegments' | 'floorLevelM'>;
 }
 
 function Tree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {

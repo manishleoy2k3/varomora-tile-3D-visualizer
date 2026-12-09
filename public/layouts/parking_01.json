@@ -1,24 +1,23 @@
 {
   "id": "parking_01",
-  "name": "Covered Car Porch",
+  "name": "Courtyard House Parking",
   "dimensions": {
-    "width": 5.6,
-    "depth": 5.2,
-    "height": 2.9
+    "width": 9.0,
+    "depth": 7.5,
+    "height": 1.35
   },
-  "lightmap": "/lightmaps/parking_01_8k.webp",
   "camera": {
     "position": [
-      3.2,
-      2.85,
-      7.8
+      0.2,
+      6.2,
+      13.5
     ],
     "target": [
       0,
-      0.75,
-      2.4
+      1.2,
+      2.2
     ],
-    "fov": 44
+    "fov": 45
   },
   "cutawayWall": "wall_front",
   "surfaces": [
@@ -26,8 +25,8 @@
       "id": "floor",
       "label": "Floor",
       "size": [
-        5.6,
-        5.2
+        9.0,
+        7.5
       ],
       "defaultTileId": "varmora-travertine-beige"
     },
@@ -35,28 +34,28 @@
       "id": "wall_back",
       "label": "Back Wall",
       "size": [
-        5.6,
-        2.9
+        9.0,
+        1.35
       ],
-      "defaultTileId": "varmora-concrete-ash"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_left",
       "label": "Left Wall",
       "size": [
-        5.2,
-        2.9
+        7.5,
+        1.35
       ],
-      "defaultTileId": "varmora-pietra-grey"
+      "defaultTileId": "varmora-travertine-beige"
     },
     {
       "id": "wall_right",
       "label": "Right Wall",
       "size": [
-        5.2,
-        2.9
+        7.5,
+        1.35
       ],
-      "defaultTileId": "varmora-pietra-grey"
+      "defaultTileId": "varmora-travertine-beige"
     }
   ],
   "fixtures": [
@@ -64,13 +63,13 @@
       "id": "car",
       "model": "/library/parking/car_sedan_white_01.glb",
       "position": [
-        -0.25,
+        -2.1,
         0,
-        2.75
+        2.1
       ],
       "rotation": [
         0,
-        1.32,
+        1.57,
         0
       ]
     },
@@ -78,93 +77,9 @@
       "id": "wheel_stop",
       "model": "/library/parking/wheel_stop_concrete_01.glb",
       "position": [
-        -1.95,
+        -2.1,
         0,
-        2.35
-      ],
-      "rotation": [
-        0,
-        1.32,
-        0
-      ]
-    },
-    {
-      "id": "bollard_1",
-      "model": "/library/parking/parking_bollard_concrete_01.glb",
-      "position": [
-        -2.25,
-        0,
-        0.75
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "id": "bollard_2",
-      "model": "/library/parking/parking_bollard_concrete_01.glb",
-      "position": [
-        2.25,
-        0,
-        0.75
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "id": "drain",
-      "model": "/library/parking/floor_drain_01.glb",
-      "position": [
-        0,
-        0.002,
-        4.75
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "id": "light_1",
-      "model": "/library/parking/parking_light_gunmetal_01.glb",
-      "position": [
-        -1.5,
-        2.05,
-        0
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "id": "light_2",
-      "model": "/library/parking/parking_light_gunmetal_01.glb",
-      "position": [
-        1.5,
-        2.05,
-        0
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "id": "door",
-      "model": "/library/openings/door_flush_walnut_0900x2100_01.glb",
-      "position": [
-        0,
-        0,
-        0
+        1.2
       ],
       "rotation": [
         0,
