@@ -22,9 +22,9 @@ const NUMBER_WORDS: Record<string, number> = {
   nau: 9, no: 9,
   das: 10, dass: 10,
   gyarah: 11, gyara: 11,
-  barah: 12, bara: 12, baarah: 12, babai: 12, barai: 12,
+  barah: 12, bara: 12, baarah: 12, babai: 12, barai: 12, baba: 12,
   terah: 13, tera: 13,
-  chaudah: 14, chauda: 14, choudah: 14, chouda: 14, choudhar: 14, chaudhar: 14, choudhary: 14, chaudhary: 14,
+  chaudah: 14, chauda: 14, choudah: 14, chouda: 14, choudhar: 14, chaudhar: 14, choudhary: 14, chaudhary: 14, choda: 14, chawda: 14,
   pandrah: 15, pandra: 15,
   solah: 16, sola: 16,
   satrah: 17, satra: 17,
@@ -49,7 +49,7 @@ const DIMENSION_PAIR_REGEX = new RegExp(
 );
 
 const MISHEARD_PAIR_REGEX = new RegExp(
-  `\\b(babai|barai|barah|bara|baarah|das|dass|aath|chaudah|chauda|choudhar|chaudhar|pandrah|solah|bees)\\s+(choudhar|chaudhar|choudhary|chaudhary|chaudah|chauda|choudah|barah|bara|aath|das|pandrah|solah|bees)\\b`,
+  `\\b(baba|babai|barai|barah|bara|baarah|das|dass|aath|chaudah|chauda|choudhar|chaudhar|choda|chawda|pandrah|solah|bees)\\s+(choudhar|chaudhar|choudhary|chaudhary|chaudah|chauda|choudah|choda|chawda|barah|bara|aath|das|pandrah|solah|bees)\\b`,
   'gi'
 );
 
@@ -80,7 +80,8 @@ export function normalizeVoiceTranscript(raw: string): string {
     .replace(/\b(feet|foot|fit)\b/gi, 'ft')
     .replace(/\b(meters?|metres?|miter)\b/gi, 'm')
     .replace(/\b(marbel|marbal)\b/gi, 'marble')
-    .replace(/\b(tails|taile)\b/gi, 'tiles');
+    .replace(/\b(tails|taile)\b/gi, 'tiles')
+    .replace(/\b(kamod|kamode)\b/gi, 'commode');
 
   return text.replace(/\s+/g, ' ').trim();
 }

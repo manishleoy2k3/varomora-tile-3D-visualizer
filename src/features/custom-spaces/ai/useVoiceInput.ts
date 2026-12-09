@@ -43,23 +43,16 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
   const [interimTranscript, setInterimTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const silenceTimerRef = useRef<number | null>(null);
+  const isManualStopRef = useRef<boolean>(false);
   const lastIndexRef = useRef<number>(-1);
   const supported = getSpeechRecognition() !== null;
 
-  const clearSilenceTimer = useCallback(() => {
-    if (silenceTimerRef.current !== null) {
-      window.clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
-    }
-  }, []);
-
   const stopListening = useCallback(() => {
-    clearSilenceTimer();
+    isManualStopRef.current = true;
     recognitionRef.current?.stop();
     setInterimTranscript('');
     setIsListening(false);
-  }, [clearSilenceTimer]);
+  }, []);
 
   const startListening = useCallback(() => {
     const SpeechRec = getSpeechRecognition();
@@ -69,6 +62,7 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
     }
 
     setError(null);
+    isManualStopRef.current = false;
     lastIndexRef.current = -1;
     const recognition = new SpeechRec();
     recognition.continuous = true;
@@ -76,7 +70,6 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
     recognition.lang = 'en-IN';
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      clearSilenceTimer();
       let finalTranscript = '';
       let currentInterim = '';
       for (let i = Math.max(event.resultIndex, lastIndexRef.current + 1); i < event.results.length; i++) {
@@ -95,20 +88,28 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
           onTranscript(normalized);
         }
       }
-      // Auto-stop after 4s of silence so the user doesn't have to click Stop
-      silenceTimerRef.current = window.setTimeout(() => {
-        recognition.stop();
-        setInterimTranscript('');
-        setIsListening(false);
-      }, 4000);
     };
 
     recognition.onerror = (event: Event & { error?: string }) => {
+      if (event.error === 'no-speech' && !isManualStopRef.current) {
+        // Ignore browser no-speech timeout when user is speaking slowly; onend will restart
+        return;
+      }
+      isManualStopRef.current = true;
       setError(event.error === 'not-allowed' ? 'Microphone permission denied.' : 'Voice input error.');
       setIsListening(false);
     };
 
     recognition.onend = () => {
+      if (!isManualStopRef.current) {
+        lastIndexRef.current = -1;
+        try {
+          recognition.start();
+          return;
+        } catch {
+          // Fall through to stop if restart fails
+        }
+      }
       setInterimTranscript('');
       setIsListening(false);
     };
@@ -128,14 +129,15 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
 
   useEffect(() => {
     return () => {
-      clearSilenceTimer();
+      isManualStopRef.current = true;
       recognitionRef.current?.abort();
     };
-  }, [clearSilenceTimer]);
+  }, []);
 
   return {
     supported,
     isListening,
+    interimTranscript,
     error,
     toggleListening,
   };

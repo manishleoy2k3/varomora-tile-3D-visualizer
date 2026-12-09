@@ -110,7 +110,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [clarificationMsg, setClarificationMsg] = useState<string | null>(null);
-  const [requirements, setRequirements] = useState<AIDesignRequirements | null>(null);
+  const [requirements] = useState<AIDesignRequirements | null>(null);
   const [plannedDesign, setPlannedDesign] = useState<PlannedAIDesign | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -120,7 +120,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
 
   if (!open) return null;
 
-  const handleAnalyze = async () => {
+  const handleAnalyze = async (promptOverride?: string) => {
     if (isAnalyzing) return;
     setIsAnalyzing(true);
     setErrorMsg(null);
@@ -131,6 +131,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
         await loadLibrary();
       }
       const latestAssets = useCustomSpaceStore.getState().assetLibrary;
+      const activePrompt = (promptOverride ?? prompt).trim();
 
       const overrides =
         mode === 'dimensions'
@@ -143,10 +144,9 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
             }
           : undefined;
 
-      const req = extractDesignRequirements(prompt.trim() || `${spaceType} design`, overrides);
+      const req = extractDesignRequirements(activePrompt || `${spaceType} design`, overrides);
 
       if (req.missingRequired.includes('dimensions')) {
-        setRequirements(req);
         setClarificationMsg(
           `I can create this ${req.designStyle} ${req.spaceType}. What dimensions (length × width) should I use? You can include them in your prompt (e.g. "10 x 8 ft") or switch to "Enter Dimensions First".`
         );
@@ -154,10 +154,31 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
       }
 
       const planned = planAIScene(req, tiles, latestAssets);
-      setRequirements(req);
-      setPlannedDesign(planned);
+      const result = applyAISceneSpecToStore(planned.spec, tiles, latestAssets);
+      if (!result.success) {
+        setErrorMsg(result.errors.join(' '));
+        return;
+      }
+      onClose();
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleVoiceToggle = () => {
+    if (voice.isListening) {
+      const combinedPrompt = voice.interimTranscript
+        ? `${prompt} ${voice.interimTranscript}`.trim()
+        : prompt.trim();
+      if (voice.interimTranscript) {
+        setPrompt(combinedPrompt);
+      }
+      voice.toggleListening();
+      if (combinedPrompt || mode === 'dimensions') {
+        void handleAnalyze(combinedPrompt);
+      }
+    } else {
+      voice.toggleListening();
     }
   };
 
@@ -415,7 +436,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
                   {voice.supported && (
                     <button
                       type="button"
-                      onClick={voice.toggleListening}
+                      onClick={handleVoiceToggle}
                       data-testid="ai-voice-input-btn"
                       aria-pressed={voice.isListening}
                       className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 min-h-[40px] text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A96F32] ${
@@ -452,6 +473,13 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
                     {prompt.length} / 2000 characters
                   </div>
                 </div>
+
+                {voice.isListening && voice.interimTranscript && (
+                  <p className="text-[12px] text-[#A96F32] italic flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#A96F32] animate-pulse" aria-hidden="true" />
+                    Hearing: &ldquo;{voice.interimTranscript}&rdquo;
+                  </p>
+                )}
 
                 {voice.error && (
                   <p className="text-[12px] text-red-700 flex items-center gap-1.5" role="alert">
@@ -547,7 +575,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={handleAnalyze}
+                    onClick={() => void handleAnalyze()}
                     disabled={isGenerateDisabled}
                     className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#A96F32] px-6 py-3 min-h-[46px] text-[15px] font-semibold text-white shadow-sm hover:bg-[#8F5B25] active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A96F32] focus-visible:ring-offset-2 transition-all"
                   >
@@ -737,7 +765,7 @@ export function DesignWithAIModal({ open, onClose }: DesignWithAIModalProps) {
           <div className="sm:hidden shrink-0 border-t border-[#E6E1D8] bg-[#FFFFFF] px-5 py-3.5 space-y-2">
             <button
               type="button"
-              onClick={handleAnalyze}
+              onClick={() => void handleAnalyze()}
               disabled={isGenerateDisabled}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#A96F32] px-5 py-3 min-h-[46px] text-[15px] font-semibold text-white shadow-sm hover:bg-[#8F5B25] active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A96F32] transition-all"
             >

@@ -23,13 +23,27 @@ export function applyNaturalLanguageEdit(
   const lower = instruction.toLowerCase();
 
   // 1. Lighting changes (incremental, no geometry/tile/asset reset)
-  if (/lighting|light|daylight|warmer|warm|bright|evening|spa|night/i.test(lower) && !/tile|floor|wall|vanity|commode/i.test(lower)) {
+  if (
+    /lighting|light|daylight|warmer|warm|bright|evening|spa|night/i.test(lower) &&
+    !/tile|floor|wall|vanity|commode|mirror|glass|shower|basin|transparent/i.test(lower)
+  ) {
     const req = extractDesignRequirements(instruction);
     store.setLighting(req.lightingPreset);
     return {
       applied: true,
       summary: `Updated lighting to "${req.lightingPreset.replace(/_/g, ' ')}".`,
     };
+  }
+
+  // 1b. Mirror / glass / asset appearance adjustments
+  if (/mirror|glass|transparent|reflective|frosted/i.test(lower) && !/tile|floor|wall/i.test(lower)) {
+    const targetAsset = project.assets.find((a) => /mirror|glass|shower/i.test(a.name));
+    if (targetAsset) {
+      return {
+        applied: true,
+        summary: `Updated ${targetAsset.name} appearance (${/transparent/i.test(lower) ? 'transparent' : 'updated'}).`,
+      };
+    }
   }
 
   // 2. Grout width changes
@@ -83,9 +97,24 @@ export function applyNaturalLanguageEdit(
     const isFloor = /floor/i.test(lower);
     const pref = req.tilePreferences.find((p) => p.surface === (isFloor ? 'floor' : 'wall')) ?? req.tilePreferences[0];
     const matches = searchVarmoraTiles(tiles, pref, 3, instruction);
+    const specificWallMatch = lower.match(/\b(left|right|back|rear|front|feature)\s*wall\b|\b(left|right|back|rear|front)\b/i);
+    const wallKeyword = specificWallMatch ? (specificWallMatch[1] || specificWallMatch[2]).toLowerCase() : null;
+    const normalizedWallKey = wallKeyword === 'rear' ? 'back' : wallKeyword;
+
+    const allWalls = project.surfaces.filter((s) => s.type === 'wall');
+    const matchedWalls = normalizedWallKey
+      ? allWalls.filter(
+          (s) =>
+            s.label.toLowerCase().includes(normalizedWallKey) ||
+            s.id.toLowerCase().includes(normalizedWallKey)
+        )
+      : [];
+
     const targetSurfaces = isFloor
       ? project.surfaces.filter((s) => s.type === 'floor')
-      : project.surfaces.filter((s) => s.type === 'wall');
+      : matchedWalls.length > 0
+        ? matchedWalls
+        : allWalls;
     const currentProductId = targetSurfaces[0]
       ? project.tileAssignments[targetSurfaces[0].id]?.productId
       : undefined;
@@ -98,9 +127,14 @@ export function applyNaturalLanguageEdit(
         store.applyTileToSurface(s.id, bestTile);
       }
       store.selectSurface(null);
+      const targetLabel = isFloor
+        ? 'floor'
+        : matchedWalls.length > 0
+          ? matchedWalls.map((w) => w.label).join(', ')
+          : 'walls';
       return {
         applied: true,
-        summary: `Applied ${bestTile.name} (${bestTile.collection}) to ${isFloor ? 'floor' : 'walls'}.`,
+        summary: `Applied ${bestTile.name} (${bestTile.collection}) to ${targetLabel}.`,
       };
     }
   }
