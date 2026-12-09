@@ -229,6 +229,7 @@ export function applyAISceneSpecToStore(
   const heightM = toMeters(spec.room.height, unit);
 
   // 1. Create the real editable project in useCustomSpaceStore
+  store.openCreateSpaces();
   store.startSpaceWithCategory(spec.project.spaceType);
   store.setProjectName(spec.project.name);
   store.setMeasurementUnit(unit);

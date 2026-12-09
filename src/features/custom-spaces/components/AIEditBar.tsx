@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import { Sparkles, Send } from 'lucide-react';
+import { Mic, MicOff, Sparkles, Send } from 'lucide-react';
 import { useTileStore } from '../../../store/useTileStore';
 import { applyNaturalLanguageEdit } from '../ai/sceneEditorAI';
+import { useVoiceInput } from '../ai/useVoiceInput';
 
 export function AIEditBar() {
   const tiles = useTileStore((s) => s.catalogue);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const voice = useVoiceInput((transcript) => {
+    setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +38,21 @@ export function AIEditBar() {
           data-testid="ai-edit-input"
           className="flex-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-amber-500 focus:outline-none"
         />
+        {voice.supported && (
+          <button
+            type="button"
+            onClick={voice.toggleListening}
+            data-testid="ai-edit-voice-btn"
+            title={voice.isListening ? 'Stop listening' : 'Speak edit command'}
+            className={`inline-flex items-center justify-center rounded-lg border p-1.5 transition ${
+              voice.isListening
+                ? 'border-red-500 bg-red-500/15 text-red-600 animate-pulse'
+                : 'border-border bg-surface text-ink hover:bg-surface-muted'
+            }`}
+          >
+            {voice.isListening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+          </button>
+        )}
         <button
           type="submit"
           disabled={!input.trim()}

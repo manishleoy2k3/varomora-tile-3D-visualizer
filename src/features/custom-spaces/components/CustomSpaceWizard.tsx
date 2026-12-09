@@ -273,6 +273,17 @@ export function CustomSpaceWizard() {
               >
                 Edit 2D Shape
               </button>
+              {step === 2 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  data-testid="step2-next-build-3d-btn"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-hover transition"
+                >
+                  Next: Build 3D Space
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() =>

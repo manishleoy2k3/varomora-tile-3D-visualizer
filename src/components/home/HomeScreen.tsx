@@ -1,4 +1,6 @@
-import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Sparkles } from 'lucide-react';
+import { DesignWithAIModal } from '../../features/custom-spaces/components/DesignWithAIModal';
 import { useCustomSpaceStore } from '../../features/custom-spaces/store/useCustomSpaceStore';
 import { useTileStore } from '../../store/useTileStore';
 import type { RoomCardItem } from '../../types/room';
@@ -75,6 +77,12 @@ export function HomeScreen() {
   const loadCatalogue = useTileStore((s) => s.loadCatalogue);
   const loadAvailableLayouts = useTileStore((s) => s.loadAvailableLayouts);
   const openCreateSpaces = useCustomSpaceStore((s) => s.openCreateSpaces);
+  const [aiOpen, setAiOpen] = useState(false);
+
+  const handleOpenAI = () => {
+    void loadCatalogue();
+    setAiOpen(true);
+  };
 
   const handleOpenRoom = async (card: RoomCardItem) => {
     if (card.id === 'custom-room') {
@@ -94,9 +102,20 @@ export function HomeScreen() {
   return (
     <div className="flex-1 w-full bg-gradient-to-br from-emerald-50/80 via-teal-50/60 to-sky-100/70 pb-24">
       <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-      <div className="mb-4 flex items-baseline justify-between sm:mb-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
         <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-2xl">Home</h1>
+        <button
+          type="button"
+          onClick={handleOpenAI}
+          data-testid="home-design-with-ai-btn"
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-black shadow-sm hover:bg-amber-400 transition sm:text-sm"
+        >
+          <Sparkles className="h-4 w-4" />
+          Design with AI
+        </button>
       </div>
+
+      <DesignWithAIModal open={aiOpen} onClose={() => setAiOpen(false)} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {ROOM_CARDS.map((card) => {

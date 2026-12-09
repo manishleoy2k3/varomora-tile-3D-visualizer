@@ -19,15 +19,23 @@ function getHexLuminance(hex: string): number {
 export function searchVarmoraTiles(
   tiles: TileSpec[],
   pref: TilePreference,
-  limit = 3
+  limit = 3,
+  rawPrompt = ''
 ): TileMatchResult[] {
   if (!tiles.length) return [];
+
+  const promptLower = rawPrompt.toLowerCase();
 
   const scored: TileMatchResult[] = tiles.map((tile) => {
     let score = 0;
     const reasons: string[] = [];
     const haystack = `${tile.id} ${tile.name} ${tile.collection} ${tile.finish}`.toLowerCase();
     const lum = getHexLuminance(tile.baseColorHex);
+
+    if (promptLower && (promptLower.includes(tile.name.toLowerCase()) || promptLower.includes(tile.id.toLowerCase()))) {
+      score += 100;
+      reasons.push(`Exact match "${tile.name}"`);
+    }
 
     for (const color of pref.colorKeywords) {
       if (haystack.includes(color.toLowerCase())) {

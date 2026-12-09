@@ -82,15 +82,22 @@ export function applyNaturalLanguageEdit(
     const req = extractDesignRequirements(instruction);
     const isFloor = /floor/i.test(lower);
     const pref = req.tilePreferences.find((p) => p.surface === (isFloor ? 'floor' : 'wall')) ?? req.tilePreferences[0];
-    const matches = searchVarmoraTiles(tiles, pref, 1);
-    const bestTile = matches[0]?.tile;
-    if (bestTile) {
-      const targetSurfaces = isFloor
-        ? project.surfaces.filter((s) => s.type === 'floor')
-        : project.surfaces.filter((s) => s.type === 'wall');
+    const matches = searchVarmoraTiles(tiles, pref, 3, instruction);
+    const targetSurfaces = isFloor
+      ? project.surfaces.filter((s) => s.type === 'floor')
+      : project.surfaces.filter((s) => s.type === 'wall');
+    const currentProductId = targetSurfaces[0]
+      ? project.tileAssignments[targetSurfaces[0].id]?.productId
+      : undefined;
+    const bestTile =
+      matches[0]?.tile.id === currentProductId && matches[1]?.tile
+        ? matches[1].tile
+        : matches[0]?.tile;
+    if (bestTile && targetSurfaces.length > 0) {
       for (const s of targetSurfaces) {
         store.applyTileToSurface(s.id, bestTile);
       }
+      store.selectSurface(null);
       return {
         applied: true,
         summary: `Applied ${bestTile.name} (${bestTile.collection}) to ${isFloor ? 'floor' : 'walls'}.`,

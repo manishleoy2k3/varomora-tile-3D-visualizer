@@ -13,6 +13,19 @@
 
   --color-border: #e5e2dc;
 
+  /* Varmora AI Studio tokens */
+  --ai-bg-ivory: #f7f5f0;
+  --ai-bg-modal: #ffffff;
+  --ai-bg-stone: #f0ede6;
+  --ai-ink-primary: #292b2d;
+  --ai-ink-secondary: #77746e;
+  --ai-accent-bronze: #a96f32;
+  --ai-accent-bronze-hover: #8f5b25;
+  --ai-accent-champagne: #d6b477;
+  --ai-bg-highlight: #f5ebdd;
+  --ai-border: #e6e1d8;
+  --ai-font-studio: 'Plus Jakarta Sans', var(--font-sans);
+
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --radius-card: 16px;

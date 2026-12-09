@@ -8,10 +8,10 @@ import type {
 } from './types';
 
 const SPACE_KEYWORDS: { type: SpaceCategory; patterns: RegExp[] }[] = [
-  { type: 'bathroom', patterns: [/\bbathroom\b/i, /\bwashroom\b/i, /\btoilet\b/i, /\brestroom\b/i, /\bshower\b/i] },
-  { type: 'bedroom', patterns: [/\bbedroom\b/i, /\bmaster suite\b/i, /\bguest room\b/i] },
+  { type: 'bathroom', patterns: [/\bbathroom\b/i, /\bwashroom\b/i, /\btoilet\b/i, /\brestroom\b/i, /\bshower\b/i, /\bsnanghar\b/i, /\bcommode\b/i, /\bwash\s*basin\b/i] },
+  { type: 'bedroom', patterns: [/\bbedroom\b/i, /\bmaster suite\b/i, /\bguest room\b/i, /\bkamra\b/i] },
   { type: 'living', patterns: [/\bliving room\b/i, /\blounge\b/i, /\bdrawing room\b/i, /\bhall\b/i] },
-  { type: 'kitchen', patterns: [/\bkitchen\b/i, /\bkitchenette\b/i, /\bmodular kitchen\b/i] },
+  { type: 'kitchen', patterns: [/\bkitchen\b/i, /\bkitchenette\b/i, /\bmodular kitchen\b/i, /\brasoi\b/i] },
   { type: 'elevation', patterns: [/\belevation\b/i, /\bfacade\b/i, /\bexterior\b/i, /\bhouse front\b/i] },
   { type: 'parking', patterns: [/\bparking\b/i, /\bgarage\b/i, /\bcarport\b/i, /\bdriveway\b/i] },
   { type: 'balcony', patterns: [/\bbalcony\b/i, /\bterrace\b/i, /\bpatio\b/i, /\bdeck\b/i] },
