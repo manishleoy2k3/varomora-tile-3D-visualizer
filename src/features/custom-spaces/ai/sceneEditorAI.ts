@@ -1,0 +1,145 @@
+import type { TileSpec } from '../../../types/tile';
+import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
+import { toMeters } from '../utils/units';
+import { searchLibraryAssets } from './assetIntelligence';
+import { searchVarmoraTiles } from './catalogueIntelligence';
+import { extractDesignRequirements } from './requirementExtractor';
+
+export interface AIEditResult {
+  applied: boolean;
+  summary: string;
+}
+
+export function applyNaturalLanguageEdit(
+  instruction: string,
+  tiles: TileSpec[]
+): AIEditResult {
+  const store = useCustomSpaceStore.getState();
+  const project = store.activeProject;
+  if (!project) {
+    return { applied: false, summary: 'No active project to edit.' };
+  }
+
+  const lower = instruction.toLowerCase();
+
+  // 1. Lighting changes (incremental, no geometry/tile/asset reset)
+  if (/lighting|light|daylight|warmer|warm|bright|evening|spa|night/i.test(lower) && !/tile|floor|wall|vanity|commode/i.test(lower)) {
+    const req = extractDesignRequirements(instruction);
+    store.setLighting(req.lightingPreset);
+    return {
+      applied: true,
+      summary: `Updated lighting to "${req.lightingPreset.replace(/_/g, ' ')}".`,
+    };
+  }
+
+  // 2. Grout width changes
+  if (/grout/i.test(lower)) {
+    const thinner = /thin|smaller|narrow/i.test(lower);
+    const wider = /thick|wider|large/i.test(lower);
+    const nextGrout = thinner ? 1.5 : wider ? 5 : 3;
+    for (const surf of project.surfaces) {
+      store.updateTileAssignment(surf.id, { groutWidthMm: nextGrout });
+    }
+    return {
+      applied: true,
+      summary: `Updated grout width to ${nextGrout} mm across surfaces.`,
+    };
+  }
+
+  // 3. Tile rotation
+  if (/rotate/i.test(lower) && /tile|floor|wall/i.test(lower)) {
+    const degMatch = lower.match(/(\d+)\s*(?:deg|degree)/);
+    const delta = degMatch ? parseInt(degMatch[1], 10) : 90;
+    const targetFloor = /floor/i.test(lower);
+    const targets = project.surfaces.filter((s) => (targetFloor ? s.type === 'floor' : s.type === 'wall'));
+    for (const s of targets) {
+      const current = project.tileAssignments[s.id]?.rotationDeg ?? 0;
+      store.updateTileAssignment(s.id, { rotationDeg: (current + delta) % 360 });
+    }
+    return {
+      applied: true,
+      summary: `Rotated ${targetFloor ? 'floor' : 'wall'} tiles by ${delta}°.`,
+    };
+  }
+
+  // 4. Pattern change
+  if (/herringbone|chevron|brick|book[- ]?match|diagonal|straight/i.test(lower)) {
+    const req = extractDesignRequirements(instruction);
+    const pattern = req.tilePreferences[0]?.pattern ?? 'herringbone';
+    const targetFloor = /floor/i.test(lower);
+    const targets = project.surfaces.filter((s) => (targetFloor ? s.type === 'floor' : s.type === 'wall'));
+    if (targets[0]) {
+      store.updateTileAssignment(targets[0].id, { patternType: pattern });
+      return {
+        applied: true,
+        summary: `Changed ${targets[0].label} pattern to ${pattern.replace(/_/g, ' ')}.`,
+      };
+    }
+  }
+
+  // 5. Tile replacement
+  if (/tile|marble|wood|stone|floor|wall/i.test(lower) && /change|replace|use|make|apply/i.test(lower)) {
+    const req = extractDesignRequirements(instruction);
+    const isFloor = /floor/i.test(lower);
+    const pref = req.tilePreferences.find((p) => p.surface === (isFloor ? 'floor' : 'wall')) ?? req.tilePreferences[0];
+    const matches = searchVarmoraTiles(tiles, pref, 1);
+    const bestTile = matches[0]?.tile;
+    if (bestTile) {
+      const targetSurfaces = isFloor
+        ? project.surfaces.filter((s) => s.type === 'floor')
+        : project.surfaces.filter((s) => s.type === 'wall');
+      for (const s of targetSurfaces) {
+        store.applyTileToSurface(s.id, bestTile);
+      }
+      return {
+        applied: true,
+        summary: `Applied ${bestTile.name} (${bestTile.collection}) to ${isFloor ? 'floor' : 'walls'}.`,
+      };
+    }
+  }
+
+  // 6. Move asset
+  if (/move|shift/i.test(lower)) {
+    const distMatch = lower.match(/(\d+(?:\.\d+)?)\s*(ft|feet|foot|m|cm)/i);
+    const distM = distMatch
+      ? toMeters(parseFloat(distMatch[1]), distMatch[2].startsWith('m') ? 'm' : 'ft_in')
+      : 0.3;
+    const dx = /left/i.test(lower) ? -distM : /right/i.test(lower) ? distM : 0;
+    const dz = /forward|front/i.test(lower) ? distM : /back/i.test(lower) ? -distM : 0;
+
+    const targetAsset = project.assets.find((a) =>
+      lower.includes(a.category.toLowerCase()) || lower.includes(a.name.toLowerCase().split(' ')[0])
+    );
+    if (targetAsset) {
+      const [x, y, z] = targetAsset.position;
+      store.updateAssetTransform(targetAsset.instanceId, {
+        position: [x + dx, y, z + dz],
+      });
+      return {
+        applied: true,
+        summary: `Moved ${targetAsset.name}.`,
+      };
+    }
+  }
+
+  // 7. Add asset
+  if (/add|place/i.test(lower)) {
+    const req = extractDesignRequirements(instruction, { spaceType: project.spaceType });
+    const firstReq = req.requestedAssets[0];
+    if (firstReq) {
+      const libAsset = searchLibraryAssets(store.assetLibrary, firstReq, project.spaceType);
+      if (libAsset) {
+        store.addAssetFromLibrary(libAsset);
+        return {
+          applied: true,
+          summary: `Added ${libAsset.id.replace(/_/g, ' ')} to the room.`,
+        };
+      }
+    }
+  }
+
+  return {
+    applied: false,
+    summary: 'Could not interpret that edit. Try "Change floor tile to white marble", "Make lighting warmer", or "Rotate floor tiles 90 degrees".',
+  };
+}

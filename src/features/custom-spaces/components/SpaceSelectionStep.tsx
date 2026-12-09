@@ -1,8 +1,10 @@
-import { FolderOpen, Layers, Sparkles, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { FolderOpen, Layers, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { SPACE_PRESETS } from '../constants/spaces';
 import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
 import type { SpaceCategory } from '../types';
 import { formatLength } from '../utils/units';
+import { DesignWithAIModal } from './DesignWithAIModal';
 
 export function SpaceSelectionStep({
   onSelectCategory,
@@ -14,6 +16,7 @@ export function SpaceSelectionStep({
   const savedProjects = useCustomSpaceStore((s) => s.savedProjects);
   const openSavedCustomProject = useCustomSpaceStore((s) => s.openSavedCustomProject);
   const deleteSavedCustomProject = useCustomSpaceStore((s) => s.deleteSavedCustomProject);
+  const [aiOpen, setAiOpen] = useState(false);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -30,15 +33,28 @@ export function SpaceSelectionStep({
             Choose any interior or exterior space. You can customize dimensions, tiles, and 3D assets from any category.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onBackHome}
-          data-testid="custom-space-back-home"
-          className="rounded-xl border border-border bg-surface-elevated px-3.5 py-2 text-xs font-medium text-ink shadow-sm hover:bg-surface-muted"
-        >
-          Back to Home
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+            data-testid="design-with-ai-btn"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-black shadow-sm hover:bg-amber-400 transition"
+          >
+            <Wand2 className="h-4 w-4" />
+            Design with AI
+          </button>
+          <button
+            type="button"
+            onClick={onBackHome}
+            data-testid="custom-space-back-home"
+            className="rounded-xl border border-border bg-surface-elevated px-3.5 py-2 text-xs font-medium text-ink shadow-sm hover:bg-surface-muted"
+          >
+            Back to Home
+          </button>
+        </div>
       </div>
+
+      <DesignWithAIModal open={aiOpen} onClose={() => setAiOpen(false)} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {SPACE_PRESETS.map((preset) => (

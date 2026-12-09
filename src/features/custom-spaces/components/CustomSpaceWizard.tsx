@@ -22,6 +22,7 @@ import { useCustomSpaceStore } from '../store/useCustomSpaceStore';
 import type { CustomSpaceCanvasHandle } from '../three/CustomSpaceCanvas';
 import type { WizardStep } from '../types';
 import { formatArea, formatLength } from '../utils/units';
+import { AIEditBar } from './AIEditBar';
 import { AssetBrowserPanel } from './AssetBrowserPanel';
 import { DimensionWizardPanel } from './DimensionWizardPanel';
 import { FloorPlan2D } from './FloorPlan2D';
@@ -221,6 +222,8 @@ export function CustomSpaceWizard() {
           </button>
         </div>
       </header>
+
+      <AIEditBar />
 
       {/* Main Workspace: Collapsible Left Panel + Center 3D Viewport */}
       <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
