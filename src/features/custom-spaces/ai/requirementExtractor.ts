@@ -292,15 +292,55 @@ function extractRequestedAssets(prompt: string, spaceType: SpaceCategory): Asset
       );
     }
   } else if (spaceType === 'bedroom') {
-    requests.push({ role: 'bed', keywords: ['bed'] });
-    if (/wardrobe|closet/i.test(prompt)) requests.push({ role: 'wardrobe', keywords: ['wardrobe'] });
-    if (/nightstand|side table/i.test(prompt)) requests.push({ role: 'nightstand', keywords: ['nightstand', 'side'] });
+    requests.push(
+      { role: 'bed', keywords: ['bed', 'king'] },
+      { role: 'nightstand_left', keywords: ['bedside', 'oak'] },
+      { role: 'nightstand_right', keywords: ['bedside', 'oak'] },
+      { role: 'wardrobe', keywords: ['wardrobe', 'sliding'] },
+      { role: 'floor_lamp', keywords: ['floor_lamp', 'brass'] }
+    );
   } else if (spaceType === 'living') {
-    requests.push({ role: 'sofa', keywords: ['sofa'] });
-    if (/table|coffee/i.test(prompt)) requests.push({ role: 'coffee_table', keywords: ['table'] });
-    if (/tv|television/i.test(prompt)) requests.push({ role: 'tv_unit', keywords: ['tv'] });
+    requests.push(
+      { role: 'sofa', keywords: ['sofa', '3seat'] },
+      { role: 'armchair', keywords: ['armchair', 'cream'] },
+      { role: 'coffee_table', keywords: ['coffee_table', 'marble'] },
+      { role: 'tv_unit', keywords: ['tv_unit', 'wenge'] },
+      { role: 'shelving_unit', keywords: ['shelving_unit', 'oak'] }
+    );
   } else if (spaceType === 'kitchen') {
-    requests.push({ role: 'kitchen_counter', keywords: ['counter', 'cabinet'] });
+    requests.push(
+      { role: 'fridge', keywords: ['fridge', 'freezer'] },
+      { role: 'kitchen_base_left', keywords: ['cabinet_base', 'oak', 'drawer'] },
+      { role: 'kitchen_base_center', keywords: ['cabinet_base', 'white', '900'] },
+      { role: 'dishwasher', keywords: ['dishwasher'] },
+      { role: 'kitchen_base_right', keywords: ['cabinet_base', 'white', '600'] },
+      { role: 'worktop', keywords: ['worktop', 'calacatta'] },
+      { role: 'kitchen_hob', keywords: ['hob', 'induction'] },
+      { role: 'chimney_hood', keywords: ['chimney', 'hood'] },
+      { role: 'kitchen_sink', keywords: ['sink', 'undermount', 'single'] },
+      { role: 'kitchen_tap', keywords: ['tap', 'pullout'] },
+      { role: 'kitchen_wall_left', keywords: ['cabinet_wall', 'white', '900'] },
+      { role: 'kitchen_wall_right', keywords: ['cabinet_wall', 'white', '600'] }
+    );
+  } else if (spaceType === 'elevation') {
+    requests.push(
+      { role: 'entrance_door', keywords: ['entrance_door', 'gunmetal'] },
+      { role: 'elev_window_left', keywords: ['elev_window', 'black'] },
+      { role: 'elev_window_right', keywords: ['elev_window', 'black'] },
+      { role: 'facade_column_left', keywords: ['facade_column', 'concrete'] },
+      { role: 'facade_column_right', keywords: ['facade_column', 'concrete'] },
+      { role: 'facade_light_left', keywords: ['facade_wall_light', 'light'] },
+      { role: 'facade_light_right', keywords: ['facade_wall_light', 'light'] }
+    );
+  } else if (spaceType === 'parking') {
+    requests.push(
+      { role: 'car', keywords: ['car', 'sedan'] },
+      { role: 'wheel_stop', keywords: ['wheel_stop', 'concrete'] },
+      { role: 'bollard_left', keywords: ['parking_bollard', 'black'] },
+      { role: 'bollard_right', keywords: ['parking_bollard', 'black'] },
+      { role: 'parking_light', keywords: ['parking_light', 'gunmetal'] },
+      { role: 'floor_drain', keywords: ['floor_drain'] }
+    );
   }
 
   return requests;

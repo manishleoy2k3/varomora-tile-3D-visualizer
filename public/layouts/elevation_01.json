@@ -2,7 +2,7 @@
   "id": "elevation_01",
   "name": "Modern Exterior Facade",
   "dimensions": {
-    "width": 5.0,
+    "width": 5,
     "depth": 2.6,
     "height": 3.1
   },
@@ -10,7 +10,7 @@
   "camera": {
     "position": [
       2.8,
-      2.0,
+      2,
       6.2
     ],
     "target": [
@@ -26,7 +26,7 @@
       "id": "floor",
       "label": "Porch Floor",
       "size": [
-        5.0,
+        5,
         2.6
       ],
       "defaultTileId": "varmora-pietra-grey"
@@ -35,7 +35,7 @@
       "id": "wall_back",
       "label": "Facade Wall",
       "size": [
-        5.0,
+        5,
         3.1
       ],
       "defaultTileId": "varmora-travertine-beige"
@@ -134,7 +134,7 @@
       "id": "wall_light_l",
       "model": "/library/elevation/facade_wall_light_01.glb",
       "position": [
-        -1.02,
+        -2.65,
         2.1,
         0
       ],
@@ -148,7 +148,7 @@
       "id": "wall_light_r",
       "model": "/library/elevation/facade_wall_light_01.glb",
       "position": [
-        1.02,
+        2.65,
         2.1,
         0
       ],

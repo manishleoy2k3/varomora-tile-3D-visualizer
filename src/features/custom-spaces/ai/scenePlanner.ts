@@ -124,20 +124,20 @@ export function planAIScene(
     let rotY = 0;
 
     if (assetReq.role === 'vanity') {
-      // Against back/north wall (z = -halfL + sz/2)
-      pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.02 };
+      // Against back/north wall, shifted left to leave room for other fixtures
+      pos = { x: -Math.max(0.35, halfW * 0.35), y: 0, z: -halfL + sz / 2 + 0.02 };
       rotY = 0;
     } else if (assetReq.role === 'mirror') {
-      // Aligned above vanity on back wall
-      pos = { x: 0, y: 1.15, z: -halfL + 0.04 };
+      // Aligned directly above vanity on back wall
+      pos = { x: -Math.max(0.35, halfW * 0.35), y: 1.15, z: -halfL + 0.04 };
       rotY = 0;
     } else if (assetReq.role === 'shower_enclosure') {
-      // Corner placement (right-back corner)
-      pos = { x: halfW - sx / 2 - 0.05, y: 0, z: -halfL + sz / 2 + 0.05 };
-      rotY = 0;
+      // Front-right corner placement, well clear of the vanity
+      pos = { x: halfW - sx / 2 - 0.05, y: 0, z: halfL - sz / 2 - 0.05 };
+      rotY = Math.PI;
     } else if (assetReq.role === 'commode') {
-      // Left wall, away from shower
-      pos = { x: -halfW + sz / 2 + 0.05, y: 0, z: 0.2 };
+      // Flush against left wall, away from vanity and shower
+      pos = { x: -halfW + sz / 2, y: 0, z: 0.35 };
       rotY = Math.PI / 2;
     } else if (assetReq.role === 'bathtub') {
       pos = { x: halfW - sx / 2 - 0.08, y: 0, z: halfL - sz / 2 - 0.2 };
@@ -145,8 +145,107 @@ export function planAIScene(
     } else if (assetReq.role === 'bed') {
       pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.05 };
       rotY = 0;
+    } else if (assetReq.role === 'nightstand_left' || assetReq.role === 'nightstand') {
+      pos = { x: -1.2, y: 0, z: -halfL + sz / 2 + 0.05 };
+      rotY = 0;
+    } else if (assetReq.role === 'nightstand_right') {
+      pos = { x: 1.2, y: 0, z: -halfL + sz / 2 + 0.05 };
+      rotY = 0;
+    } else if (assetReq.role === 'wardrobe') {
+      pos = { x: -halfW + sz / 2 + 0.05, y: 0, z: 0.2 };
+      rotY = Math.PI / 2;
+    } else if (assetReq.role === 'floor_lamp') {
+      pos = { x: halfW - sx / 2 - 0.15, y: 0, z: -halfL + sz / 2 + 0.15 };
+      rotY = 0;
     } else if (assetReq.role === 'sofa') {
-      pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.3 };
+      pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.25 };
+      rotY = 0;
+    } else if (assetReq.role === 'coffee_table') {
+      pos = { x: 0, y: 0, z: -halfL + 1.85 };
+      rotY = 0;
+    } else if (assetReq.role === 'armchair') {
+      pos = { x: halfW - sx / 2 - 0.35, y: 0, z: -halfL + 1.5 };
+      rotY = -Math.PI / 3;
+    } else if (assetReq.role === 'tv_unit') {
+      pos = { x: 0, y: 0, z: halfL - sz / 2 - 0.15 };
+      rotY = Math.PI;
+    } else if (assetReq.role === 'shelving_unit') {
+      pos = { x: -halfW + sz / 2 + 0.1, y: 0, z: 0 };
+      rotY = Math.PI / 2;
+    } else if (assetReq.role === 'fridge') {
+      pos = { x: -Math.min(1.25, halfW - sx / 2 - 0.05), y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_base_left') {
+      pos = { x: -0.62, y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_base_center') {
+      pos = { x: 0.13, y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'dishwasher') {
+      pos = { x: 0.88, y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_base_right') {
+      pos = { x: Math.min(1.48, halfW - sx / 2 - 0.05), y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'worktop') {
+      pos = { x: 0.35, y: 0.72, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_hob') {
+      pos = { x: -0.2, y: 0.762, z: -halfL + sz / 2 + 0.06 };
+      rotY = 0;
+    } else if (assetReq.role === 'chimney_hood') {
+      pos = { x: -0.2, y: 1.45, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_sink') {
+      pos = { x: 0.85, y: 0.762, z: -halfL + sz / 2 + 0.1 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_tap') {
+      pos = { x: 0.85, y: 0.762, z: -halfL + 0.12 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_wall_left') {
+      pos = { x: -0.95, y: 1.45, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'kitchen_wall_right') {
+      pos = { x: 0.85, y: 1.45, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'entrance_door') {
+      pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'elev_window_left') {
+      pos = { x: -Math.min(2.0, halfW - sx / 2 - 0.2), y: 0.95, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'elev_window_right') {
+      pos = { x: Math.min(2.0, halfW - sx / 2 - 0.2), y: 0.95, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'facade_column_left') {
+      pos = { x: -halfW + sx / 2 + 0.1, y: 0, z: -halfL + sz / 2 + 0.05 };
+      rotY = 0;
+    } else if (assetReq.role === 'facade_column_right') {
+      pos = { x: halfW - sx / 2 - 0.1, y: 0, z: -halfL + sz / 2 + 0.05 };
+      rotY = 0;
+    } else if (assetReq.role === 'facade_light_left') {
+      pos = { x: -1.1, y: 2.1, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'facade_light_right') {
+      pos = { x: 1.1, y: 2.1, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'car') {
+      pos = { x: 0, y: 0, z: 0.2 };
+      rotY = 0;
+    } else if (assetReq.role === 'wheel_stop') {
+      pos = { x: 0, y: 0, z: -halfL + sz / 2 + 0.6 };
+      rotY = 0;
+    } else if (assetReq.role === 'bollard_left') {
+      pos = { x: -halfW + sx / 2 + 0.2, y: 0, z: halfL - sz / 2 - 0.2 };
+      rotY = 0;
+    } else if (assetReq.role === 'bollard_right') {
+      pos = { x: halfW - sx / 2 - 0.2, y: 0, z: halfL - sz / 2 - 0.2 };
+      rotY = 0;
+    } else if (assetReq.role === 'parking_light') {
+      pos = { x: 0, y: 2.2, z: -halfL + sz / 2 + 0.02 };
+      rotY = 0;
+    } else if (assetReq.role === 'floor_drain') {
+      pos = { x: 0, y: 0.005, z: halfL - 0.6 };
       rotY = 0;
     } else {
       pos = { x: -halfW + sx / 2 + 0.2, y: 0, z: -halfL + sz / 2 + 0.2 };

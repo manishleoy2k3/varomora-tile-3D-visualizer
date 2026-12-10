@@ -2,8 +2,8 @@
   "id": "bedroom_01",
   "name": "Master Suite Bedroom",
   "dimensions": {
-    "width": 4.0,
-    "depth": 4.0,
+    "width": 4,
+    "depth": 4,
     "height": 2.8
   },
   "lightmap": "/lightmaps/bedroom_01_8k.webp",
@@ -11,7 +11,7 @@
     "position": [
       3.1,
       2.55,
-      6.0
+      6
     ],
     "target": [
       0,
@@ -26,8 +26,8 @@
       "id": "floor",
       "label": "Floor",
       "size": [
-        4.0,
-        4.0
+        4,
+        4
       ],
       "defaultTileId": "varmora-travertine-beige"
     },
@@ -35,7 +35,7 @@
       "id": "wall_back",
       "label": "Back Wall",
       "size": [
-        4.0,
+        4,
         2.8
       ],
       "defaultTileId": "varmora-pietra-grey"
@@ -44,7 +44,7 @@
       "id": "wall_left",
       "label": "Left Wall",
       "size": [
-        4.0,
+        4,
         2.8
       ],
       "defaultTileId": "varmora-sandstone-warm"
@@ -53,7 +53,7 @@
       "id": "wall_right",
       "label": "Right Wall",
       "size": [
-        4.0,
+        4,
         2.8
       ],
       "defaultTileId": "varmora-florica-ivory"
@@ -134,7 +134,7 @@
       "id": "floor_lamp",
       "model": "/library/bedroom/floor_lamp_brass_01.glb",
       "position": [
-        -1.65,
+        1.75,
         0,
         0.55
       ],
@@ -148,7 +148,7 @@
       "id": "door",
       "model": "/library/openings/door_flush_oak_0900x2100_01.glb",
       "position": [
-        -2.0,
+        -2,
         0,
         1.05
       ],
@@ -162,7 +162,7 @@
       "id": "window",
       "model": "/library/openings/window_sliding_black_1500x1200_01.glb",
       "position": [
-        2.0,
+        2,
         0.9,
         2.8
       ],
@@ -176,7 +176,7 @@
       "id": "spot_1",
       "model": "/library/bathroom/spot_recessed_01.glb",
       "position": [
-        -1.0,
+        -1,
         2.8,
         1.2
       ],
@@ -190,7 +190,7 @@
       "id": "spot_2",
       "model": "/library/bathroom/spot_recessed_01.glb",
       "position": [
-        1.0,
+        1,
         2.8,
         1.2
       ],
@@ -204,7 +204,7 @@
       "id": "spot_3",
       "model": "/library/bathroom/spot_recessed_01.glb",
       "position": [
-        -1.0,
+        -1,
         2.8,
         2.8
       ],
@@ -218,7 +218,7 @@
       "id": "spot_4",
       "model": "/library/bathroom/spot_recessed_01.glb",
       "position": [
-        1.0,
+        1,
         2.8,
         2.8
       ],

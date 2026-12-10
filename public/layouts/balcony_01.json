@@ -3,7 +3,7 @@
   "name": "Skyline Terrace Balcony",
   "dimensions": {
     "width": 3.4,
-    "depth": 2.0,
+    "depth": 2,
     "height": 2.7
   },
   "lightmap": "/lightmaps/balcony_01_8k.webp",
@@ -27,7 +27,7 @@
       "label": "Floor",
       "size": [
         3.4,
-        2.0
+        2
       ],
       "defaultTileId": "varmora-sandstone-warm"
     },
@@ -44,7 +44,7 @@
       "id": "wall_left",
       "label": "Left Wall",
       "size": [
-        2.0,
+        2,
         2.7
       ],
       "defaultTileId": "varmora-concrete-ash"
@@ -53,7 +53,7 @@
       "id": "wall_right",
       "label": "Right Wall",
       "size": [
-        2.0,
+        2,
         2.7
       ],
       "defaultTileId": "varmora-concrete-ash"
@@ -78,13 +78,13 @@
       "id": "lounger",
       "model": "/library/balcony/lounge_chair_01.glb",
       "position": [
-        -0.85,
+        -0.45,
         0,
-        1.05
+        1.35
       ],
       "rotation": [
         0,
-        1.35,
+        1.5708,
         0
       ]
     },
@@ -120,9 +120,9 @@
       "id": "planter_2",
       "model": "/library/balcony/planter_dark_01.glb",
       "position": [
-        -1.25,
+        -1.35,
         0,
-        0.45
+        0.35
       ],
       "rotation": [
         0,

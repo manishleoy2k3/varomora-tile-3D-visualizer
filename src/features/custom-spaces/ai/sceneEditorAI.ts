@@ -179,6 +179,39 @@ export function applyNaturalLanguageEdit(
     }
   }
 
+  // 8. Resize room dimensions (e.g. "change the room size to 12 x 14 sqft", "resize to 4 x 3 m")
+  const dimMatch = lower.match(
+    /(\d+(?:\.\d+)?)\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(?:(sq\.?\s*ft|sqft|ft|feet|foot|m|meters?|metres?|cm|mm|in|inches?))?/i
+  );
+  if (
+    dimMatch &&
+    /(room|size|dimension|resize|width|length|area|sq\.?\s*ft|sqft|ft|feet|foot|m|meter|metre)/i.test(lower)
+  ) {
+    const rawL = parseFloat(dimMatch[1]);
+    const rawW = parseFloat(dimMatch[2]);
+    const rawUnit = (dimMatch[3] ?? '').toLowerCase();
+    const unit =
+      rawUnit.startsWith('m') && !rawUnit.startsWith('mm')
+        ? 'm'
+        : rawUnit === 'cm'
+          ? 'cm'
+          : rawUnit === 'mm'
+            ? 'mm'
+            : rawUnit.startsWith('in')
+              ? 'in'
+              : 'ft_in';
+    const lengthM = toMeters(rawL, unit);
+    const widthM = toMeters(rawW, unit);
+    if (lengthM > 0.5 && widthM > 0.5) {
+      store.updateDimensions({ lengthM, widthM });
+      const unitLabel = unit === 'ft_in' ? 'ft' : unit;
+      return {
+        applied: true,
+        summary: `Updated room size to ${rawL} × ${rawW} ${unitLabel}.`,
+      };
+    }
+  }
+
   return {
     applied: false,
     summary: 'Could not interpret that edit. Try "Change floor tile to white marble", "Make lighting warmer", or "Rotate floor tiles 90 degrees".',
