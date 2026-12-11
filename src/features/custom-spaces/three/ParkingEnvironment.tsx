@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import * as THREE from 'three';
+import { getGltfLoader } from '../../../three/gltfLoader';
 import { getPolygonBounds } from '../geometry/roomGeometry';
 import type { RoomGeometry } from '../types';
 
@@ -6,38 +8,64 @@ interface ParkingEnvironmentProps {
   roomGeometry: Pick<RoomGeometry, 'vertices' | 'wallSegments' | 'floorLevelM'>;
 }
 
+const TREE_MODEL_URL = '/library/parking/tree_small_02_1k.glb';
+let cachedTreeScenePromise: Promise<THREE.Group> | null = null;
+
+function loadTreeScene(): Promise<THREE.Group> {
+  if (!cachedTreeScenePromise) {
+    cachedTreeScenePromise = new Promise((resolve, reject) => {
+      getGltfLoader().load(
+        TREE_MODEL_URL,
+        (gltf) => {
+          const root = gltf.scene;
+          root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
+          });
+          // Normalize tree height to ~4.8m and align base to y = 0
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const height = size.y > 0.001 ? size.y : 1;
+          const normScale = 4.8 / height;
+          root.scale.multiplyScalar(normScale);
+          root.updateMatrixWorld(true);
+          const scaledBox = new THREE.Box3().setFromObject(root);
+          root.position.y -= scaledBox.min.y;
+          resolve(root);
+        },
+        undefined,
+        reject
+      );
+    });
+  }
+  return cachedTreeScenePromise;
+}
+
 function Tree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
-  return (
-    <group position={position} scale={scale}>
-      {/* Main trunk */}
-      <mesh position={[0, 2.2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.14, 0.24, 4.4, 8]} />
-        <meshStandardMaterial color="#5c4632" roughness={0.92} />
-      </mesh>
-      {/* Secondary branch */}
-      <mesh position={[0.45, 3.2, 0.15]} rotation={[0.2, 0, -0.55]} castShadow>
-        <cylinderGeometry args={[0.06, 0.1, 1.6, 6]} />
-        <meshStandardMaterial color="#5c4632" roughness={0.92} />
-      </mesh>
-      {/* Foliage clusters */}
-      <mesh position={[0, 4.8, 0]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[1.65, 1]} />
-        <meshStandardMaterial color="#4f6d2f" roughness={0.88} />
-      </mesh>
-      <mesh position={[-0.95, 4.1, 0.55]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[1.15, 1]} />
-        <meshStandardMaterial color="#5b7a35" roughness={0.88} />
-      </mesh>
-      <mesh position={[1.05, 4.2, -0.45]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[1.2, 1]} />
-        <meshStandardMaterial color="#466329" roughness={0.88} />
-      </mesh>
-      <mesh position={[0.2, 5.9, 0.25]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[1.1, 1]} />
-        <meshStandardMaterial color="#62833a" roughness={0.88} />
-      </mesh>
-    </group>
-  );
+  const [treeClone, setTreeClone] = useState<THREE.Group | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadTreeScene()
+      .then((scene) => {
+        if (!cancelled) {
+          setTreeClone(scene.clone(true));
+        }
+      })
+      .catch(() => {
+        // Ignore load failure
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!treeClone) return null;
+
+  return <primitive object={treeClone} position={position} scale={scale} />;
 }
 
 function Shrub({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
@@ -127,7 +155,8 @@ export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
 
   const cx = (bounds.minX + bounds.maxX) / 2;
   const wallH = roomGeometry.wallSegments[0]?.heightM ?? 1.35;
-  const gateWidth = Math.min(2.6, bounds.width * 0.32);
+  const frontZ = bounds.maxZ + 3.2;
+  const gateWidth = Math.min(3.2, bounds.width * 0.36);
   const gateCenterX = bounds.minX + bounds.width * 0.28;
   const gateLeftEdge = gateCenterX - gateWidth / 2 - 0.28;
   const gateRightEdge = gateCenterX + gateWidth / 2 + 0.28;
@@ -153,36 +182,61 @@ export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
         <boxGeometry args={[0.2, 0.05, bounds.depth + 0.2]} />
         <meshStandardMaterial color="#26292e" roughness={0.65} />
       </mesh>
-      <mesh position={[cx, wallH + 0.025, bounds.minZ]} castShadow receiveShadow>
-        <boxGeometry args={[bounds.width + 0.2, 0.05, 0.2]} />
-        <meshStandardMaterial color="#26292e" roughness={0.65} />
+      {/* Paved walkway connecting parking area directly to the house entrance steps */}
+      <mesh position={[cx, -0.004, (bounds.minZ + houseZ + 1.8) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[3.2, Math.max(1.0, bounds.minZ - (houseZ + 1.8))]} />
+        <meshStandardMaterial color="#d8d3c8" roughness={0.85} />
       </mesh>
 
       {/* Front boundary wall segments flanking the wrought-iron gate */}
-      <mesh position={[bounds.minX + leftWallLen / 2, wallH / 2, bounds.maxZ]} castShadow receiveShadow>
+      <mesh position={[bounds.minX + leftWallLen / 2, wallH / 2, frontZ]} castShadow receiveShadow>
         <boxGeometry args={[leftWallLen, wallH, 0.16]} />
         <meshStandardMaterial color="#9aa0a6" roughness={0.85} />
       </mesh>
-      <mesh position={[bounds.minX + leftWallLen / 2, wallH + 0.025, bounds.maxZ]} castShadow receiveShadow>
+      <mesh position={[bounds.minX + leftWallLen / 2, wallH + 0.025, frontZ]} castShadow receiveShadow>
         <boxGeometry args={[leftWallLen + 0.04, 0.05, 0.2]} />
         <meshStandardMaterial color="#26292e" roughness={0.65} />
       </mesh>
 
-      <mesh position={[gateRightEdge + rightWallLen / 2, wallH / 2, bounds.maxZ]} castShadow receiveShadow>
+      <mesh position={[gateRightEdge + rightWallLen / 2, wallH / 2, frontZ]} castShadow receiveShadow>
         <boxGeometry args={[rightWallLen, wallH, 0.16]} />
         <meshStandardMaterial color="#9aa0a6" roughness={0.85} />
       </mesh>
-      <mesh position={[gateRightEdge + rightWallLen / 2, wallH + 0.025, bounds.maxZ]} castShadow receiveShadow>
+      <mesh position={[gateRightEdge + rightWallLen / 2, wallH + 0.025, frontZ]} castShadow receiveShadow>
         <boxGeometry args={[rightWallLen + 0.04, 0.05, 0.2]} />
         <meshStandardMaterial color="#26292e" roughness={0.65} />
       </mesh>
 
       {/* Wrought-iron double gate */}
       <WroughtIronGate
-        position={[gateCenterX, 0, bounds.maxZ]}
+        position={[gateCenterX, 0, frontZ]}
         width={gateWidth}
         height={wallH * 0.92}
       />
+
+      {/* Side compound wall extensions from parking area to front gate */}
+      <mesh position={[bounds.minX, wallH / 2, (bounds.maxZ + frontZ) / 2]} castShadow receiveShadow>
+        <boxGeometry args={[0.16, wallH, frontZ - bounds.maxZ]} />
+        <meshStandardMaterial color="#9aa0a6" roughness={0.85} />
+      </mesh>
+      <mesh position={[bounds.minX, wallH + 0.025, (bounds.maxZ + frontZ) / 2]} castShadow receiveShadow>
+        <boxGeometry args={[0.2, 0.05, frontZ - bounds.maxZ + 0.04]} />
+        <meshStandardMaterial color="#26292e" roughness={0.65} />
+      </mesh>
+      <mesh position={[bounds.maxX, wallH / 2, (bounds.maxZ + frontZ) / 2]} castShadow receiveShadow>
+        <boxGeometry args={[0.16, wallH, frontZ - bounds.maxZ]} />
+        <meshStandardMaterial color="#9aa0a6" roughness={0.85} />
+      </mesh>
+      <mesh position={[bounds.maxX, wallH + 0.025, (bounds.maxZ + frontZ) / 2]} castShadow receiveShadow>
+        <boxGeometry args={[0.2, 0.05, frontZ - bounds.maxZ + 0.04]} />
+        <meshStandardMaterial color="#26292e" roughness={0.65} />
+      </mesh>
+
+      {/* Front driveway apron connecting parking area to the front gate */}
+      <mesh position={[cx, -0.005, (bounds.maxZ + frontZ) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[bounds.width, frontZ - bounds.maxZ]} />
+        <meshStandardMaterial color="#d2cec4" roughness={0.9} />
+      </mesh>
 
       {/* Modern 2-Story House Facade behind the courtyard */}
       <group position={[cx, 0, houseZ]}>

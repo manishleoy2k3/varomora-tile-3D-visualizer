@@ -470,15 +470,17 @@ export function RoomShell({ layout, onLightmapProgress }: RoomShellProps) {
         lightmapTexture={lightmapTexture}
       />
 
-      {/* Back Wall (z = 0) */}
-      <TiledSurfaceMesh
-        surfaceId="wall_back"
-        size={surfaceSize('wall_back', [width, height])}
-        position={[0, height / 2, 0]}
-        rotation={[0, 0, 0]}
-        openings={backOpenings}
-        lightmapTexture={lightmapTexture}
-      />
+      {/* Back Wall (z = 0) - omitted for parking so house entry is unobstructed */}
+      {!layout.id.startsWith('parking') && (
+        <TiledSurfaceMesh
+          surfaceId="wall_back"
+          size={surfaceSize('wall_back', [width, height])}
+          position={[0, height / 2, 0]}
+          rotation={[0, 0, 0]}
+          openings={backOpenings}
+          lightmapTexture={lightmapTexture}
+        />
+      )}
 
       {/* Left Wall (x = -width / 2) */}
       <TiledSurfaceMesh

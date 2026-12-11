@@ -1,4 +1,5 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
 
@@ -7,6 +8,9 @@ let sharedLoader: GLTFLoader | null = null;
 export function getGltfLoader(): GLTFLoader {
   if (!sharedLoader) {
     sharedLoader = new GLTFLoader();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    sharedLoader.setDRACOLoader(dracoLoader);
     sharedLoader.setMeshoptDecoder(MeshoptDecoder);
   }
   return sharedLoader;

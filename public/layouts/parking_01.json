@@ -61,7 +61,7 @@
   "fixtures": [
     {
       "id": "car",
-      "model": "/library/parking/car_sedan_white_01.glb",
+      "model": "/library/parking/1950s-roadster.glb",
       "position": [
         -2.1,
         0,

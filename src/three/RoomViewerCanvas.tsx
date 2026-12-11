@@ -225,10 +225,10 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
           <ParkingEnvironment
             roomGeometry={{
               vertices: [
-                { id: 'v0', x: -layout.dimensions.width / 2, z: -layout.dimensions.depth / 2 },
-                { id: 'v1', x: layout.dimensions.width / 2, z: -layout.dimensions.depth / 2 },
-                { id: 'v2', x: layout.dimensions.width / 2, z: layout.dimensions.depth / 2 },
-                { id: 'v3', x: -layout.dimensions.width / 2, z: layout.dimensions.depth / 2 },
+                { id: 'v0', x: -layout.dimensions.width / 2, z: 0 },
+                { id: 'v1', x: layout.dimensions.width / 2, z: 0 },
+                { id: 'v2', x: layout.dimensions.width / 2, z: layout.dimensions.depth },
+                { id: 'v3', x: -layout.dimensions.width / 2, z: layout.dimensions.depth },
               ],
               wallSegments: [
                 {
