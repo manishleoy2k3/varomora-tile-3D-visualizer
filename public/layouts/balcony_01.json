@@ -104,7 +104,7 @@
     },
     {
       "id": "planter_1",
-      "model": "/library/balcony/planter_large_01.glb",
+      "model": "/library/balcony/potted_plant_01.glb",
       "position": [
         1.25,
         0,
@@ -118,7 +118,7 @@
     },
     {
       "id": "planter_2",
-      "model": "/library/balcony/planter_dark_01.glb",
+      "model": "/library/balcony/aloe-vera.glb",
       "position": [
         -1.2,
         0,

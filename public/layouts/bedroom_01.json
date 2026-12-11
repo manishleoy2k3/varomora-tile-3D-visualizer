@@ -62,7 +62,7 @@
   "fixtures": [
     {
       "id": "bed",
-      "model": "/library/bedroom/bed_king_grey_01.glb",
+      "model": "/library/bedroom/single-bed.glb",
       "position": [
         0,
         0,
@@ -104,7 +104,7 @@
     },
     {
       "id": "wardrobe",
-      "model": "/library/bedroom/wardrobe_sliding_oak_01.glb",
+      "model": "/library/bedroom/wardrobe.glb",
       "position": [
         -1.4,
         0,

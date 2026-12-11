@@ -62,7 +62,7 @@
   "fixtures": [
     {
       "id": "sofa",
-      "model": "/library/living/sofa_3seat_grey_01.glb",
+      "model": "/library/living/chesterfield-sofa.glb",
       "position": [
         -1.7,
         0,
@@ -146,7 +146,7 @@
     },
     {
       "id": "planter",
-      "model": "/library/balcony/planter_large_01.glb",
+      "model": "/library/balcony/potted_plant_02.glb",
       "position": [
         1.85,
         0,
