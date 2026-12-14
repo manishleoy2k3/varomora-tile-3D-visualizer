@@ -88,9 +88,12 @@ export function AIEditBar({ onEditAction }: AIEditBarProps) {
           Apply
         </button>
       </form>
-      {feedback && (
-        <p className="mx-auto mt-1 max-w-4xl text-[11px] text-ink-muted" data-testid="ai-edit-feedback">
-          {feedback}
+      {(voice.error || feedback) && (
+        <p
+          className={`mx-auto mt-1 max-w-4xl text-[11px] ${voice.error ? 'text-red-600' : 'text-ink-muted'}`}
+          data-testid="ai-edit-feedback"
+        >
+          {voice.error ?? feedback}
         </p>
       )}
     </div>

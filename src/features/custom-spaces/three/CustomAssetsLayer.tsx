@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { disposeObject3D, getGltfLoader } from '../../../three/gltfLoader';
 import type { PlacedAsset } from '../types';
 
@@ -49,9 +50,43 @@ function CustomAssetInstance({
           if (child instanceof THREE.Mesh) {
             child.castShadow = true;
             child.receiveShadow = true;
+            const isMirrorAsset = asset.category === 'mirror' || /mirror/i.test(asset.modelUrl);
             const mat = child.material;
             if (mat instanceof THREE.MeshStandardMaterial) {
               mat.envMapIntensity = 1.25;
+              if (
+                isMirrorAsset &&
+                mat.emissiveIntensity === 0 &&
+                mat.metalness >= 0.7 &&
+                mat.roughness <= 0.25 &&
+                child.parent
+              ) {
+                child.geometry.computeBoundingBox();
+                const bbox = child.geometry.boundingBox;
+                const size = new THREE.Vector3();
+                bbox?.getSize(size);
+                const isRound = /round/i.test(asset.modelUrl);
+                const isYThin = size.y < size.x && size.y < size.z;
+                const w = size.x || 0.6;
+                const h = (isYThin ? size.z : size.y) || 0.6;
+                const reflGeo = isRound
+                  ? new THREE.CircleGeometry(Math.min(w, h) * 0.5, 48)
+                  : new THREE.PlaneGeometry(w, h);
+                const reflector = new Reflector(reflGeo, {
+                  clipBias: 0.003,
+                  textureWidth: 1024,
+                  textureHeight: 1024,
+                  color: 0xd8e0e8,
+                });
+                reflector.position.copy(child.position);
+                reflector.rotation.copy(child.rotation);
+                if (isYThin) {
+                  reflector.rotateX(-Math.PI / 2);
+                }
+                reflector.scale.copy(child.scale);
+                child.visible = false;
+                child.parent.add(reflector);
+              }
               if (mat.transparent && mat.opacity < 1) {
                 mat.depthWrite = false;
                 child.castShadow = false;
@@ -72,7 +107,7 @@ function CustomAssetInstance({
         return null;
       });
     };
-  }, [asset.modelUrl]);
+  }, [asset.modelUrl, asset.category]);
 
   if (!scene) return null;
 

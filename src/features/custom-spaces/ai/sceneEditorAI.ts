@@ -35,8 +35,12 @@ export function applyNaturalLanguageEdit(
     };
   }
 
-  // 1b. Mirror / glass / asset appearance adjustments
-  if (/mirror|glass|transparent|reflective|frosted/i.test(lower) && !/tile|floor|wall/i.test(lower)) {
+  // 1b. Mirror / glass / asset appearance adjustments (only when not adding/placing)
+  if (
+    !/add|place/i.test(lower) &&
+    /mirror|glass|transparent|reflective|frosted/i.test(lower) &&
+    !/tile|floor|wall/i.test(lower)
+  ) {
     const targetAsset = project.assets.find((a) => /mirror|glass|shower/i.test(a.name));
     if (targetAsset) {
       return {
@@ -62,7 +66,7 @@ export function applyNaturalLanguageEdit(
 
   // 3. Tile rotation
   if (/rotate/i.test(lower) && /tile|floor|wall/i.test(lower)) {
-    const degMatch = lower.match(/(\d+)\s*(?:deg|degree)/);
+    const degMatch = lower.match(/(\d+)\s*(?:°|deg|degree)/);
     const delta = degMatch ? parseInt(degMatch[1], 10) : 90;
     const targetFloor = /floor/i.test(lower);
     const targets = project.surfaces.filter((s) => (targetFloor ? s.type === 'floor' : s.type === 'wall'));
@@ -82,11 +86,13 @@ export function applyNaturalLanguageEdit(
     const pattern = req.tilePreferences[0]?.pattern ?? 'herringbone';
     const targetFloor = /floor/i.test(lower);
     const targets = project.surfaces.filter((s) => (targetFloor ? s.type === 'floor' : s.type === 'wall'));
-    if (targets[0]) {
-      store.updateTileAssignment(targets[0].id, { patternType: pattern });
+    if (targets.length > 0) {
+      for (const s of targets) {
+        store.updateTileAssignment(s.id, { patternType: pattern });
+      }
       return {
         applied: true,
-        summary: `Changed ${targets[0].label} pattern to ${pattern.replace(/_/g, ' ')}.`,
+        summary: `Changed ${targetFloor ? 'floor' : 'walls'} pattern to ${pattern.replace(/_/g, ' ')}.`,
       };
     }
   }
@@ -163,17 +169,52 @@ export function applyNaturalLanguageEdit(
     }
   }
 
-  // 7. Add asset
+  // 7. Add asset (supports multiple assets and relative placement like "above vanity")
   if (/add|place/i.test(lower)) {
     const req = extractDesignRequirements(instruction, { spaceType: project.spaceType });
-    const firstReq = req.requestedAssets[0];
-    if (firstReq) {
-      const libAsset = searchLibraryAssets(store.assetLibrary, firstReq, project.spaceType);
-      if (libAsset) {
-        store.addAssetFromLibrary(libAsset);
+    if (req.requestedAssets.length > 0) {
+      const relMatch = lower.match(/\b(?:above|over|on top of|next to|beside)\s+(?:the\s+)?([a-z0-9\s]+?)(?:\s+(?:in|on|at)\b|$)/i);
+      const anchorKeyword = relMatch?.[1]?.trim();
+      const anchorAsset = anchorKeyword
+        ? project.assets.find(
+            (a) =>
+              a.name.toLowerCase().includes(anchorKeyword) ||
+              a.category.toLowerCase().includes(anchorKeyword)
+          )
+        : undefined;
+
+      const addedNames: string[] = [];
+      for (const assetReq of req.requestedAssets) {
+        const libAsset = searchLibraryAssets(store.assetLibrary, assetReq, project.spaceType);
+        if (!libAsset) continue;
+
+        let preferredPos: [number, number, number] | undefined;
+        if (anchorAsset) {
+          const isAbove = /\b(?:above|over|on top of)\b/i.test(lower);
+          if (isAbove) {
+            preferredPos = [
+              anchorAsset.position[0],
+              anchorAsset.position[1] + anchorAsset.sizeM[1] + 0.15,
+              anchorAsset.position[2],
+            ];
+          } else {
+            const offsetX = anchorAsset.sizeM[0] / 2 + libAsset.size_m[0] / 2 + 0.15;
+            preferredPos = [
+              anchorAsset.position[0] + offsetX,
+              anchorAsset.position[1],
+              anchorAsset.position[2],
+            ];
+          }
+        }
+
+        store.addAssetFromLibrary(libAsset, preferredPos);
+        addedNames.push(libAsset.id.replace(/_/g, ' '));
+      }
+
+      if (addedNames.length > 0) {
         return {
           applied: true,
-          summary: `Added ${libAsset.id.replace(/_/g, ' ')} to the room.`,
+          summary: `Added ${addedNames.join(', ')} to the room${anchorAsset ? ` relative to ${anchorAsset.name}` : ''}.`,
         };
       }
     }

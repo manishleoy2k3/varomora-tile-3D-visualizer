@@ -255,8 +255,12 @@ function extractRequestedAssets(prompt: string, spaceType: SpaceCategory): Asset
         : undefined;
 
   if (spaceType === 'bathroom') {
-    if (/shower\s*enclosure|glass\s*shower|shower\s*partition/i.test(prompt)) {
-      requests.push({ role: 'shower_enclosure', keywords: ['shower', 'enclosure', 'glass'], finishPreference: finishPref });
+    if (/\bshower\b/i.test(prompt)) {
+      const isGlassPartition = /screen|enclosure|partition|glass/i.test(prompt);
+      const keywords = isGlassPartition
+        ? ['shower', 'screen', 'enclosure', 'glass']
+        : ['shower', 'rain', 'set'];
+      requests.push({ role: 'shower_enclosure', keywords, finishPreference: finishPref });
     }
     if (/vanity|washbasin|basin|sink/i.test(prompt)) {
       requests.push({
