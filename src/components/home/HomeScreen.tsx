@@ -134,8 +134,8 @@ export function HomeScreen() {
               }`}
             >
               {isCreateCard ? (
-                <div className="flex aspect-[16/10] w-full items-center justify-center bg-surface-muted/40">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-sm sm:h-14 sm:w-14">
+                <div className="flex aspect-[16/10] w-full items-center justify-center bg-sky-50/70">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-transform group-hover:scale-105 group-hover:from-sky-400 group-hover:to-indigo-500 sm:h-14 sm:w-14">
                     <Plus className="h-6 w-6" />
                   </div>
                 </div>

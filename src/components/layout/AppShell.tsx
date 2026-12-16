@@ -1,45 +1,34 @@
 import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
-  Bell,
   Check,
   ChevronRight,
-  HelpCircle,
   Menu,
-  Settings,
-  Shield,
   User,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { BottomTabBar } from './BottomTabBar';
+import { MyProfileScreen } from '../profile/MyProfileScreen';
 
 interface AppShellProps {
   children: ReactNode;
   hideTabBar?: boolean;
 }
 
-type ProfileSectionId = 'account' | 'notifications' | 'preferences' | 'privacy' | 'help';
+type ProfileSectionId = 'account';
 
 const PROFILE_SECTIONS: {
   id: ProfileSectionId;
   label: string;
-  description: string;
   Icon: typeof User;
 }[] = [
-  { id: 'account', label: 'My Profile', description: 'Manage your name & contact info', Icon: User },
-  {
-    id: 'notifications',
-    label: 'Notifications',
-    description: 'Project & render updates',
-    Icon: Bell,
-  },
-  { id: 'preferences', label: 'Preferences', description: 'Units, theme & defaults', Icon: Settings },
-  { id: 'privacy', label: 'Privacy & Security', description: 'Account access & data', Icon: Shield },
-  { id: 'help', label: 'Help & Support', description: 'Guides & showroom contact', Icon: HelpCircle },
+  { id: 'account', label: 'My Profile', Icon: UserCircle2 },
 ];
 
 export function AppShell({ children, hideTabBar = false }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [profileScreenOpen, setProfileScreenOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<ProfileSectionId | null>(null);
 
   const [profileName, setProfileName] = useState(
@@ -49,16 +38,6 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
     () => localStorage.getItem('ng_profile_phone') || '',
   );
   const [savedNotice, setSavedNotice] = useState(false);
-
-  const [notifyProjects, setNotifyProjects] = useState(
-    () => localStorage.getItem('ng_notify_projects') !== 'false',
-  );
-  const [notifyRenders, setNotifyRenders] = useState(
-    () => localStorage.getItem('ng_notify_renders') !== 'false',
-  );
-  const [unit, setUnit] = useState<'feet' | 'meters'>(
-    () => (localStorage.getItem('ng_pref_unit') as 'feet' | 'meters') || 'feet',
-  );
 
   const closeDrawer = () => {
     setDrawerOpen(false);
@@ -160,19 +139,25 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
 
                 <nav className="flex-1 overflow-y-auto p-3">
                   <ul className="space-y-1">
-                    {PROFILE_SECTIONS.map(({ id, label, description, Icon }) => (
+                    {PROFILE_SECTIONS.map(({ id, label, Icon }) => (
                       <li key={id}>
                         <button
                           type="button"
-                          onClick={() => setActiveSection(id)}
+                          onClick={() => {
+                            if (id === 'account') {
+                              closeDrawer();
+                              setProfileScreenOpen(true);
+                            } else {
+                              setActiveSection(id);
+                            }
+                          }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-muted"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-ink">
-                            <Icon className="h-4 w-4" />
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-sm">
+                            <Icon className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-ink">{label}</p>
-                            <p className="truncate text-xs text-ink-muted">{description}</p>
                           </div>
                           <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
                         </button>
@@ -226,91 +211,6 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
               </div>
             )}
 
-            {activeSection === 'notifications' && (
-              <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                <label className="flex items-center justify-between rounded-xl border border-border p-3">
-                  <div>
-                    <p className="text-sm font-medium text-ink">Project Updates</p>
-                    <p className="text-xs text-ink-muted">Alerts when rooms are saved</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={notifyProjects}
-                    onChange={(e) => {
-                      setNotifyProjects(e.target.checked);
-                      localStorage.setItem('ng_notify_projects', String(e.target.checked));
-                    }}
-                    className="h-4 w-4 accent-brand"
-                  />
-                </label>
-                <label className="flex items-center justify-between rounded-xl border border-border p-3">
-                  <div>
-                    <p className="text-sm font-medium text-ink">Render Alerts</p>
-                    <p className="text-xs text-ink-muted">Notify when 3D renders finish</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={notifyRenders}
-                    onChange={(e) => {
-                      setNotifyRenders(e.target.checked);
-                      localStorage.setItem('ng_notify_renders', String(e.target.checked));
-                    }}
-                    className="h-4 w-4 accent-brand"
-                  />
-                </label>
-              </div>
-            )}
-
-            {activeSection === 'preferences' && (
-              <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                <p className="text-xs font-medium text-ink-muted">Measurement Units</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['feet', 'meters'] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => {
-                        setUnit(u);
-                        localStorage.setItem('ng_pref_unit', u);
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-sm font-medium capitalize transition-colors ${
-                        unit === u
-                          ? 'border-brand bg-brand-soft text-ink'
-                          : 'border-border text-ink-muted hover:bg-surface-muted'
-                      }`}
-                    >
-                      {u}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeSection === 'privacy' && (
-              <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm text-ink-muted">
-                <p>
-                  Your profile details, preferences, and saved spaces are stored locally on this
-                  device.
-                </p>
-                <p className="text-xs">
-                  No personal data is sent to external servers from this visualizer.
-                </p>
-              </div>
-            )}
-
-            {activeSection === 'help' && (
-              <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm text-ink-muted">
-                <p className="font-medium text-ink">Nandi Granite 3D Visualizer</p>
-                <p>
-                  Select any room on the Home screen or create a custom space to preview granite and
-                  tile layouts in 3D.
-                </p>
-                <p className="text-xs">
-                  For showroom assistance, contact your Nandi Granite representative.
-                </p>
-              </div>
-            )}
-
             <div className="border-t border-border px-4 py-3 text-xs text-ink-muted">
               Nandi Granite 3D Visualizer
             </div>
@@ -321,6 +221,15 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
       <main className="flex flex-1 flex-col">{children}</main>
 
       {!hideTabBar && <BottomTabBar />}
+      {profileScreenOpen && (
+        <MyProfileScreen
+          onBack={() => {
+            setProfileScreenOpen(false);
+            setProfileName(localStorage.getItem('ng_profile_name') || 'MANISH');
+            setProfilePhone(localStorage.getItem('ng_profile_phone') || '');
+          }}
+        />
+      )}
     </div>
   );
 }

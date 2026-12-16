@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { getGltfLoader } from '../../../three/gltfLoader';
+import { loadTileImage, updateSurfaceTileTexture } from '../../../three/tileTextureEngine';
+import { getPatternMeta, resolveSlotTileIds } from '../../../constants/tilePatterns';
+import { useTileStore } from '../../../store/useTileStore';
 import { getPolygonBounds } from '../geometry/roomGeometry';
 import type { RoomGeometry } from '../types';
 
@@ -148,6 +151,119 @@ function WroughtIronGate({
 }
 
 export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
+  const surfaceState = useTileStore((s) => s.surfaces.wall_back);
+  const catalogue = useTileStore((s) => s.catalogue);
+  const selectSurface = useTileStore((s) => s.selectSurface);
+  const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
+  const requestIdRef = useRef(0);
+
+  const tile = useMemo(
+    () => catalogue.find((t) => t.id === surfaceState.tileId),
+    [catalogue, surfaceState.tileId]
+  );
+
+  const { canvas, texture, bumpCanvas, bumpTexture, buildingMaterial } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const bc = document.createElement('canvas');
+    bc.width = 1024;
+    bc.height = 1024;
+    const bTex = new THREE.CanvasTexture(bc);
+    bTex.wrapS = THREE.RepeatWrapping;
+    bTex.wrapT = THREE.RepeatWrapping;
+
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: '#ffffff',
+      roughness: 0.45,
+      metalness: 0.02,
+      map: tex,
+      bumpMap: bTex,
+      bumpScale: 0.008,
+    });
+
+    return { canvas: c, texture: tex, bumpCanvas: bc, bumpTexture: bTex, buildingMaterial: mat };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+      bumpTexture.dispose();
+      buildingMaterial.dispose();
+    };
+  }, [texture, bumpTexture, buildingMaterial]);
+
+  useEffect(() => {
+    const reqId = ++requestIdRef.current;
+    const baseColorHex = tile?.baseColorHex ?? '#dfd8c8';
+    const finish = tile?.finish ?? 'matt';
+    const patternMeta = getPatternMeta(surfaceState.pattern);
+    const slotIds = resolveSlotTileIds(
+      surfaceState.tileId,
+      surfaceState.slotTileIds,
+      patternMeta.slotCount,
+      catalogue
+    );
+    const slotSpecs = slotIds.map((id) => catalogue.find((t) => t.id === id));
+
+    Promise.all(
+      slotSpecs.map((spec) =>
+        spec?.albedoUrl ? loadTileImage(spec.albedoUrl).catch(() => null) : Promise.resolve(null)
+      )
+    ).then((imgs) => {
+      if (reqId !== requestIdRef.current) return;
+      const slots = slotSpecs.map((spec, idx) => ({
+        image: imgs[idx] ?? null,
+        colorHex: spec?.baseColorHex ?? baseColorHex,
+      }));
+      updateSurfaceTileTexture(
+        canvas,
+        texture,
+        buildingMaterial,
+        {
+          image: imgs[0] ?? null,
+          baseColorHex,
+          slots,
+          sizeMm: surfaceState.sizeMm,
+          grout: surfaceState.grout,
+          pattern: surfaceState.pattern,
+          finish,
+          surfaceSizeM: [3.5, 3.5],
+        },
+        bumpCanvas,
+        bumpTexture
+      );
+    });
+  }, [
+    tile,
+    catalogue,
+    surfaceState.tileId,
+    surfaceState.slotTileIds,
+    surfaceState.sizeMm,
+    surfaceState.grout,
+    surfaceState.pattern,
+    canvas,
+    texture,
+    bumpCanvas,
+    bumpTexture,
+    buildingMaterial,
+  ]);
+
+  const handleBuildingClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    selectSurface('wall_back');
+  };
+
+  const handleBuildingDoubleClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    selectSurface('wall_back');
+    setCatalogueOpen(true);
+  };
   const bounds = useMemo(
     () => getPolygonBounds(roomGeometry.vertices),
     [roomGeometry.vertices]
@@ -284,13 +400,25 @@ export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
         ))}
 
         {/* Left 2-story wing */}
-        <mesh position={[-2.55, 1.4, -3.2]} castShadow receiveShadow>
+        <mesh
+          position={[-2.55, 1.4, -3.2]}
+          castShadow
+          receiveShadow
+          material={buildingMaterial}
+          onClick={handleBuildingClick}
+          onDoubleClick={handleBuildingDoubleClick}
+        >
           <boxGeometry args={[3.4, 2.8, 3.8]} />
-          <meshStandardMaterial color="#7d8288" roughness={0.85} />
         </mesh>
-        <mesh position={[-2.55, 4.1, -3.3]} castShadow receiveShadow>
+        <mesh
+          position={[-2.55, 4.1, -3.3]}
+          castShadow
+          receiveShadow
+          material={buildingMaterial}
+          onClick={handleBuildingClick}
+          onDoubleClick={handleBuildingDoubleClick}
+        >
           <boxGeometry args={[3.5, 2.6, 3.6]} />
-          <meshStandardMaterial color="#dfd8c8" roughness={0.78} />
         </mesh>
         {/* Left wing windows */}
         <mesh position={[-2.55, 4.1, -1.48]}>
@@ -308,9 +436,15 @@ export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
         </mesh>
 
         {/* Center upper volume */}
-        <mesh position={[0, 3.9, -3.4]} castShadow receiveShadow>
+        <mesh
+          position={[0, 3.9, -3.4]}
+          castShadow
+          receiveShadow
+          material={buildingMaterial}
+          onClick={handleBuildingClick}
+          onDoubleClick={handleBuildingDoubleClick}
+        >
           <boxGeometry args={[2.6, 2.5, 3.4]} />
-          <meshStandardMaterial color="#dfd8c8" roughness={0.78} />
         </mesh>
         <mesh position={[0, 4.0, -1.68]}>
           <boxGeometry args={[1.25, 0.9, 0.08]} />
@@ -318,9 +452,15 @@ export function ParkingEnvironment({ roomGeometry }: ParkingEnvironmentProps) {
         </mesh>
 
         {/* Right 2.5-story architectural tower */}
-        <mesh position={[2.45, 3.25, -3.0]} castShadow receiveShadow>
+        <mesh
+          position={[2.45, 3.25, -3.0]}
+          castShadow
+          receiveShadow
+          material={buildingMaterial}
+          onClick={handleBuildingClick}
+          onDoubleClick={handleBuildingDoubleClick}
+        >
           <boxGeometry args={[2.5, 6.5, 3.8]} />
-          <meshStandardMaterial color="#e3dccb" roughness={0.76} />
         </mesh>
         {/* Tower roof cap */}
         <mesh position={[2.45, 6.58, -3.0]} castShadow receiveShadow>

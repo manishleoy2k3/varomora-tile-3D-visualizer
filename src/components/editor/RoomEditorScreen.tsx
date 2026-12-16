@@ -95,13 +95,13 @@ export function RoomEditorScreen() {
           type="button"
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-elevated/90 px-3.5 py-2 text-xs font-medium text-ink shadow-sm backdrop-blur hover:bg-surface-elevated sm:text-sm"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-neutral-900/90 px-3.5 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:text-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Rooms</span>
         </button>
 
-        <div className="pointer-events-auto flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-border bg-surface-elevated/90 px-3 py-1.5 text-xs font-medium text-ink shadow-sm backdrop-blur">
+        <div className="pointer-events-auto flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
           <span className="truncate" data-testid="active-surface-label">
             {activeSurfaceLabel}:{' '}
             <strong className="font-semibold">{activeTile?.name ?? 'Loading…'}</strong>
@@ -113,11 +113,11 @@ export function RoomEditorScreen() {
             type="button"
             onClick={handleSave}
             data-testid="save-project-btn"
-            className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-elevated/95 px-3 py-2 text-xs font-medium text-ink shadow-sm backdrop-blur hover:bg-surface-elevated sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:text-sm"
           >
             {savedToast ? (
               <>
-                <BookmarkCheck className="h-4 w-4 text-emerald-600" />
+                <BookmarkCheck className="h-4 w-4 text-emerald-400" />
                 <span>Saved</span>
               </>
             ) : (

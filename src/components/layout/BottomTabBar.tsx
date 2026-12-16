@@ -1,4 +1,4 @@
-import { FolderKanban, Home, Image as ImageIcon, LayoutGrid, Video } from 'lucide-react';
+import { Camera, Clapperboard, FolderOpen, Home, LayoutTemplate } from 'lucide-react';
 import { useTileStore } from '../../store/useTileStore';
 import type { AppTab } from '../../types/navigation';
 
@@ -19,28 +19,28 @@ const TABS: {
   {
     id: 'projects',
     label: 'Projects',
-    Icon: FolderKanban,
+    Icon: FolderOpen,
     iconColor: 'text-amber-600',
     activeBg: 'bg-amber-100/90 text-amber-900',
   },
   {
     id: 'videos',
     label: 'Videos',
-    Icon: Video,
+    Icon: Clapperboard,
     iconColor: 'text-rose-600',
     activeBg: 'bg-rose-100/90 text-rose-900',
   },
   {
     id: 'templates',
     label: 'Templates',
-    Icon: LayoutGrid,
+    Icon: LayoutTemplate,
     iconColor: 'text-violet-600',
     activeBg: 'bg-violet-100/90 text-violet-900',
   },
   {
     id: 'renders',
     label: 'Renders',
-    Icon: ImageIcon,
+    Icon: Camera,
     iconColor: 'text-emerald-600',
     activeBg: 'bg-emerald-100/90 text-emerald-900',
   },
