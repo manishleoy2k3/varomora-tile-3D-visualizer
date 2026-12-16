@@ -14,6 +14,7 @@ import { MyProfileScreen } from '../profile/MyProfileScreen';
 interface AppShellProps {
   children: ReactNode;
   hideTabBar?: boolean;
+  hideHeader?: boolean;
 }
 
 type ProfileSectionId = 'account';
@@ -26,7 +27,7 @@ const PROFILE_SECTIONS: {
   { id: 'account', label: 'My Profile', Icon: UserCircle2 },
 ];
 
-export function AppShell({ children, hideTabBar = false }: AppShellProps) {
+export function AppShell({ children, hideTabBar = false, hideHeader = false }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileScreenOpen, setProfileScreenOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<ProfileSectionId | null>(null);
@@ -56,33 +57,35 @@ export function AppShell({ children, hideTabBar = false }: AppShellProps) {
 
   return (
     <div className="flex min-h-full flex-col bg-surface text-ink">
-      <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-slate-200/90 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-start">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open profile menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-ink transition-colors hover:bg-slate-300/60"
-            >
-              <Menu className="h-6 w-6" />
-            </button>
-          </div>
+      {!hideHeader && (
+        <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-slate-200/90 backdrop-blur">
+          <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-4 py-2.5 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-start">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open profile menu"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-ink transition-colors hover:bg-slate-300/60"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+            </div>
 
-          <div className="flex items-center justify-center gap-2.5">
-            <img
-              src="/nandi-logo.jpg"
-              alt="Nandi Granite"
-              className="h-10 w-10 rounded-lg object-cover shadow-sm"
-            />
-            <span className="whitespace-nowrap text-base font-semibold tracking-tight text-ink sm:text-lg">
-              Nandi Granite
-            </span>
-          </div>
+            <div className="flex items-center justify-center gap-2.5">
+              <img
+                src="/nandi-logo.jpg"
+                alt="Nandi Granite"
+                className="h-10 w-10 rounded-lg object-cover shadow-sm"
+              />
+              <span className="whitespace-nowrap text-base font-semibold tracking-tight text-ink sm:text-lg">
+                Nandi Granite
+              </span>
+            </div>
 
-          <div aria-hidden="true" />
-        </div>
-      </header>
+            <div aria-hidden="true" />
+          </div>
+        </header>
+      )}
 
       {drawerOpen && (
         <div className="fixed inset-0 z-40 flex">

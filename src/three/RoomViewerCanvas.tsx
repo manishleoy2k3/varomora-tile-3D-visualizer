@@ -131,9 +131,10 @@ function CameraFlythrough({
 
 interface RoomViewerCanvasProps {
   layout: RoomLayout;
+  isViewing360?: boolean;
 }
 
-export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
+export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomViewerCanvasProps) {
   const [loadedAssets, setLoadedAssets] = useState(0);
   const [lightmapStatus, setLightmapStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     layout.lightmap ? 'loading' : 'idle'
@@ -193,6 +194,7 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         gl={{
           antialias: !isMobile,
           powerPreference: 'default',
+          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,
         }}
@@ -255,6 +257,8 @@ export default function RoomViewerCanvas({ layout }: RoomViewerCanvasProps) {
         <OrbitControls
           ref={controlsRef}
           makeDefault
+          autoRotate={isViewing360 && !isPlayingVideo}
+          autoRotateSpeed={2.5}
           target={layout.camera.target}
           enableDamping
           dampingFactor={0.08}

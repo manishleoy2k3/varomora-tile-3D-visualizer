@@ -1,15 +1,19 @@
 import { Suspense, lazy, useState } from 'react';
 import {
-  ArrowLeft,
   BookmarkCheck,
+  Camera,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
-  LayoutGrid,
+  Download,
+  Grid2x2,
   Pencil,
   Play,
+  Rotate3d,
   Save,
-  SlidersHorizontal,
+  Share2,
   Square,
+  X,
 } from 'lucide-react';
 import { getPatternMeta } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
@@ -62,7 +66,6 @@ export function RoomEditorScreen() {
   const updatePattern = useTileStore((s) => s.updatePattern);
   const setCatalogueOpen = useTileStore((s) => s.setCatalogueOpen);
   const editTilesMode = useTileStore((s) => s.editTilesMode);
-  const setEditTilesMode = useTileStore((s) => s.setEditTilesMode);
   const toggleEditTilesMode = useTileStore((s) => s.toggleEditTilesMode);
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
   const setPlayingVideo = useTileStore((s) => s.setPlayingVideo);
@@ -71,12 +74,11 @@ export function RoomEditorScreen() {
   const [openPanel, setOpenPanel] = useState<EditorPanel>(null);
   const [barCollapsed, setBarCollapsed] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
+  const [isViewing360, setIsViewing360] = useState(false);
+  const [capturedShots, setCapturedShots] = useState<{ id: string; url: string; label: string }[]>([]);
+  const [shotsModalOpen, setShotsModalOpen] = useState(false);
+  const [shareToast, setShareToast] = useState(false);
 
-  const togglePanel = (panel: Exclude<EditorPanel, null>) => {
-    setBarCollapsed(false);
-    setEditTilesMode(false);
-    setOpenPanel((prev) => (prev === panel ? null : panel));
-  };
 
   const handleSave = () => {
     saveCurrentProject();
@@ -84,21 +86,67 @@ export function RoomEditorScreen() {
     setTimeout(() => setSavedToast(false), 3500);
   };
 
+  const handleCreateShots = () => {
+    const canvas = document.querySelector('canvas');
+    if (canvas) {
+      try {
+        const url = canvas.toDataURL('image/png');
+        const shotNumber = capturedShots.length + 1;
+        setCapturedShots((prev) => [
+          { id: `${Date.now()}`, url, label: `Shot ${shotNumber}` },
+          ...prev,
+        ]);
+      } catch {
+        // Ignore canvas capture errors
+      }
+    }
+    setShotsModalOpen(true);
+  };
+
+  const handleDownloadShot = (url: string, label: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${(roomLayout?.name ?? 'room').replace(/\s+/g, '-').toLowerCase()}-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
+    link.click();
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: roomLayout?.name ?? '3D Tile Visualizer',
+      url: window.location.href,
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareToast(true);
+      setTimeout(() => setShareToast(false), 2500);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
   const activeTile = catalogue.find((t) => t.id === surfaceState.tileId);
   const activeSurfaceLabel = SURFACES.find((s) => s.id === selectedSurface)?.label ?? 'Surface';
 
   return (
-    <div className="relative flex h-[calc(100dvh-57px)] w-full flex-col overflow-hidden bg-[#dfe3e8]">
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#dfe3e8]">
       {/* Top Floating Bar (compact for mobile, full-bleed 3D) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-2.5 sm:p-4">
         <button
           type="button"
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-neutral-900/90 px-3.5 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:text-sm"
+          aria-label="Back to rooms"
+          className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-pill border border-white/15 bg-neutral-900/90 text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:h-10 sm:w-10"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Rooms</span>
+          <ChevronLeft className="h-5 w-5" />
         </button>
 
         <div className="pointer-events-auto flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
@@ -113,7 +161,7 @@ export function RoomEditorScreen() {
             type="button"
             onClick={handleSave}
             data-testid="save-project-btn"
-            className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-blue-600 px-3 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-blue-700 sm:text-sm"
           >
             {savedToast ? (
               <>
@@ -150,7 +198,7 @@ export function RoomEditorScreen() {
               </div>
             }
           >
-            <RoomViewerCanvas layout={roomLayout} />
+            <RoomViewerCanvas layout={roomLayout} isViewing360={isViewing360} />
           </Suspense>
         )}
       </div>
@@ -316,7 +364,80 @@ export function RoomEditorScreen() {
           </button>
 
           {!barCollapsed ? (
-            <div className="flex flex-1 items-center justify-around gap-1.5">
+            <div className="flex flex-1 items-center justify-around gap-1.5 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPanel(null);
+                  setIsViewing360(false);
+                  setPlayingVideo(!isPlayingVideo);
+                }}
+                data-testid="play-video-btn"
+                aria-pressed={isPlayingVideo}
+                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                  isPlayingVideo
+                    ? 'bg-brand text-white'
+                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
+                }`}
+              >
+                {isPlayingVideo ? (
+                  <>
+                    <Square className="h-3.5 w-3.5 shrink-0 fill-current" />
+                    <span className="whitespace-nowrap">Stop</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
+                    <span className="whitespace-nowrap">Play Video</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPanel(null);
+                  if (isPlayingVideo) setPlayingVideo(false);
+                  setIsViewing360((prev) => !prev);
+                }}
+                data-testid="view-360-btn"
+                aria-pressed={isViewing360}
+                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                  isViewing360
+                    ? 'bg-brand text-white'
+                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
+                }`}
+              >
+                <Rotate3d className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">View in 360</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPanel(null);
+                  handleCreateShots();
+                }}
+                data-testid="create-shots-btn"
+                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
+              >
+                <Camera className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">Create shots</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPanel(null);
+                  void handleShare();
+                }}
+                data-testid="share-btn"
+                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
+              >
+                <Share2 className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">{shareToast ? 'Copied!' : 'Share'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -326,81 +447,14 @@ export function RoomEditorScreen() {
                 }}
                 data-testid="toggle-edit-tiles-btn"
                 aria-pressed={editTilesMode}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
                   editTilesMode
                     ? 'bg-brand text-white'
                     : 'bg-surface-muted text-ink hover:bg-brand-soft'
                 }`}
               >
-                <Pencil className="h-4 w-4 shrink-0" />
-                <span>Edit Tiles</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => togglePanel('style')}
-                data-testid="toggle-style-dropdown"
-                aria-expanded={openPanel === 'style'}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  openPanel === 'style'
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
-                }`}
-              >
-                <SlidersHorizontal className="h-4 w-4 shrink-0" />
-                <span>Style</span>
-                {openPanel === 'style' ? (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => togglePanel('layouts')}
-                data-testid="toggle-layouts-dropdown"
-                aria-expanded={openPanel === 'layouts'}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  openPanel === 'layouts'
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4 shrink-0" />
-                <span>Layouts</span>
-                {openPanel === 'layouts' ? (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenPanel(null);
-                  setPlayingVideo(!isPlayingVideo);
-                }}
-                data-testid="play-video-btn"
-                aria-pressed={isPlayingVideo}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  isPlayingVideo
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
-                }`}
-              >
-                {isPlayingVideo ? (
-                  <>
-                    <Square className="h-3.5 w-3.5 shrink-0 fill-current" />
-                    <span>Stop</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
-                    <span>Play video</span>
-                  </>
-                )}
+                <Grid2x2 className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">Replace Tiles</span>
               </button>
             </div>
           ) : (
@@ -414,6 +468,51 @@ export function RoomEditorScreen() {
           )}
         </div>
       </div>
+
+      {shotsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <h2 className="text-sm font-semibold text-ink sm:text-base">
+                Captured Shots ({capturedShots.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShotsModalOpen(false)}
+                aria-label="Close shots"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2">
+              {capturedShots.map((shot) => (
+                <div
+                  key={shot.id}
+                  className="group relative overflow-hidden rounded-xl border border-border bg-surface"
+                >
+                  <img
+                    src={shot.url}
+                    alt={shot.label}
+                    className="aspect-video w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadShot(shot.url, shot.label)}
+                    aria-label={`Download ${shot.label}`}
+                    title={`Download ${shot.label}`}
+                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900/80 text-white shadow-md backdrop-blur transition-colors hover:bg-blue-600"
+                  >
+                    <Download className="h-4 w-4" />
+                  </button>
+                  <div className="px-3 py-1.5 text-xs font-medium text-ink">{shot.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <TileCatalogueModal />
     </div>

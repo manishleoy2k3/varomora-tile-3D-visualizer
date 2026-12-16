@@ -45,7 +45,10 @@ export default function App() {
   const inRoomEditor = activeTab === 'home' && !inCustomSpaces && activeRoomId !== null;
 
   return (
-    <AppShell hideTabBar={inRoomEditor || inCustomSpaces}>
+    <AppShell
+      hideTabBar={inRoomEditor || inCustomSpaces}
+      hideHeader={inRoomEditor || inCustomSpaces}
+    >
       {inCustomSpaces && <CustomSpaceWizard />}
       {inRoomEditor && <RoomEditorScreen />}
       {!inRoomEditor && !inCustomSpaces && activeTab === 'home' && <HomeScreen />}
