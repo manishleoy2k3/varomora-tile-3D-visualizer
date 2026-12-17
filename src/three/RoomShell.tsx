@@ -349,8 +349,8 @@ function TiledSurfaceMesh({
             data-testid={`edit-surface-${surfaceId}`}
             className="group flex flex-col items-center gap-1 focus:outline-none"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-black/55 text-white shadow-lg backdrop-blur-sm transition-transform group-hover:scale-110 group-hover:bg-brand group-active:scale-95">
-              <Pencil className="h-4 w-4" />
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-black/25 text-white shadow-[0_2px_10px_rgba(0,0,0,0.45)] backdrop-blur-[2px] transition-transform group-hover:scale-110 group-hover:bg-brand/80 group-active:scale-95">
+              <Pencil className="h-5 w-5 fill-white stroke-white" />
             </span>
             <span className="rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white shadow backdrop-blur-sm">
               {SURFACE_LABELS[surfaceId]}

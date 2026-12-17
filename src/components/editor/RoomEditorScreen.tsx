@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import {
   BookmarkCheck,
+  Box,
   Camera,
   Check,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   Copy,
   Download,
   Grid2x2,
+  Layers,
   MessageCircle,
   Pencil,
   Play,
@@ -190,16 +192,17 @@ export function RoomEditorScreen() {
 
   return (
     <div
-      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#e8e8e8]"
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#161920]"
       style={{
-        backgroundImage:
-          'linear-gradient(45deg, #d8d8d8 25%, transparent 25%), linear-gradient(-45deg, #d8d8d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d8d8d8 75%), linear-gradient(-45deg, transparent 75%, #d8d8d8 75%)',
-        backgroundSize: '20px 20px',
-        backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+        backgroundImage: [
+          'radial-gradient(circle at 50% 45%, rgba(45, 53, 72, 0.55) 0%, rgba(16, 18, 24, 0.92) 72%, rgba(10, 11, 15, 1) 100%)',
+          'repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 12px)',
+          'repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 12px)',
+        ].join(', '),
       }}
     >
       {/* Top Header Bar */}
-      <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-stone-300 bg-white/95 px-2.5 py-2.5 text-ink shadow-sm backdrop-blur-md sm:px-4 sm:py-3">
+      <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white/95 px-2.5 py-2.5 text-ink shadow-sm backdrop-blur-md sm:px-4 sm:py-3">
         <BackButton
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
@@ -235,6 +238,60 @@ export function RoomEditorScreen() {
         </div>
       </header>
 
+      {/* Secondary Options Bar: Edit Tiles, Room Styles, Room Layouts */}
+      <div
+        className="z-20 flex shrink-0 items-center justify-center gap-2 border-b border-white/10 bg-white/90 px-3 py-2 backdrop-blur-md sm:gap-3"
+        data-testid="editor-options-bar"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setOpenPanel(null);
+            toggleEditTilesMode();
+          }}
+          data-testid="edit-tiles-btn"
+          aria-pressed={editTilesMode}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+            editTilesMode
+              ? 'border-blue-300 bg-blue-50 text-blue-600'
+              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+          }`}
+        >
+          <Pencil className="h-3.5 w-3.5 shrink-0" />
+          <span className="whitespace-nowrap">Edit Tiles</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOpenPanel((prev) => (prev === 'style' ? null : 'style'))}
+          data-testid="room-styles-btn"
+          aria-pressed={openPanel === 'style'}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+            openPanel === 'style'
+              ? 'border-blue-300 bg-blue-50 text-blue-600'
+              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5 shrink-0" />
+          <span className="whitespace-nowrap">Room Styles</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOpenPanel((prev) => (prev === 'layouts' ? null : 'layouts'))}
+          data-testid="room-layouts-btn"
+          aria-pressed={openPanel === 'layouts'}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+            openPanel === 'layouts'
+              ? 'border-blue-300 bg-blue-50 text-blue-600'
+              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+          }`}
+        >
+          <Box className="h-3.5 w-3.5 shrink-0" />
+          <span className="whitespace-nowrap">Room Layouts</span>
+        </button>
+      </div>
+
       {/* Full-bleed 3D Canvas Area */}
       <div className="relative flex-1" onPointerDown={() => openPanel && setOpenPanel(null)}>
         {layoutLoading && (
@@ -259,16 +316,6 @@ export function RoomEditorScreen() {
           </Suspense>
         )}
       </div>
-
-      {/* Edit Tiles Mode Hint Pill */}
-      {editTilesMode && !openPanel && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[68px] z-20 flex justify-center">
-          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-pill border border-border bg-surface-elevated/95 px-3.5 py-1.5 text-xs font-medium text-ink shadow-md backdrop-blur">
-            <Pencil className="h-3.5 w-3.5 text-brand" />
-            <span>Tap an edit icon on any wall or floor to change tiles</span>
-          </div>
-        </div>
-      )}
 
       {/* Floating Dropdown Popover (only visible when user taps a bottom pill) */}
       {openPanel && (
@@ -498,17 +545,11 @@ export function RoomEditorScreen() {
               <button
                 type="button"
                 onClick={() => {
-                  setBarCollapsed(false);
                   setOpenPanel(null);
-                  toggleEditTilesMode();
+                  setCatalogueOpen(true, 'tiles');
                 }}
-                data-testid="toggle-edit-tiles-btn"
-                aria-pressed={editTilesMode}
-                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
-                  editTilesMode
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
-                }`}
+                data-testid="replace-tiles-btn"
+                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
               >
                 <Grid2x2 className="h-4 w-4 shrink-0" />
                 <span className="whitespace-nowrap">Replace Tiles</span>
