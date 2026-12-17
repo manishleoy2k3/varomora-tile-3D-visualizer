@@ -289,13 +289,15 @@ export function CustomSpaceWizard() {
 
           {!panelCollapsed && (
             <div className="flex items-center justify-between border-t border-border/70 bg-surface px-3 py-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
-              >
-                Edit 2D Shape
-              </button>
+              {step < 3 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
+                >
+                  Edit 2D Shape
+                </button>
+              )}
               {step === 2 && (
                 <button
                   type="button"
@@ -376,15 +378,17 @@ export function CustomSpaceWizard() {
               <div className="absolute bottom-3 right-3 z-10 hidden h-56 w-64 flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-xl md:flex lg:h-64 lg:w-72">
                 <div className="flex items-center justify-between border-b border-border/70 px-2.5 py-1.5">
                   <span className="text-[11px] font-semibold text-ink">2D Floor Plan</span>
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    data-testid="back-to-2d-draft-btn"
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-ink hover:bg-surface-muted"
-                  >
-                    <PencilRuler className="h-3 w-3" />
-                    Edit 2D
-                  </button>
+                  {step < 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      data-testid="back-to-2d-draft-btn"
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-ink hover:bg-surface-muted"
+                    >
+                      <PencilRuler className="h-3 w-3" />
+                      Edit 2D
+                    </button>
+                  )}
                 </div>
                 <div className="min-h-0 flex-1">
                   <FloorPlan2D

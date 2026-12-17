@@ -73,6 +73,7 @@ const ROOM_CARDS: RoomCardItem[] = [
 
 export function HomeScreen() {
   const openRoom = useTileStore((s) => s.openRoom);
+  const setQuickDesignOpen = useTileStore((s) => s.setQuickDesignOpen);
   const loadRoomLayout = useTileStore((s) => s.loadRoomLayout);
   const loadCatalogue = useTileStore((s) => s.loadCatalogue);
   const loadAvailableLayouts = useTileStore((s) => s.loadAvailableLayouts);
@@ -92,6 +93,7 @@ export function HomeScreen() {
     }
     if (!card.available || !card.layoutUrl) return;
     openRoom(card.id);
+    setQuickDesignOpen(true);
     await Promise.all([
       loadCatalogue(),
       loadAvailableLayouts(card.id),

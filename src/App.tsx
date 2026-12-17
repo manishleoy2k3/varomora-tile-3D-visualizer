@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RoomEditorScreen } from './components/editor/RoomEditorScreen';
+import { QuickDesignScreen } from './components/catalog/QuickDesignScreen';
 import { HomeScreen } from './components/home/HomeScreen';
 import { AppShell } from './components/layout/AppShell';
 import { CustomSpaceWizard } from './features/custom-spaces/components/CustomSpaceWizard';
@@ -20,6 +21,7 @@ function getShareIdFromHash(): string | null {
 export default function App() {
   const activeTab = useTileStore((s) => s.activeTab);
   const activeRoomId = useTileStore((s) => s.activeRoomId);
+  const quickDesignOpen = useTileStore((s) => s.quickDesignOpen);
   const customSpacesOpen = useCustomSpaceStore((s) => s.isOpen);
   const [shareId, setShareId] = useState<string | null>(() => getShareIdFromHash());
 
@@ -49,30 +51,32 @@ export default function App() {
   }
 
   const inCustomSpaces = activeTab === 'home' && customSpacesOpen;
-  const inRoomEditor = activeTab === 'home' && !inCustomSpaces && activeRoomId !== null;
+  const inQuickDesign = activeTab === 'home' && !inCustomSpaces && activeRoomId !== null && quickDesignOpen;
+  const inRoomEditor = activeTab === 'home' && !inCustomSpaces && activeRoomId !== null && !quickDesignOpen;
 
   return (
     <AppShell
-      hideTabBar={inRoomEditor || inCustomSpaces}
-      hideHeader={inRoomEditor || inCustomSpaces}
+      hideTabBar={inRoomEditor || inCustomSpaces || inQuickDesign}
+      hideHeader={inRoomEditor || inCustomSpaces || inQuickDesign}
     >
       {inCustomSpaces && <CustomSpaceWizard />}
+      {inQuickDesign && <QuickDesignScreen />}
       {inRoomEditor && <RoomEditorScreen />}
-      {!inRoomEditor && !inCustomSpaces && activeTab === 'home' && <HomeScreen />}
-      {!inRoomEditor && !inCustomSpaces && activeTab === 'projects' && <ProjectsPage />}
-      {!inRoomEditor && !inCustomSpaces && activeTab === 'videos' && (
+      {!inRoomEditor && !inCustomSpaces && !inQuickDesign && activeTab === 'home' && <HomeScreen />}
+      {!inRoomEditor && !inCustomSpaces && !inQuickDesign && activeTab === 'projects' && <ProjectsPage />}
+      {!inRoomEditor && !inCustomSpaces && !inQuickDesign && activeTab === 'videos' && (
         <PlaceholderTab
           title="Fly-through Videos"
           description="Record and export 3D camera fly-through videos from Create your own spaces."
         />
       )}
-      {!inRoomEditor && !inCustomSpaces && activeTab === 'templates' && (
+      {!inRoomEditor && !inCustomSpaces && !inQuickDesign && activeTab === 'templates' && (
         <PlaceholderTab
           title="Room Templates"
           description="Browse Bathroom, Bedroom, Kitchen, Living, Balcony, Parking & Elevation templates."
         />
       )}
-      {!inRoomEditor && !inCustomSpaces && activeTab === 'renders' && (
+      {!inRoomEditor && !inCustomSpaces && !inQuickDesign && activeTab === 'renders' && (
         <PlaceholderTab
           title="High-Res Renders"
           description="Capture and share photorealistic snapshots with customers."

@@ -99,6 +99,7 @@ export interface TileStoreState {
   catalogueTab: 'patterns' | 'tiles' | 'grout';
   activeSlotIndex: number;
   editTilesMode: boolean;
+  quickDesignOpen: boolean;
   quickDesignTileIds: string[];
 
   selectedSurface: SurfaceId;
@@ -110,6 +111,7 @@ export interface TileStoreState {
 
   setActiveTab: (tab: AppTab) => void;
   openRoom: (roomId: string | null) => void;
+  setQuickDesignOpen: (open: boolean) => void;
   setCatalogueOpen: (open: boolean, tab?: 'patterns' | 'tiles' | 'grout') => void;
   setCatalogueTab: (tab: 'patterns' | 'tiles' | 'grout') => void;
   setActiveSlotIndex: (index: number) => void;
@@ -149,6 +151,7 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
   catalogueTab: 'tiles',
   activeSlotIndex: 0,
   editTilesMode: false,
+  quickDesignOpen: false,
   quickDesignTileIds: [
     'varmora-florica-ivory',
     'varmora-statuario-white',
@@ -171,8 +174,11 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
       activeTab: 'home',
       isPlayingVideo: false,
       editTilesMode: false,
+      quickDesignOpen: roomId ? get().quickDesignOpen : false,
       activeProjectId: roomId ? get().activeProjectId : null,
     }),
+
+  setQuickDesignOpen: (open) => set({ quickDesignOpen: open }),
 
   setCatalogueOpen: (open, tab) =>
     set((state) => ({
