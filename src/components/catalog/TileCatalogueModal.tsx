@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronLeft, Grid3X3, Layers, Plus, PlusSquare, Search, SlidersHorizontal } from 'lucide-react';
+import { Check, Grid3X3, Layers, Plus, PlusSquare, Search, SlidersHorizontal } from 'lucide-react';
+import { BackButton } from '../ui/BackButton';
 import { getPatternMeta, resolveSlotTileIds } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
 import type { TileFinish, TilePattern, TileSpec } from '../../types/tile';
@@ -96,14 +97,10 @@ export function TileCatalogueModal() {
       {/* Header matching Visualez Quick Design */}
       <div className="border-b border-border bg-surface-elevated px-3 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <button
-            type="button"
+          <BackButton
             onClick={() => setCatalogueOpen(false)}
-            aria-label="Back to room"
-            className="inline-flex items-center justify-center rounded-full p-2 text-ink hover:bg-surface-muted"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
+            label="Back to room"
+          />
           <div className="text-center">
             <h2 className="text-base font-semibold text-ink sm:text-lg">Quick Design - Bathroom</h2>
             <p className="text-[11px] text-ink-muted">

@@ -3,7 +3,6 @@ import {
   Camera,
   Check,
   ChevronDown,
-  ChevronLeft,
   FileText,
   Film,
   Home,
@@ -15,6 +14,7 @@ import {
   Store,
   User,
 } from 'lucide-react';
+import { BackButton } from '../ui/BackButton';
 
 type ProfileTab = 'profile' | 'pdf_status' | 'company_access';
 
@@ -157,14 +157,7 @@ export function MyProfileScreen({
     <div className="fixed inset-0 z-50 flex flex-col bg-[#f2f4f7] text-slate-800">
       {/* Top Header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#0f3d5e] transition-colors hover:bg-slate-100"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
+        <BackButton onClick={onBack} label="Go back" />
         <h1 className="text-lg font-semibold text-slate-800">My Profile</h1>
         <div className="w-9" />
       </header>

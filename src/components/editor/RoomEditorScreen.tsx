@@ -2,11 +2,13 @@ import { Suspense, lazy, useState } from 'react';
 import {
   BookmarkCheck,
   Camera,
+  Check,
   ChevronDown,
-  ChevronLeft,
   ChevronUp,
+  Copy,
   Download,
   Grid2x2,
+  MessageCircle,
   Pencil,
   Play,
   Rotate3d,
@@ -19,6 +21,7 @@ import { getPatternMeta } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
 import type { SurfaceId, TilePattern } from '../../types/tile';
 import { TileCatalogueModal } from '../catalog/TileCatalogueModal';
+import { BackButton } from '../ui/BackButton';
 
 const RoomViewerCanvas = lazy(() => import('../../three/RoomViewerCanvas'));
 
@@ -77,7 +80,13 @@ export function RoomEditorScreen() {
   const [isViewing360, setIsViewing360] = useState(false);
   const [capturedShots, setCapturedShots] = useState<{ id: string; url: string; label: string }[]>([]);
   const [shotsModalOpen, setShotsModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareSnapshotUrl, setShareSnapshotUrl] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState(false);
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}${
+    roomLayout?.id ? `?room=${encodeURIComponent(roomLayout.id)}` : ''
+  }`;
 
 
   const handleSave = () => {
@@ -110,25 +119,69 @@ export function RoomEditorScreen() {
     link.click();
   };
 
-  const handleShare = async () => {
-    const shareData = {
-      title: roomLayout?.name ?? '3D Tile Visualizer',
-      url: window.location.href,
-    };
-    if (navigator.share) {
+  const handleShare = () => {
+    const canvas = document.querySelector('canvas');
+    if (canvas) {
       try {
-        await navigator.share(shareData);
-        return;
+        setShareSnapshotUrl(canvas.toDataURL('image/png'));
       } catch {
-        // User cancelled or share failed; fall back to clipboard
+        setShareSnapshotUrl(null);
+      }
+    } else {
+      setShareSnapshotUrl(null);
+    }
+    setShareModalOpen(true);
+  };
+
+  const handleCopyShareLink = async () => {
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch {
+        // Fall back to execCommand below
       }
     }
-    try {
-      await navigator.clipboard.writeText(window.location.href);
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
       setShareToast(true);
       setTimeout(() => setShareToast(false), 2500);
+    }
+  };
+
+  const handleWhatsAppShare = () => {
+    const roomName = roomLayout?.name ?? '3D Space Layout';
+    const text = encodeURIComponent(
+      `Check out this Varmora 3D Space Design: "${roomName}"\nView in 3D: ${shareUrl}`
+    );
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleNativeShare = async () => {
+    if (typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({
+        title: roomLayout?.name ?? '3D Tile Visualizer',
+        text: `Check out this 3D space design: ${roomLayout?.name ?? 'Room'}`,
+        url: shareUrl,
+      });
     } catch {
-      // Ignore clipboard errors
+      // Ignore user cancellation or unsupported share errors
     }
   };
 
@@ -139,15 +192,12 @@ export function RoomEditorScreen() {
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#dfe3e8]">
       {/* Top Floating Bar (compact for mobile, full-bleed 3D) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-2.5 sm:p-4">
-        <button
-          type="button"
+        <BackButton
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
-          aria-label="Back to rooms"
-          className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-pill border border-white/15 bg-neutral-900/90 text-white shadow-md backdrop-blur-md transition-colors hover:bg-neutral-900 sm:h-10 sm:w-10"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          label="Back to rooms"
+          className="pointer-events-auto"
+        />
 
         <div className="pointer-events-auto flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
           <span className="truncate" data-testid="active-surface-label">
@@ -429,13 +479,13 @@ export function RoomEditorScreen() {
                 type="button"
                 onClick={() => {
                   setOpenPanel(null);
-                  void handleShare();
+                  handleShare();
                 }}
                 data-testid="share-btn"
                 className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
               >
                 <Share2 className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">{shareToast ? 'Copied!' : 'Share'}</span>
+                <span className="whitespace-nowrap">Share</span>
               </button>
 
               <button
@@ -509,6 +559,109 @@ export function RoomEditorScreen() {
                   <div className="px-3 py-1.5 text-xs font-medium text-ink">{shot.label}</div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {shareModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          data-testid="share-modal"
+        >
+          <div className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <div className="flex items-center gap-2">
+                <Share2 className="h-4 w-4 text-brand" />
+                <h2 className="text-sm font-semibold text-ink sm:text-base">
+                  Share {roomLayout?.name ?? 'Space Layout'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(false)}
+                aria-label="Close share modal"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4 overflow-y-auto p-4">
+              {shareSnapshotUrl && (
+                <div className="relative overflow-hidden rounded-xl border border-border bg-surface">
+                  <img
+                    src={shareSnapshotUrl}
+                    alt={`${roomLayout?.name ?? 'Room'} 3D preview`}
+                    className="aspect-video w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadShot(shareSnapshotUrl, 'share-snapshot')}
+                    className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-neutral-900/80 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur transition-colors hover:bg-blue-600"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download PNG</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-medium text-ink-muted">
+                  Direct link to this space layout
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    onFocus={(e) => e.currentTarget.select()}
+                    data-testid="share-url-input"
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyShareLink()}
+                    data-testid="copy-share-link-btn"
+                    className="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-brand/90"
+                  >
+                    {shareToast ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleWhatsAppShare}
+                  data-testid="whatsapp-share-btn"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-muted"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-600" />
+                  <span>WhatsApp</span>
+                </button>
+                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeShare()}
+                    data-testid="native-share-btn"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-muted"
+                  >
+                    <Share2 className="h-4 w-4 text-brand" />
+                    <span>More options</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

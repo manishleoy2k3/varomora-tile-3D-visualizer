@@ -29,6 +29,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useEffect(() => {
+    const roomParam = new URLSearchParams(window.location.search).get('room');
+    if (roomParam) {
+      useTileStore.getState().openRoom(roomParam);
+    }
+  }, []);
+
   if (shareId) {
     return (
       <SharedPresentationView
