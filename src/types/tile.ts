@@ -1,4 +1,4 @@
-export type TileFinish = 'glossy' | 'matt';
+export type TileFinish = 'glossy' | 'high_gloss' | 'matt';
 export type TilePattern =
   | 'straight'
   | 'brick'

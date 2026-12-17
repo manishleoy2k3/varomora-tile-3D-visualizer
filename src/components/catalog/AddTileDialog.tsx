@@ -1,19 +1,11 @@
 import { useRef, useState } from 'react';
 import { Camera, Image as ImageIcon, X } from 'lucide-react';
 import { useTileStore } from '../../store/useTileStore';
-import type { TileFinish } from '../../types/tile';
 
 interface AddTileDialogProps {
   open: boolean;
   onClose: () => void;
 }
-
-const SIZE_OPTIONS: { label: string; sizeMm: [number, number] }[] = [
-  { label: '60 × 120 cm', sizeMm: [600, 1200] },
-  { label: '60 × 60 cm', sizeMm: [600, 600] },
-  { label: '30 × 60 cm', sizeMm: [300, 600] },
-  { label: '80 × 160 cm', sizeMm: [800, 1600] },
-];
 
 async function resizeTileImage(
   file: File
@@ -58,12 +50,6 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('Custom');
-  const [sizeIdx, setSizeIdx] = useState(0);
-  const [finish, setFinish] = useState<TileFinish>('glossy');
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [albedoUrl, setAlbedoUrl] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
 
   if (!open) return null;
@@ -72,44 +58,26 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
     if (!file) return;
     setProcessing(true);
     try {
-      const { albedoUrl: full, thumbnailUrl } = await resizeTileImage(file);
-      setAlbedoUrl(full);
-      setPreviewUrl(thumbnailUrl);
-      if (!name.trim()) {
-        setName(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
-      }
+      const { albedoUrl, thumbnailUrl } = await resizeTileImage(file);
+      const tileName =
+        file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Custom Tile';
+
+      const tile = addCustomTile({
+        name: tileName,
+        collection: 'Uploaded',
+        company: 'Custom',
+        sizeMm: [600, 1200],
+        finish: 'glossy',
+        albedoUrl,
+        thumbnailUrl,
+        baseColorHex: '#e5e2dc',
+      });
+
+      applyTileToSurface(selectedSurface, tile);
+      onClose();
     } finally {
       setProcessing(false);
     }
-  };
-
-  const resetAndClose = () => {
-    setName('');
-    setCompany('Custom');
-    setSizeIdx(0);
-    setFinish('glossy');
-    setPreviewUrl(null);
-    setAlbedoUrl(null);
-    onClose();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!albedoUrl || !previewUrl) return;
-
-    const tile = addCustomTile({
-      name: name.trim() || 'Custom Tile',
-      collection: 'Uploaded',
-      company: company.trim() || 'Custom',
-      sizeMm: SIZE_OPTIONS[sizeIdx].sizeMm,
-      finish,
-      albedoUrl,
-      thumbnailUrl: previewUrl,
-      baseColorHex: '#e5e2dc',
-    });
-
-    applyTileToSurface(selectedSurface, tile);
-    resetAndClose();
   };
 
   return (
@@ -228,6 +196,7 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
                 className="min-h-[42px] rounded-xl border border-border bg-surface px-2.5 text-xs font-medium text-ink"
               >
                 <option value="glossy">Glossy</option>
+                <option value="high_gloss">High gloss</option>
                 <option value="matt">Matt</option>
               </select>
             </label>

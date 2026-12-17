@@ -161,6 +161,7 @@ export function TileCatalogueModal() {
               >
                 <option value="all">Finish</option>
                 <option value="glossy">Glossy</option>
+                <option value="high_gloss">High gloss</option>
                 <option value="matt">Matt</option>
               </select>
 

@@ -50,10 +50,13 @@ export function QuickDesignScreen() {
     () => Array.from(new Set(catalogue.map((t) => formatSizeMm(t.sizeMm)))),
     [catalogue]
   );
-  const finishes = useMemo(
-    () => Array.from(new Set(catalogue.map((t) => t.finish).filter(Boolean))),
-    [catalogue]
-  );
+  const finishes = useMemo(() => {
+    const set = new Set<string>(['glossy', 'high_gloss', 'matt']);
+    for (const t of catalogue) {
+      if (t.finish) set.add(t.finish);
+    }
+    return Array.from(set);
+  }, [catalogue]);
   const companies = useMemo(
     () => Array.from(new Set(catalogue.map((t) => t.company).filter(Boolean))),
     [catalogue]
@@ -172,7 +175,7 @@ export function QuickDesignScreen() {
               <option value="all">Finish</option>
               {finishes.map((f) => (
                 <option key={f} value={f}>
-                  {f}
+                  {f === 'high_gloss' ? 'High gloss' : f.charAt(0).toUpperCase() + f.slice(1)}
                 </option>
               ))}
             </select>

@@ -127,7 +127,7 @@ export function drawPatternToCanvases(
       bCtx.fillStyle = '#8a8a8a';
       bCtx.fillRect(innerX, innerY, innerW, innerH);
       const bevel = Math.max(2, Math.round(targetSize * 0.003));
-      bCtx.fillStyle = finish === 'glossy' ? '#f8f8f8' : '#e0e0e0';
+      bCtx.fillStyle = finish === 'glossy' || finish === 'high_gloss' ? '#f8f8f8' : '#e0e0e0';
       bCtx.fillRect(
         innerX + bevel,
         innerY + bevel,

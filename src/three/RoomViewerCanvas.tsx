@@ -192,6 +192,7 @@ export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomV
           far: 60,
         }}
         gl={{
+          alpha: true,
           antialias: !isMobile,
           powerPreference: 'default',
           preserveDrawingBuffer: true,
@@ -199,7 +200,6 @@ export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomV
           toneMappingExposure: 1.05,
         }}
       >
-        <color attach="background" args={['#dfe3e8']} />
         <RoomLightingEnvironment />
 
         <hemisphereLight args={['#f5f7fa', '#d4cec4', layout.lightmap ? 0.24 : 0.45]} />

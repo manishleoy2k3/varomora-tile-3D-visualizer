@@ -189,24 +189,31 @@ export function RoomEditorScreen() {
   const activeSurfaceLabel = SURFACES.find((s) => s.id === selectedSurface)?.label ?? 'Surface';
 
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#dfe3e8]">
-      {/* Top Floating Bar (compact for mobile, full-bleed 3D) */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-2.5 sm:p-4">
+    <div
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#e8e8e8]"
+      style={{
+        backgroundImage:
+          'linear-gradient(45deg, #d8d8d8 25%, transparent 25%), linear-gradient(-45deg, #d8d8d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d8d8d8 75%), linear-gradient(-45deg, transparent 75%, #d8d8d8 75%)',
+        backgroundSize: '20px 20px',
+        backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+      }}
+    >
+      {/* Top Header Bar */}
+      <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-stone-300 bg-white/95 px-2.5 py-2.5 text-ink shadow-sm backdrop-blur-md sm:px-4 sm:py-3">
         <BackButton
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
           label="Back to rooms"
-          className="pointer-events-auto"
         />
 
-        <div className="pointer-events-auto flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
+        <div className="flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
           <span className="truncate" data-testid="active-surface-label">
             {activeSurfaceLabel}:{' '}
             <strong className="font-semibold">{activeTile?.name ?? 'Loading…'}</strong>
           </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleSave}
@@ -226,7 +233,7 @@ export function RoomEditorScreen() {
             )}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Full-bleed 3D Canvas Area */}
       <div className="relative flex-1" onPointerDown={() => openPanel && setOpenPanel(null)}>
@@ -394,7 +401,7 @@ export function RoomEditorScreen() {
       )}
 
       {/* Slim Bottom Dropdown Bar (single compact row + collapse chevron so 3D gets maximum screen) */}
-      <div className="safe-bottom z-20 border-t border-border bg-surface-elevated/95 px-2.5 py-2 backdrop-blur sm:px-6">
+      <footer className="safe-bottom z-20 border-t border-stone-300 bg-white/95 px-2.5 py-2 text-ink shadow-[0_-2px_10px_rgba(0,0,0,0.05)] backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
           <button
             type="button"
@@ -517,7 +524,7 @@ export function RoomEditorScreen() {
             </button>
           )}
         </div>
-      </div>
+      </footer>
 
       {shotsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">

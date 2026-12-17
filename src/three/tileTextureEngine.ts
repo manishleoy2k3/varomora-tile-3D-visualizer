@@ -98,7 +98,7 @@ export function updateSurfaceTileTexture(
     material.bumpScale = grout.widthMm > 0 ? 0.0075 : 0.0015;
   }
 
-  const isGlossy = finish === 'glossy';
+  const isGlossy = finish === 'glossy' || finish === 'high_gloss';
   material.map = texture;
   material.roughness = isGlossy ? 0.1 : 0.85;
   material.metalness = isGlossy ? 0.02 : 0.0;
