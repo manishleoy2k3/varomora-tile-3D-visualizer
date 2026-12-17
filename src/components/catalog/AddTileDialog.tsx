@@ -88,12 +88,12 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
       aria-label="Add New Tiles"
       data-testid="add-tile-dialog"
     >
-      <div className="w-full max-w-md rounded-card border border-border bg-surface-elevated p-5 shadow-xl">
+      <div className="w-full max-w-sm rounded-card border border-border bg-surface-elevated p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-base font-semibold text-ink">Add New Tile</h3>
           <button
             type="button"
-            onClick={resetAndClose}
+            onClick={onClose}
             aria-label="Close add tile dialog"
             className="inline-flex items-center justify-center rounded-full p-2 text-ink-muted hover:bg-surface-muted hover:text-ink"
           >
@@ -101,26 +101,27 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {/* Camera or Gallery Choice */}
+        <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
+              disabled={processing}
               onClick={() => cameraInputRef.current?.click()}
               data-testid="add-tile-camera-btn"
-              className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface p-4 text-xs font-medium text-ink transition-colors hover:border-brand hover:bg-brand-soft"
+              className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-500 to-indigo-600 p-5 text-sm font-semibold text-white shadow-md transition-all hover:from-blue-600 hover:to-indigo-700 hover:shadow-lg active:scale-[0.98] disabled:opacity-60"
             >
-              <Camera className="h-6 w-6 text-brand" />
+              <Camera className="h-7 w-7 text-white" />
               <span>Camera</span>
             </button>
 
             <button
               type="button"
+              disabled={processing}
               onClick={() => galleryInputRef.current?.click()}
               data-testid="add-tile-gallery-btn"
-              className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface p-4 text-xs font-medium text-ink transition-colors hover:border-brand hover:bg-brand-soft"
+              className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-sm font-semibold text-white shadow-md transition-all hover:from-emerald-600 hover:to-teal-700 hover:shadow-lg active:scale-[0.98] disabled:opacity-60"
             >
-              <ImageIcon className="h-6 w-6 text-brand" />
+              <ImageIcon className="h-7 w-7 text-white" />
               <span>Gallery</span>
             </button>
 
@@ -130,98 +131,29 @@ export function AddTileDialog({ open, onClose }: AddTileDialogProps) {
               accept="image/*"
               capture="environment"
               className="hidden"
-              onChange={(e) => handleFileSelected(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileSelected(e.target.files?.[0]);
+                e.currentTarget.value = '';
+              }}
             />
             <input
               ref={galleryInputRef}
               type="file"
               accept="image/*"
-              data-testid="add-tile-file-input"
               className="hidden"
-              onChange={(e) => handleFileSelected(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileSelected(e.target.files?.[0]);
+                e.currentTarget.value = '';
+              }}
             />
           </div>
 
           {processing && (
-            <p className="text-center text-xs text-ink-muted">Preparing tile texture…</p>
+            <p className="text-center text-xs font-medium text-ink-muted">
+              Processing tile image…
+            </p>
           )}
-
-          {previewUrl && (
-            <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-2.5">
-              <img
-                src={previewUrl}
-                alt="Selected tile preview"
-                className="h-16 w-16 rounded-lg object-cover"
-              />
-              <div className="text-xs text-ink-muted">
-                Ready to add &amp; apply to{' '}
-                <strong className="text-ink">{selectedSurface.replace('_', ' ')}</strong>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="col-span-2 flex flex-col gap-1 text-xs font-medium text-ink-muted">
-              <span>Tile Name</span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Florica Ivory"
-                className="min-h-[42px] rounded-xl border border-border bg-surface px-3 text-sm text-ink"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-medium text-ink-muted">
-              <span>Size</span>
-              <select
-                value={sizeIdx}
-                onChange={(e) => setSizeIdx(Number(e.target.value))}
-                className="min-h-[42px] rounded-xl border border-border bg-surface px-2.5 text-xs font-medium text-ink"
-              >
-                {SIZE_OPTIONS.map((opt, idx) => (
-                  <option key={opt.label} value={idx}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-medium text-ink-muted">
-              <span>Finish</span>
-              <select
-                value={finish}
-                onChange={(e) => setFinish(e.target.value as TileFinish)}
-                className="min-h-[42px] rounded-xl border border-border bg-surface px-2.5 text-xs font-medium text-ink"
-              >
-                <option value="glossy">Glossy</option>
-                <option value="high_gloss">High gloss</option>
-                <option value="matt">Matt</option>
-              </select>
-            </label>
-
-            <label className="col-span-2 flex flex-col gap-1 text-xs font-medium text-ink-muted">
-              <span>Company / Brand</span>
-              <input
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder="Varmora"
-                className="min-h-[42px] rounded-xl border border-border bg-surface px-3 text-sm text-ink"
-              />
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={!albedoUrl || processing}
-            data-testid="submit-new-tile-btn"
-            className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Add &amp; Apply Tile
-          </button>
-        </form>
+        </div>
       </div>
     </div>
   );
