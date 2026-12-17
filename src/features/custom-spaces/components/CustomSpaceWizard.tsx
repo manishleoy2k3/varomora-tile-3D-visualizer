@@ -226,16 +226,14 @@ export function CustomSpaceWizard() {
       <AIEditBar onEditAction={() => setPanelCollapsed(true)} />
 
       {/* Main Workspace: Collapsible Left Panel + Center 3D Viewport */}
-      <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="relative flex min-h-0 flex-1 flex-row">
         {/* Left Panel (3D Objects / Tiles / Openings / Render & Share) */}
         <aside
-          className={`z-10 flex flex-col border-border bg-surface-elevated transition-all ${
-            panelCollapsed
-              ? 'hidden md:flex md:w-10'
-              : 'max-h-[44vh] w-full border-t md:max-h-none md:w-80 md:border-r md:border-t-0 lg:w-96'
-          } order-2 md:order-1`}
+          className={`z-10 order-1 flex flex-col border-r border-border bg-surface-elevated transition-all ${
+            panelCollapsed ? 'w-10' : 'w-72 sm:w-80 lg:w-96'
+          }`}
         >
-          <div className="hidden items-center justify-between border-b border-border/70 px-3 py-2 md:flex">
+          <div className="flex items-center justify-between border-b border-border/70 px-3 py-2">
             {!panelCollapsed && (
               <span className="text-xs font-semibold text-ink">
                 {WIZARD_STEPS.find((w) => w.step === step)?.label}
@@ -254,6 +252,31 @@ export function CustomSpaceWizard() {
               )}
             </button>
           </div>
+
+          {!panelCollapsed && (
+            <div className="grid grid-cols-4 border-b border-border/70 bg-surface-elevated py-1 md:hidden">
+              {WIZARD_STEPS.map((ws) => {
+                const Icon = ws.icon;
+                const active = step === ws.step;
+                return (
+                  <button
+                    key={ws.step}
+                    type="button"
+                    onClick={() => {
+                      setPanelCollapsed(false);
+                      setStep(ws.step);
+                    }}
+                    className={`flex flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium ${
+                      active ? 'text-brand' : 'text-ink-muted'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span className="truncate">{ws.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {!panelCollapsed && (
             <div className="flex-1 overflow-y-auto p-3 sm:p-4">
@@ -301,7 +324,7 @@ export function CustomSpaceWizard() {
         </aside>
 
         {/* Center 3D Viewport + Optional 2D Mini-Map */}
-        <main className="relative order-1 flex min-h-0 flex-1 flex-col md:order-2">
+        <main className="relative order-2 flex min-h-0 flex-1 flex-col">
           <div className="relative flex-1">
             <Suspense
               fallback={
@@ -380,30 +403,6 @@ export function CustomSpaceWizard() {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Mobile Mode Switcher Bar */}
-          <div className="flex items-center justify-around border-t border-border bg-surface-elevated py-1.5 md:hidden">
-            {WIZARD_STEPS.map((ws) => {
-              const Icon = ws.icon;
-              const active = step === ws.step;
-              return (
-                <button
-                  key={ws.step}
-                  type="button"
-                  onClick={() => {
-                    setPanelCollapsed(false);
-                    setStep(ws.step);
-                  }}
-                  className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium ${
-                    active ? 'text-brand' : 'text-ink-muted'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{ws.label}</span>
-                </button>
-              );
-            })}
           </div>
         </main>
       </div>
