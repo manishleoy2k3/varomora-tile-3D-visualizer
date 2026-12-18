@@ -250,7 +250,7 @@ export function RoomEditorScreen() {
 
       {/* Secondary Options Bar: Edit Tiles, Room Styles, Room Layouts */}
       <div
-        className="z-20 flex shrink-0 items-center justify-center gap-2 border-b border-white/10 bg-white/90 px-3 py-2 backdrop-blur-md sm:gap-3"
+        className="z-20 flex shrink-0 items-center justify-start gap-1.5 overflow-x-auto border-b border-white/10 bg-white/90 px-2.5 py-2 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center sm:gap-3 sm:px-3"
         data-testid="editor-options-bar"
       >
         <button
@@ -261,7 +261,7 @@ export function RoomEditorScreen() {
           }}
           data-testid="edit-tiles-btn"
           aria-pressed={editTilesMode}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
             editTilesMode
               ? 'border-blue-300 bg-blue-50 text-blue-600'
               : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
@@ -276,7 +276,7 @@ export function RoomEditorScreen() {
           onClick={() => setOpenPanel((prev) => (prev === 'style' ? null : 'style'))}
           data-testid="room-styles-btn"
           aria-pressed={openPanel === 'style'}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
             openPanel === 'style'
               ? 'border-blue-300 bg-blue-50 text-blue-600'
               : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
@@ -291,7 +291,7 @@ export function RoomEditorScreen() {
           onClick={() => setOpenPanel((prev) => (prev === 'layouts' ? null : 'layouts'))}
           data-testid="room-layouts-btn"
           aria-pressed={openPanel === 'layouts'}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
             openPanel === 'layouts'
               ? 'border-blue-300 bg-blue-50 text-blue-600'
               : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
@@ -478,7 +478,7 @@ export function RoomEditorScreen() {
           </button>
 
           {!barCollapsed ? (
-            <div className="flex flex-1 items-center justify-around gap-1.5 overflow-x-auto">
+            <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-around">
               <button
                 type="button"
                 onClick={() => {
@@ -488,7 +488,7 @@ export function RoomEditorScreen() {
                 }}
                 data-testid="play-video-btn"
                 aria-pressed={isPlayingVideo}
-                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-pill px-3 py-2 text-xs font-medium transition-colors sm:flex-1 ${
                   isPlayingVideo
                     ? 'bg-brand text-white'
                     : 'bg-surface-muted text-ink hover:bg-brand-soft'
@@ -516,7 +516,7 @@ export function RoomEditorScreen() {
                 }}
                 data-testid="view-360-btn"
                 aria-pressed={isViewing360}
-                className={`flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill px-2.5 py-2 text-xs font-medium transition-colors ${
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-pill px-3 py-2 text-xs font-medium transition-colors sm:flex-1 ${
                   isViewing360
                     ? 'bg-brand text-white'
                     : 'bg-surface-muted text-ink hover:bg-brand-soft'
@@ -533,7 +533,7 @@ export function RoomEditorScreen() {
                   handleCreateShots();
                 }}
                 data-testid="create-shots-btn"
-                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
+                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
               >
                 <Camera className="h-4 w-4 shrink-0" />
                 <span className="whitespace-nowrap">Create shots</span>
@@ -546,7 +546,7 @@ export function RoomEditorScreen() {
                   handleShare();
                 }}
                 data-testid="share-btn"
-                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
+                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
               >
                 <Share2 className="h-4 w-4 shrink-0" />
                 <span className="whitespace-nowrap">Share</span>
@@ -559,7 +559,7 @@ export function RoomEditorScreen() {
                   setCatalogueOpen(true, 'tiles');
                 }}
                 data-testid="replace-tiles-btn"
-                className="flex shrink-0 flex-1 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft"
+                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
               >
                 <Grid2x2 className="h-4 w-4 shrink-0" />
                 <span className="whitespace-nowrap">Replace Tiles</span>
