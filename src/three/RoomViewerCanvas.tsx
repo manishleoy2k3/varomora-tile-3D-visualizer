@@ -272,7 +272,7 @@ const RoomViewerCanvas = forwardRef<RoomViewerCanvasHandle, RoomViewerCanvasProp
 
   return (
     <div
-      className="relative h-full w-full bg-[#dfe3e8]"
+      className="relative h-full w-full bg-transparent"
       data-testid="room-viewer-canvas"
       onPointerDown={() => {
         if (isPlayingVideo) setPlayingVideo(false);

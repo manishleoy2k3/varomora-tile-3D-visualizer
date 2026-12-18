@@ -1,29 +1,28 @@
 import { Suspense, lazy, useRef, useState } from 'react';
 import {
-  BookmarkCheck,
+  Armchair,
   Box,
-  Camera,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronUp,
   Download,
   ExternalLink,
-  Grid2x2,
-  Layers,
-  Pencil,
+  Focus,
+  Forward,
   Play,
+  Plus,
+  Replace,
   Rotate3d,
-  Save,
-  Share2,
   Square,
+  SquarePen,
   User,
   X,
 } from 'lucide-react';
 import { getPatternMeta } from '../../constants/tilePatterns';
 import { useTileStore } from '../../store/useTileStore';
-import type { SurfaceId, TilePattern } from '../../types/tile';
+import type { SurfaceId, SurfaceTileState, TilePattern } from '../../types/tile';
 import { TileCatalogueModal } from '../catalog/TileCatalogueModal';
-import { BackButton } from '../ui/BackButton';
 
 import type { RoomViewerCanvasHandle } from '../../three/RoomViewerCanvas';
 
@@ -66,6 +65,8 @@ export function RoomEditorScreen() {
   const layoutLoading = useTileStore((s) => s.layoutLoading);
   const layoutError = useTileStore((s) => s.layoutError);
   const openRoom = useTileStore((s) => s.openRoom);
+  const surfaces = useTileStore((s) => s.surfaces);
+  const replaceAllSurfaces = useTileStore((s) => s.replaceAllSurfaces);
   const selectedSurface = useTileStore((s) => s.selectedSurface);
   const surfaceState = useTileStore((s) => s.surfaces[selectedSurface]);
   const catalogue = useTileStore((s) => s.catalogue);
@@ -82,6 +83,15 @@ export function RoomEditorScreen() {
   const [barCollapsed, setBarCollapsed] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [isViewing360, setIsViewing360] = useState(false);
+  const [designSlots, setDesignSlots] = useState<
+    { id: string; label: string; surfaces: Record<SurfaceId, SurfaceTileState> | null }[]
+  >([
+    { id: 'D1', label: 'D1', surfaces: null },
+    { id: 'D2', label: 'D2', surfaces: null },
+    { id: 'D3', label: 'D3', surfaces: null },
+    { id: 'D4', label: 'D4', surfaces: null },
+  ]);
+  const [activeSlotId, setActiveSlotId] = useState('D1');
   const [capturedShots, setCapturedShots] = useState<{ id: string; url: string; label: string }[]>([]);
   const [shotsModalOpen, setShotsModalOpen] = useState(false);
   const [activeShotIndex, setActiveShotIndex] = useState(0);
@@ -101,6 +111,40 @@ export function RoomEditorScreen() {
   }`;
   const designCode = '1261694';
 
+
+  const handleSelectDesignSlot = (slotId: string) => {
+    if (slotId === activeSlotId) return;
+    const currentSnapshot = structuredClone(surfaces);
+    let nextSurfaces: Record<SurfaceId, SurfaceTileState> | null = null;
+    setDesignSlots((prev) =>
+      prev.map((slot) => {
+        if (slot.id === activeSlotId) {
+          return { ...slot, surfaces: currentSnapshot };
+        }
+        if (slot.id === slotId) {
+          nextSurfaces = slot.surfaces;
+        }
+        return slot;
+      })
+    );
+    if (nextSurfaces) {
+      replaceAllSurfaces(structuredClone(nextSurfaces));
+    }
+    setActiveSlotId(slotId);
+  };
+
+  const handleAddDesignSlot = () => {
+    const nextNum = designSlots.length + 1;
+    const newId = `D${nextNum}`;
+    const currentSnapshot = structuredClone(surfaces);
+    setDesignSlots((prev) => [
+      ...prev.map((slot) =>
+        slot.id === activeSlotId ? { ...slot, surfaces: currentSnapshot } : slot
+      ),
+      { id: newId, label: newId, surfaces: structuredClone(currentSnapshot) },
+    ]);
+    setActiveSlotId(newId);
+  };
 
   const handleSave = () => {
     saveCurrentProject();
@@ -212,56 +256,40 @@ export function RoomEditorScreen() {
   const activeSurfaceLabel = SURFACES.find((s) => s.id === selectedSurface)?.label ?? 'Surface';
 
   return (
-    <div
-      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#161920]"
-      style={{
-        backgroundImage: [
-          'radial-gradient(circle at 50% 45%, rgba(45, 53, 72, 0.55) 0%, rgba(16, 18, 24, 0.92) 72%, rgba(10, 11, 15, 1) 100%)',
-          'repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 12px)',
-          'repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 12px)',
-        ].join(', '),
-      }}
-    >
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-white">
       {/* Top Header Bar */}
-      <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white/95 px-2.5 py-2.5 text-ink shadow-sm backdrop-blur-md sm:px-4 sm:py-3">
-        <BackButton
+      <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-2.5 text-neutral-900 sm:px-4 sm:py-3">
+        <button
+          type="button"
           onClick={() => openRoom(null)}
           data-testid="back-to-home-btn"
-          label="Back to rooms"
-        />
+          aria-label="Back to rooms"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-800 transition-colors hover:bg-neutral-100"
+        >
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.25} />
+        </button>
 
-        <div className="flex max-w-[46vw] items-center gap-1.5 truncate rounded-pill border border-white/15 bg-neutral-900/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-md">
-          <span className="truncate" data-testid="active-surface-label">
-            {activeSurfaceLabel}:{' '}
-            <strong className="font-semibold">{activeTile?.name ?? 'Loading…'}</strong>
-          </span>
-        </div>
+        <h1 className="text-[15px] font-medium text-neutral-900 sm:text-base">
+          Change Style
+        </h1>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleSave}
-            data-testid="save-project-btn"
-            className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-blue-600 px-3 py-2 text-xs font-medium text-white shadow-md backdrop-blur-md transition-colors hover:bg-blue-700 sm:text-sm"
-          >
-            {savedToast ? (
-              <>
-                <BookmarkCheck className="h-4 w-4 text-emerald-400" />
-                <span>Saved</span>
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4" />
-                <span>Save</span>
-              </>
-            )}
-          </button>
-        </div>
+        <span className="sr-only" data-testid="active-surface-label">
+          {activeSurfaceLabel}: {activeTile?.name ?? 'Loading…'}
+        </span>
+
+        <button
+          type="button"
+          onClick={handleSave}
+          data-testid="save-project-btn"
+          className="inline-flex items-center justify-center rounded-md bg-[#2B6BE6] px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+        >
+          {savedToast ? 'Saved' : 'Save'}
+        </button>
       </header>
 
-      {/* Secondary Options Bar: Edit Tiles, Room Styles, Room Layouts */}
+      {/* Secondary Options Bar: Edit Tiles, Room Styles, Room layouts */}
       <div
-        className="z-20 flex shrink-0 items-center justify-start gap-1.5 overflow-x-auto border-b border-white/10 bg-white/90 px-2.5 py-2 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center sm:gap-3 sm:px-3"
+        className="z-20 flex shrink-0 items-center justify-center gap-2 overflow-x-auto bg-[#F8F9FB] px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3"
         data-testid="editor-options-bar"
       >
         <button
@@ -272,13 +300,13 @@ export function RoomEditorScreen() {
           }}
           data-testid="edit-tiles-btn"
           aria-pressed={editTilesMode}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
             editTilesMode
-              ? 'border-blue-300 bg-blue-50 text-blue-600'
-              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+              ? 'border-blue-200 bg-[#EBF3FF] text-[#2563EB]'
+              : 'border-neutral-200/80 bg-white text-neutral-800 hover:bg-neutral-50'
           }`}
         >
-          <Pencil className="h-3.5 w-3.5 shrink-0" />
+          <SquarePen className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span className="whitespace-nowrap">Edit Tiles</span>
         </button>
 
@@ -286,14 +314,14 @@ export function RoomEditorScreen() {
           type="button"
           onClick={() => setOpenPanel((prev) => (prev === 'style' ? null : 'style'))}
           data-testid="room-styles-btn"
-          aria-pressed={openPanel === 'style'}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
-            openPanel === 'style'
-              ? 'border-blue-300 bg-blue-50 text-blue-600'
-              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+          aria-pressed={openPanel === 'style' || (!editTilesMode && openPanel !== 'layouts')}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
+            openPanel === 'style' || (!editTilesMode && openPanel !== 'layouts')
+              ? 'border-blue-200 bg-[#EBF3FF] text-[#2563EB]'
+              : 'border-neutral-200/80 bg-white text-neutral-800 hover:bg-neutral-50'
           }`}
         >
-          <Layers className="h-3.5 w-3.5 shrink-0" />
+          <Armchair className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span className="whitespace-nowrap">Room Styles</span>
         </button>
 
@@ -302,19 +330,33 @@ export function RoomEditorScreen() {
           onClick={() => setOpenPanel((prev) => (prev === 'layouts' ? null : 'layouts'))}
           data-testid="room-layouts-btn"
           aria-pressed={openPanel === 'layouts'}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:py-2 sm:text-sm ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium shadow-sm transition-colors sm:px-4 sm:text-sm ${
             openPanel === 'layouts'
-              ? 'border-blue-300 bg-blue-50 text-blue-600'
-              : 'border-stone-200 bg-white text-ink hover:bg-stone-50'
+              ? 'border-blue-200 bg-[#EBF3FF] text-[#2563EB]'
+              : 'border-neutral-200/80 bg-white text-neutral-800 hover:bg-neutral-50'
           }`}
         >
-          <Box className="h-3.5 w-3.5 shrink-0" />
-          <span className="whitespace-nowrap">Room Layouts</span>
+          <Box className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+          <span className="whitespace-nowrap">Room layouts</span>
         </button>
       </div>
 
-      {/* Full-bleed 3D Canvas Area */}
-      <div className="relative flex-1" onPointerDown={() => openPanel && setOpenPanel(null)}>
+      {/* Full-bleed 3D Canvas Area with Checkerboard Backdrop */}
+      <div
+        className="relative flex-1"
+        onPointerDown={() => openPanel && setOpenPanel(null)}
+        style={{
+          backgroundColor: '#ececec',
+          backgroundImage: [
+            'linear-gradient(45deg, #dcdcdc 25%, transparent 25%)',
+            'linear-gradient(-45deg, #dcdcdc 25%, transparent 25%)',
+            'linear-gradient(45deg, transparent 75%, #dcdcdc 75%)',
+            'linear-gradient(-45deg, transparent 75%, #dcdcdc 75%)',
+          ].join(', '),
+          backgroundSize: '20px 20px',
+          backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0',
+        }}
+      >
         {layoutLoading && (
           <div className="flex h-full items-center justify-center text-sm font-medium text-ink-muted">
             Loading room layout…
@@ -341,7 +383,7 @@ export function RoomEditorScreen() {
       {/* Floating Dropdown Popover (only visible when user taps a bottom pill) */}
       {openPanel && (
         <div
-          className="absolute inset-x-3 bottom-[68px] z-20 mx-auto max-w-2xl rounded-card border border-border bg-surface-elevated/95 p-3 shadow-lg backdrop-blur sm:inset-x-6"
+          className="absolute inset-x-3 bottom-[152px] z-20 mx-auto max-w-2xl rounded-card border border-border bg-surface-elevated/95 p-3 shadow-lg backdrop-blur sm:inset-x-6"
           data-testid={`editor-popover-${openPanel}`}
         >
           {openPanel === 'style' && (
@@ -468,8 +510,55 @@ export function RoomEditorScreen() {
         </div>
       )}
 
-      {/* Slim Bottom Dropdown Bar (single compact row + collapse chevron so 3D gets maximum screen) */}
-      <footer className="safe-bottom z-20 border-t border-stone-300 bg-white/95 px-2.5 py-2 text-ink shadow-[0_-2px_10px_rgba(0,0,0,0.05)] backdrop-blur-md sm:px-6">
+      {/* Design Variant Strip (D1, D2, D3, D4, +) */}
+      <div
+        className="z-20 shrink-0 border-t border-neutral-200 bg-white px-3 py-2.5"
+        data-testid="design-variants-bar"
+      >
+        <div className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {designSlots.map((slot) => {
+            const selected = slot.id === activeSlotId;
+            return (
+              <button
+                key={slot.id}
+                type="button"
+                onClick={() => handleSelectDesignSlot(slot.id)}
+                data-testid={`design-slot-${slot.id}`}
+                aria-pressed={selected}
+                className={`relative flex h-16 min-w-[60px] flex-1 items-center justify-center rounded-md border text-sm font-medium transition-colors sm:max-w-[84px] ${
+                  selected
+                    ? 'border-[#3B82F6] bg-[#F1F5F9] text-neutral-900'
+                    : 'border-neutral-200 bg-[#F4F5F7] text-neutral-800 hover:border-neutral-300'
+                }`}
+              >
+                <span
+                  className={`absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-[3px] border ${
+                    selected
+                      ? 'border-[#3B82F6] bg-[#E0ECFF] text-[#2563EB]'
+                      : 'border-neutral-500 bg-transparent'
+                  }`}
+                >
+                  {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                </span>
+                <span>{slot.label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={handleAddDesignSlot}
+            data-testid="add-design-slot-btn"
+            aria-label="Add design variant"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-[#3B76E1] text-white shadow-sm transition-colors hover:bg-[#2563EB]"
+          >
+            <Plus className="h-6 w-6" strokeWidth={2} />
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Action Bar */}
+      <footer className="safe-bottom z-20 border-t border-neutral-200 bg-white px-2.5 py-2 text-neutral-800 sm:px-6">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
           <button
             type="button"
@@ -479,17 +568,17 @@ export function RoomEditorScreen() {
             }}
             aria-label={barCollapsed ? 'Expand controls' : 'Collapse controls'}
             data-testid="toggle-collapse-bar"
-            className="flex h-10 w-10 min-w-[40px] shrink-0 items-center justify-center rounded-full bg-brand-soft text-ink transition-colors hover:bg-surface-muted"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EAF1FC] text-[#2563EB] transition-colors hover:bg-[#DCE8FA]"
           >
             {barCollapsed ? (
-              <ChevronUp className="h-4 w-4" />
+              <ChevronUp className="h-4 w-4" strokeWidth={2.25} />
             ) : (
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className="h-4 w-4" strokeWidth={2.25} />
             )}
           </button>
 
           {!barCollapsed ? (
-            <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-around">
+            <div className="flex min-w-0 flex-1 items-center justify-around gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -499,21 +588,21 @@ export function RoomEditorScreen() {
                 }}
                 data-testid="play-video-btn"
                 aria-pressed={isPlayingVideo}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-pill px-3 py-2 text-xs font-medium transition-colors sm:flex-1 ${
+                className={`flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
                   isPlayingVideo
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
+                    ? 'text-[#2563EB]'
+                    : 'text-neutral-800 hover:text-[#2563EB]'
                 }`}
               >
                 {isPlayingVideo ? (
                   <>
-                    <Square className="h-3.5 w-3.5 shrink-0 fill-current" />
-                    <span className="whitespace-nowrap">Stop</span>
+                    <Square className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                    <span className="whitespace-nowrap leading-tight">Stop</span>
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
-                    <span className="whitespace-nowrap">Play Video</span>
+                    <Play className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                    <span className="whitespace-nowrap leading-tight">Play video</span>
                   </>
                 )}
               </button>
@@ -527,14 +616,14 @@ export function RoomEditorScreen() {
                 }}
                 data-testid="view-360-btn"
                 aria-pressed={isViewing360}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-pill px-3 py-2 text-xs font-medium transition-colors sm:flex-1 ${
+                className={`flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
                   isViewing360
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink hover:bg-brand-soft'
+                    ? 'text-[#2563EB]'
+                    : 'text-neutral-800 hover:text-[#2563EB]'
                 }`}
               >
-                <Rotate3d className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">View in 360</span>
+                <Rotate3d className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                <span className="whitespace-nowrap leading-tight">View in360</span>
               </button>
 
               <button
@@ -544,10 +633,10 @@ export function RoomEditorScreen() {
                   handleCreateShots();
                 }}
                 data-testid="create-shots-btn"
-                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
+                className="flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-800 transition-colors hover:text-[#2563EB]"
               >
-                <Camera className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">Create shots</span>
+                <Focus className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                <span className="whitespace-nowrap leading-tight">Creative Shots</span>
               </button>
 
               <button
@@ -557,10 +646,10 @@ export function RoomEditorScreen() {
                   handleShare();
                 }}
                 data-testid="share-btn"
-                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
+                className="flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-800 transition-colors hover:text-[#2563EB]"
               >
-                <Share2 className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">Share</span>
+                <Forward className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                <span className="whitespace-nowrap leading-tight">Share</span>
               </button>
 
               <button
@@ -570,19 +659,19 @@ export function RoomEditorScreen() {
                   setCatalogueOpen(true, 'tiles');
                 }}
                 data-testid="replace-tiles-btn"
-                className="flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface-muted px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-brand-soft sm:flex-1"
+                className="flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-800 transition-colors hover:text-[#2563EB]"
               >
-                <Grid2x2 className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">Replace Tiles</span>
+                <Replace className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                <span className="whitespace-nowrap leading-tight">Replace Tiles</span>
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setBarCollapsed(false)}
-              className="flex-1 text-left text-xs font-medium text-ink-muted"
+              className="flex-1 text-left text-xs font-medium text-neutral-500"
             >
-              Tap to show tile &amp; grout controls
+              Tap to show controls
             </button>
           )}
         </div>

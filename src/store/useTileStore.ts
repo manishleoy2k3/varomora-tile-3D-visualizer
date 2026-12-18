@@ -130,6 +130,7 @@ export interface TileStoreState {
   updateGrout: (surface: SurfaceId, grout: Partial<GroutConfig>) => void;
   updatePattern: (surface: SurfaceId, pattern: TilePattern) => void;
   updateTileSize: (surface: SurfaceId, sizeMm: [number, number]) => void;
+  replaceAllSurfaces: (surfaces: Record<SurfaceId, SurfaceTileState>) => void;
 
   saveCurrentProject: (customName?: string) => SavedProject;
   openSavedProject: (projectId: string) => Promise<void>;
@@ -380,6 +381,8 @@ export const useTileStore = create<TileStoreState>((set, get) => ({
     }));
     get().saveCurrentProject();
   },
+
+  replaceAllSurfaces: (surfaces) => set({ surfaces }),
 
   saveCurrentProject: (customName) => {
     const state = get();
