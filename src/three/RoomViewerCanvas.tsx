@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -129,12 +129,104 @@ function CameraFlythrough({
   return null;
 }
 
+export interface CapturedShot {
+  id: string;
+  url: string;
+  label: string;
+}
+
+export interface RoomViewerCanvasHandle {
+  captureShots: () => CapturedShot[];
+}
+
+function ShotCaptureBridge({
+  captureRef,
+  layout,
+  controlsRef,
+}: {
+  captureRef: React.MutableRefObject<(() => CapturedShot[]) | null>;
+  layout: RoomLayout;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+}) {
+  const { gl, scene, camera } = useThree();
+
+  useEffect(() => {
+    captureRef.current = () => {
+      const savedPos = camera.position.clone();
+      const savedTarget = controlsRef.current
+        ? controlsRef.current.target.clone()
+        : new THREE.Vector3(...layout.camera.target);
+
+      const basePos = new THREE.Vector3(...layout.camera.position);
+      const target = new THREE.Vector3(...layout.camera.target);
+      const offset = basePos.clone().sub(target);
+      const radius = Math.hypot(offset.x, offset.z);
+      const baseAngle = Math.atan2(offset.x, offset.z);
+
+      const presets: { label: string; angleDelta: number; heightScale: number; radiusScale: number }[] = [
+        { label: 'Main View', angleDelta: 0, heightScale: 1, radiusScale: 1 },
+        { label: 'Left Angle', angleDelta: -0.38, heightScale: 0.95, radiusScale: 0.92 },
+        { label: 'Right Angle', angleDelta: 0.38, heightScale: 0.92, radiusScale: 0.92 },
+      ];
+
+      const shots: CapturedShot[] = [];
+      const now = Date.now();
+
+      for (let i = 0; i < presets.length; i++) {
+        const preset = presets[i];
+        const angle = baseAngle + preset.angleDelta;
+        const r = radius * preset.radiusScale;
+        const nextPos = new THREE.Vector3(
+          target.x + Math.sin(angle) * r,
+          basePos.y * preset.heightScale,
+          target.z + Math.cos(angle) * r
+        );
+
+        camera.position.copy(nextPos);
+        camera.lookAt(target);
+        camera.updateMatrixWorld();
+        gl.render(scene, camera);
+
+        try {
+          const url = gl.domElement.toDataURL('image/png');
+          shots.push({
+            id: `${now}-${i}`,
+            url,
+            label: preset.label,
+          });
+        } catch {
+          // Ignore canvas capture errors
+        }
+      }
+
+      camera.position.copy(savedPos);
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(savedTarget);
+        controlsRef.current.update();
+      } else {
+        camera.lookAt(savedTarget);
+      }
+      camera.updateMatrixWorld();
+      gl.render(scene, camera);
+
+      return shots;
+    };
+
+    return () => {
+      captureRef.current = null;
+    };
+  }, [captureRef, gl, scene, camera, layout.camera, controlsRef]);
+
+  return null;
+}
+
 interface RoomViewerCanvasProps {
   layout: RoomLayout;
   isViewing360?: boolean;
 }
 
-export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomViewerCanvasProps) {
+const RoomViewerCanvas = forwardRef<RoomViewerCanvasHandle, RoomViewerCanvasProps>(
+  function RoomViewerCanvas({ layout, isViewing360 = false }, ref) {
   const [loadedAssets, setLoadedAssets] = useState(0);
   const [lightmapStatus, setLightmapStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     layout.lightmap ? 'loading' : 'idle'
@@ -142,7 +234,12 @@ export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomV
   const [lightmapPct, setLightmapPct] = useState(layout.lightmap ? 0 : 100);
   const totalAssets = layout.fixtures.length;
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const captureRef = useRef<(() => CapturedShot[]) | null>(null);
   const isPlayingVideo = useTileStore((s) => s.isPlayingVideo);
+
+  useImperativeHandle(ref, () => ({
+    captureShots: () => (captureRef.current ? captureRef.current() : []),
+  }));
   const setPlayingVideo = useTileStore((s) => s.setPlayingVideo);
   const catalogueOpen = useTileStore((s) => s.catalogueOpen);
 
@@ -266,6 +363,7 @@ export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomV
           maxDistance={layout.id.startsWith('parking') ? 38 : 12}
           maxPolarAngle={Math.PI * 0.49}
         />
+        <ShotCaptureBridge captureRef={captureRef} layout={layout} controlsRef={controlsRef} />
       </Canvas>
 
       {isStillLoading && (
@@ -286,4 +384,6 @@ export default function RoomViewerCanvas({ layout, isViewing360 = false }: RoomV
       )}
     </div>
   );
-}
+});
+
+export default RoomViewerCanvas;

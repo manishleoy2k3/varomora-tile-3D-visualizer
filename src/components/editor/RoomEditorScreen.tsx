@@ -1,9 +1,10 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import {
   BookmarkCheck,
   Box,
   Camera,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
   Download,
   ExternalLink,
@@ -23,6 +24,8 @@ import { useTileStore } from '../../store/useTileStore';
 import type { SurfaceId, TilePattern } from '../../types/tile';
 import { TileCatalogueModal } from '../catalog/TileCatalogueModal';
 import { BackButton } from '../ui/BackButton';
+
+import type { RoomViewerCanvasHandle } from '../../three/RoomViewerCanvas';
 
 const RoomViewerCanvas = lazy(() => import('../../three/RoomViewerCanvas'));
 
@@ -81,6 +84,9 @@ export function RoomEditorScreen() {
   const [isViewing360, setIsViewing360] = useState(false);
   const [capturedShots, setCapturedShots] = useState<{ id: string; url: string; label: string }[]>([]);
   const [shotsModalOpen, setShotsModalOpen] = useState(false);
+  const [activeShotIndex, setActiveShotIndex] = useState(0);
+  const roomViewerRef = useRef<RoomViewerCanvasHandle>(null);
+  const shotsCarouselRef = useRef<HTMLDivElement>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareStep, setShareStep] = useState<'form' | 'loading' | 'success'>('form');
   const [customerName, setCustomerName] = useState('');
@@ -103,15 +109,20 @@ export function RoomEditorScreen() {
   };
 
   const handleCreateShots = () => {
+    const multiShots = roomViewerRef.current?.captureShots() ?? [];
+    if (multiShots.length > 0) {
+      setCapturedShots(multiShots);
+      setActiveShotIndex(0);
+      setShotsModalOpen(true);
+      return;
+    }
+
     const canvas = document.querySelector('canvas');
     if (canvas) {
       try {
         const url = canvas.toDataURL('image/png');
-        const shotNumber = capturedShots.length + 1;
-        setCapturedShots((prev) => [
-          { id: `${Date.now()}`, url, label: `Shot ${shotNumber}` },
-          ...prev,
-        ]);
+        setCapturedShots([{ id: `${Date.now()}`, url, label: 'Shot 1' }]);
+        setActiveShotIndex(0);
       } catch {
         // Ignore canvas capture errors
       }
@@ -322,7 +333,7 @@ export function RoomEditorScreen() {
               </div>
             }
           >
-            <RoomViewerCanvas layout={roomLayout} isViewing360={isViewing360} />
+            <RoomViewerCanvas ref={roomViewerRef} layout={roomLayout} isViewing360={isViewing360} />
           </Suspense>
         )}
       </div>
@@ -578,47 +589,108 @@ export function RoomEditorScreen() {
       </footer>
 
       {shotsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h2 className="text-sm font-semibold text-ink sm:text-base">
-                Captured Shots ({capturedShots.length})
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShotsModalOpen(false)}
-                aria-label="Close shots"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+        <div
+          className="fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-black"
+          data-testid="shots-viewer-modal"
+        >
+          <button
+            type="button"
+            onClick={() => setShotsModalOpen(false)}
+            aria-label="Close shots"
+            className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-[3px] bg-white text-neutral-900 shadow-md transition-colors hover:bg-neutral-100 sm:left-4 sm:top-4"
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.75} />
+          </button>
 
-            <div className="grid grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2">
-              {capturedShots.map((shot) => (
-                <div
-                  key={shot.id}
-                  className="group relative overflow-hidden rounded-xl border border-border bg-surface"
-                >
-                  <img
-                    src={shot.url}
-                    alt={shot.label}
-                    className="aspect-video w-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadShot(shot.url, shot.label)}
-                    aria-label={`Download ${shot.label}`}
-                    title={`Download ${shot.label}`}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900/80 text-white shadow-md backdrop-blur transition-colors hover:bg-blue-600"
-                  >
-                    <Download className="h-4 w-4" />
-                  </button>
-                  <div className="px-3 py-1.5 text-xs font-medium text-ink">{shot.label}</div>
-                </div>
-              ))}
-            </div>
+          {capturedShots[activeShotIndex] && (
+            <button
+              type="button"
+              onClick={() =>
+                handleDownloadShot(
+                  capturedShots[activeShotIndex].url,
+                  capturedShots[activeShotIndex].label
+                )
+              }
+              aria-label={`Download ${capturedShots[activeShotIndex].label}`}
+              title={`Download ${capturedShots[activeShotIndex].label}`}
+              className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-[3px] bg-white text-neutral-900 shadow-md transition-colors hover:bg-neutral-100 sm:right-4 sm:top-4"
+            >
+              <Download className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+          )}
+
+          <div
+            ref={shotsCarouselRef}
+            onWheel={(e) => {
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.currentTarget.scrollBy({
+                  left: e.deltaY > 0 ? e.currentTarget.clientWidth : -e.currentTarget.clientWidth,
+                  behavior: 'smooth',
+                });
+              }
+            }}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.clientWidth > 0) {
+                const idx = Math.round(el.scrollLeft / el.clientWidth);
+                if (idx !== activeShotIndex && idx >= 0 && idx < capturedShots.length) {
+                  setActiveShotIndex(idx);
+                }
+              }
+            }}
+            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {capturedShots.map((shot) => (
+              <div
+                key={shot.id}
+                className="h-full w-full shrink-0 snap-center"
+              >
+                <img
+                  src={shot.url}
+                  alt={shot.label}
+                  draggable={false}
+                  className="h-full w-full select-none object-cover"
+                />
+              </div>
+            ))}
           </div>
+
+          {capturedShots.length > 1 && (
+            <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3.5">
+              {capturedShots.map((shot, idx) => {
+                const isActive = idx === activeShotIndex;
+                return (
+                  <button
+                    key={shot.id}
+                    type="button"
+                    aria-label={`View ${shot.label}`}
+                    onClick={() => {
+                      setActiveShotIndex(idx);
+                      if (shotsCarouselRef.current) {
+                        shotsCarouselRef.current.scrollTo({
+                          left: idx * shotsCarouselRef.current.clientWidth,
+                          behavior: 'smooth',
+                        });
+                      }
+                    }}
+                    className="flex items-center justify-center bg-transparent p-0.5 transition-transform active:scale-95"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className={`h-6 w-6 transition-colors ${
+                        isActive ? 'text-[#1e40af]' : 'text-neutral-500/70 hover:text-neutral-400/90'
+                      }`}
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="3.5" />
+                      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
